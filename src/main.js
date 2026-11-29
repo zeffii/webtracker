@@ -49,6 +49,8 @@ import { ensureGraph, cleanGraph } from './nodeseq/graphops.js';
 import { resolveNodeseq, metaSourcesOf, nodeseqMessage } from './nodeseq/resolve.js';
 import { createSampleScreen } from './project/samplescreen.js';
 import { createWaveformView } from './project/waveform.js';
+import { createRangeStrip } from './project/rangestrip.js';
+import { applyEdit } from './project/sampleedit.js';
 import { sampleToWav } from './project/samplewav.js';
 import { showContextMenu } from './ui/ctxmenu.js';
 import { buildInstrument, fitTail } from './project/ptr.js';
@@ -1655,6 +1657,20 @@ let waveX = null;
 let autoSliceOpen = () => {};
 let chordScanOpen = () => {};
 let rollToggle = () => {}, rollOverlay = null;
+// The sample's ranges, as bars under the waveform and a table (rangestrip.js). A change is one undoable edit of the sample.
+const rangeStrip = createRangeStrip({
+  canvas: $('ranges'), tableEl: $('range-table'), waveform,
+  say: text => { $('proj-status').textContent = text; },
+  onCommit: list => {
+    const id = waveform.sampleId;
+    if (!id) return false;
+    try { sendLoop(applyEdit(project, id, sampleScreen.history, 'ranges', null, list)); auditionDirty = true; $('proj-status').textContent = ''; return true; }
+    catch (err) { $('proj-status').textContent = err.message; return false; }
+  },
+  onSelectFrames: (from, to) => { sampleScreen.setSelection(from, to); waveform.setSelection(from, to); },
+  onUndo: redo => sampleScreen.undoRedo(redo),
+});
+
 const sampleScreen = createSampleScreen({
   el: $('smp'), listEl: $('smp-list'), statusEl: $('proj-status'), getProject: () => project,
   onChange: users => { sendLoop(users); auditionDirty = true; },   // loops, levels and edits change what the sample plays
@@ -3153,7 +3169,7 @@ $('start').addEventListener('click', async () => {
       if (tab === 'dsp') T('dsp', () => dspView?.live());
       if (tab === 'nodeseq') T('nodeseq', () => nsView?.draw());
       if (streams.open) T('streams', () => streams.place());
-      if (tab === 'samples' || !tab) T('samples', () => { rollBarSync(); sampleScreen.draw(); waveform.draw(); region.draw(); waveform.playhead(auditionHead()); });
+      if (tab === 'samples' || !tab) T('samples', () => { rollBarSync(); sampleScreen.draw(); waveform.draw(); region.draw(); rangeStrip.draw(); waveform.playhead(auditionHead()); });
       requestAnimationFrame(frame);
     };
     frame();

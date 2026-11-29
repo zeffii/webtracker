@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 843 · 2026-11-29
+
+- **Sample ranges.** A strip under the waveform on the Samples screen holds a sample's ranges as numbered bars, like a gantt chart: drag on an empty part to make one, drag a bar or its ends to change it, click to pick it (it is shaded on the waveform), double-click to select its frames, Delete removes it, Ctrl+Z undoes. A table under it lists each range's number, start, end and length, with "+ range from selection". Ranges are numbered by start, then end.
+- **Sampler: command F1 xxyy** plays range xxyy of the sample: from its start to its end (a 2 ms fade at the end), no looping, pitched like any note. It wins over the slice and Off while it points at a range; FFFF turns it off. Older songs get the command on loading. (FF was taken: it is the sample offset's block count.)
+
 ## 842 · 2026-11-29
 
 - **Pogue: Dry.** A new `dry` level for the untouched sound in the output (default 100%, so songs sound as before); fully down leaves only the wet sound, with `mix` still setting the wet level.

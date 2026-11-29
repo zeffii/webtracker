@@ -890,6 +890,13 @@
     #wave-row { display: flex; gap: 4px; align-items: flex-start; position: relative; }
     .wave-play { position: absolute; width: 1px; background: rgba(255, 70, 70, .75); pointer-events: none; z-index: 3; }
     #region { border: 1px solid; display: block; flex: none; background: var(--panel); }
+    #range-row { margin: 2px 0 4px; }
+    #ranges { display: block; flex: none; border-left: 1px solid transparent; outline: none; }
+    #range-table { font: 11px ui-monospace, Consolas, monospace; white-space: pre; max-height: 12em; overflow-y: auto; }
+    #range-table .rg-head { opacity: .55; }
+    #range-table .rg-row { cursor: pointer; display: flex; gap: 6px; align-items: center; }
+    #range-table .rg-row.on { background: rgba(255, 138, 42, .25); }
+    #range-table .rg-x, #range-table button { font: inherit; background: none; border: none; color: inherit; cursor: pointer; padding: 0 4px; opacity: .7; }
     #wave { border: 1px solid; max-width: 100%; display: block; cursor: default; }   /* col-resize over a slice marker that a drag would move (waveform.js) */
 
     /* instruments: a narrow list, the graph on the right */
@@ -1738,6 +1745,7 @@
         <span id="rb-msg"></span>
       </div>
       <div id="wave-row"><canvas id="wave" width="900" height="160"></canvas><canvas id="region" width="60" height="160" title="marker region"></canvas></div>
+      <div id="range-row"><canvas id="ranges" tabindex="0" aria-label="Sample ranges: drag to make one, drag a bar or its ends to change it, Delete removes the picked one"></canvas><div id="range-table" aria-label="Sample ranges"></div></div>
       <div id="wave-grip" class="grip" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="Waveform height: drag, or use Up and Down" title="Drag to change the height of the waveform"></div>
       <pre id="smp-list" aria-label="Samples"></pre>
       <pre id="smp" tabindex="0"></pre>

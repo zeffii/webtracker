@@ -1,4 +1,11 @@
-import { SAMPLE_KEYS, usersOfSample } from './ops.js';
+import { SAMPLE_KEYS, usersOfSample, cleanRanges } from './ops.js';
+
+// The ranges of a sample after an edit moves its frames: each end goes through `map`; ones that shrink under 2 frames go.
+function remapRanges(s, map) {
+  if (!s.ranges) return;
+  const next = cleanRanges(s.ranges.map(([a, b]) => [map(a), map(b)]).filter(([a, b]) => b - a >= 2), s.data.length);
+  if (next.length) s.ranges = next; else delete s.ranges;
+}
 
 // Destructive sample editing: each tool changes a range of a sample (or all of it) and keeps its loop
 // points sensible. A range is { from, to } in frames, or null for the whole sample. The tools take and
@@ -54,6 +61,7 @@ export const TOOLS = {
     if (mode === 'insert') {
       remapLoops(s, p => (p < at ? p : p + len));
       if (s.slices) s.slices = s.slices.map(p => (p >= at ? p + len : p));
+      remapRanges(s, p => (p < at ? p : p + len));
     }
   },
 
@@ -70,6 +78,7 @@ export const TOOLS = {
     remapLoops(s, p => p - from);
     if (s.slices) s.slices = s.slices.filter(p => p >= from && p < to).map(p => p - from);
     if (s.slices && !s.slices.length) delete s.slices;
+    remapRanges(s, p => Math.min(Math.max(p - from, 0), to - from));
   },
   // removes the range
   cut(s, range) {
@@ -81,6 +90,12 @@ export const TOOLS = {
     remapLoops(s, p => (p <= from ? p : p >= to ? p - (to - from) : from));
     if (s.slices) s.slices = [...new Set(s.slices.filter(p => p < from || p >= to).map(p => (p >= to ? p - (to - from) : p)))];
     if (s.slices && !s.slices.length) delete s.slices;
+    remapRanges(s, p => (p <= from ? p : p >= to ? p - (to - from) : from));
+  },
+  // sets the sample's ranges (the list is cleaned: see cleanRanges)
+  ranges(s, _range, list) {
+    const next = cleanRanges(list, s.data.length);
+    if (next.length) s.ranges = next; else delete s.ranges;
   },
   silence(s, range) {
     const { from, to } = clampRange(s, range);

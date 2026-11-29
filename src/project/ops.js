@@ -9,7 +9,7 @@ import { buildPages, createLane, flattenLane, writeMask } from '../seq/lane.js';
 // project object { song, instruments, samples, lanes } so the page and the tests share them.
 
 // Everything a sample carries besides its audio.
-export const SAMPLE_KEYS = ['loopStart', 'loopEnd', 'loopOn', 'loopXfade', 'susStart', 'susEnd', 'susOn', 'susXfade', 'pingpong', 'susPingpong', 'panOn', 'volume', 'globalVolume', 'pan', 'slices', 'roll'];   // roll: the piano roll annotation (pianoroll.js)
+export const SAMPLE_KEYS = ['loopStart', 'loopEnd', 'loopOn', 'loopXfade', 'susStart', 'susEnd', 'susOn', 'susXfade', 'pingpong', 'susPingpong', 'panOn', 'volume', 'globalVolume', 'pan', 'slices', 'ranges', 'roll'];   // ranges: [start, end] frame pairs the range command plays, sorted by start then end   // roll: the piano roll annotation (pianoroll.js)
 
 export function uniqueId(taken, base) {
   let id = base, i = 2;
@@ -150,6 +150,19 @@ export function setSlices(project, id, frames) {
   const next = [...new Set(frames)].sort((a, b) => a - b);
   if (next.length) sample.slices = next; else delete sample.slices;
   return usersOfSample(project, id);
+}
+
+// A sample's ranges as they are kept: whole frames inside the sample, at least 2 frames long, no two the same, sorted by start and then by
+// end. That order is what the range command's number counts in (0000 the first).
+export function cleanRanges(list, frames) {
+  const seen = new Set(), out = [];
+  for (const r of list ?? []) {
+    if (!Array.isArray(r)) continue;
+    const a = Math.max(0, Math.min(frames - 2, Math.round(r[0]))), b = Math.max(a + 2, Math.min(frames, Math.round(r[1])));
+    if (!Number.isFinite(a) || !Number.isFinite(b) || seen.has(`${a}:${b}`)) continue;
+    seen.add(`${a}:${b}`); out.push([a, b]);
+  }
+  return out.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
 }
 
 // Sets sample settings ({ volume, globalVolume, pan, loopOn, susOn, loopXfade, susXfade, rate }). Returns the

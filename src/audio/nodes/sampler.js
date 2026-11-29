@@ -37,7 +37,8 @@ const PORTTO = 40, RMIN = 41, RMAX = 42, RPOW = 43, CUTAFTER = 44, RELAFTER = 45
 const STRETCH = 47, JUMP = 50;   // stretch (subticks, ticks, ticks with the length kept: three parameters, 47 to 49); jumps in the wave (eight, 50 to 57)
 const FTYPE = 58, FCUT = 59, FRES = 60, CSD = 61, CSU = 62, CSTEP = 63, JCUT = 64, JTSUB = 65;   // the voice filter, its cutoff slides and per-repeat step, and the humanizing of cutoff and timing
 const VIBS = 66, VIBD = 67, VIBW = 68, LFOS = 69, LFOD = 70, LFOW = 71, VIBPH = 72, LFOPH = 73, VIBNOW = 74, LFONOW = 75;   // vibrato and cutoff LFO, and their phase syncs
-const NNAALL = 76;   // the `nnaAll` parameter, the last one
+const NNAALL = 76;   // the `nnaAll` parameter
+const RANGE = 77;    // the `range` parameter, the last one: play one of the sample's ranges (its start to its end)
 const SUBDIV = 34;   // the `subdivide` parameter: subticks per tick, for the times of the slides (UnwieldyTracker's Subdivide, default 6)
 const FLOOR = 1e-6;   // a slide to nothing stops at -120 dB, as UnwieldyTracker's does
 const GRAIN = 12, EDGE = 13, ACCEL = 14, STEP = 15, SLIDE = 16, FLIP = 17, PROB = 18, JOFF = 19, JPITCH = 20, JPAN = 21, JTIME = 22, JLEVEL = 23;
@@ -132,12 +133,14 @@ export default {
     { name: 'vibSync', min: 0, max: 65535, def: 0, int: true },         // set the vibrato phase now
     { name: 'lfoSync', min: 0, max: 65535, def: 0, int: true },
     { name: 'nnaAll', min: 0, max: 1, def: 1, int: true },               // 1 (the default): a new note fades one-shots too, not only looping samples (over nnaFade ms); 0 lets them ring on
+    { name: 'range', min: 0, max: 65535, def: 65535, int: true },      // play range number xxyy of the sample (sorted by start, then end): from its start, cut at its end, no loop; past the last: off
   ],
   create({ sampleRate, stereo = false, clock }) {
     // The samples this node can play, by slot (the instrument's sample list); a note picks one by the `sample`
     // parameter as it starts. Each has its own data, tuning, levels and loops.
     const bank = [];
     let stamp = 0;
+    const rLo = new Float64Array(VOICES), rHi = new Float64Array(VOICES).fill(Infinity);   // a voice playing a range: its first frame and the frame it is cut at (Infinity: no range)
     const fromSlice = new Uint8Array(VOICES);   // the chain started at a slice marker, where reverse plays backwards from the marker
     const sm = new Int32Array(VOICES), loopy = new Uint8Array(VOICES);   // each voice's slot, and whether that sample loops
     const inSus = new Uint8Array(VOICES);
@@ -204,6 +207,7 @@ export default {
           globalVolume: msg.globalVolume ?? 1,
           pan: Math.max(-1, Math.min(1, msg.pan ?? 0)),
           slices: Array.isArray(msg.slices) ? msg.slices.filter(Number.isFinite) : [],   // marker frames, sorted
+          ranges: Array.isArray(msg.ranges) ? msg.ranges.filter(r => Array.isArray(r) && r[1] > r[0]) : [],   // [start, end] frames, sorted by start then end
           norm: { on: false, start: 0, end: 0, xf: 0 }, sus: { on: false, start: 0, end: 0, xf: 0 },
         };
         setLoop(S, S.norm, msg.loopOn, msg.loopStart, msg.loopEnd, msg.loopXfade);
@@ -282,6 +286,8 @@ export default {
           sm[w] = st.si; note[w] = st.note; dir[w] = st.dir; fromSlice[w] = st.fromSlice ? 1 : 0;
           inSus[w] = S.sus.on ? 1 : 0; loopy[w] = S.norm.on || S.sus.on ? 1 : 0;
           pos[w] = dir[w] > 0 || fromSlice[w] ? start * last : last - start * last;
+          if (st.range) { rLo[w] = st.range[0]; rHi[w] = st.range[1]; inSus[w] = 0; loopy[w] = 0; pos[w] = dir[w] > 0 ? rLo[w] : rHi[w] - 1; }   // a range: start to end (backwards: end to start), never looping
+          else { rLo[w] = 0; rHi[w] = Infinity; }
           gain[w] = st.gain * (1 - cfg.jLevel * rnd());
           pitchMul[w] = Math.pow(2, (st.pitch + cfg.jPitch * jit()) / 12);
           volMul[w] = 1; vsLeft[w] = 0; vsKind[w] = 0;
@@ -324,6 +330,7 @@ export default {
           if (!bank[si]) { active[v] = 0; continue; }   // no sample in that slot: the note is silent
           const last = bank[si].sample.length - 1;
           const marker = bank[si].slices[Math.floor(params[slots[SLICE]])];   // a slice marker, when the slice command picked one, wins over the offset
+          const picked = bank[si].ranges[Math.floor(params[slots[RANGE]])];   // a range, when the range command picked one, wins over both
           const block = Math.floor(Number.isFinite(params[slots[ABS]]) ? params[slots[ABS]] : 65535);
           const frame = block < 65535 ? block * 65536 + Math.round(Math.max(0, Math.min(1, params[slots[OFFSET]])) * 65535) : -1;   // absolute: Off is the low part of the frame number
           const off = marker !== undefined ? Math.min(1, marker / Math.max(1, last)) : frame >= 0 ? Math.min(1, frame / Math.max(1, last)) : Math.max(0, Math.min(1, params[slots[OFFSET]]));
@@ -351,7 +358,7 @@ export default {
           // Stretch: the whole sample over a length, each repeat starting that much further along (negative: backwards).
           const sSub = Math.floor(P(STRETCH)) - 32768, sTk = Math.floor(P(STRETCH + 1)) - 32768, sKeep = Math.floor(P(STRETCH + 2)) - 32768;
           cfg.stretch = sKeep ? { L: sKeep * tickSamples, keep: true } : sTk ? { L: sTk * tickSamples, keep: false } : sSub ? { L: sSub * sub, keep: false } : null;
-          const st = { cutAdd: 0, si, note: note[v], dir: P(REVERSE) >= 1 ? -1 : 1, fromSlice: marker !== undefined, base: off, gain: gain[v], pitch: 0, cfg, cutT: Math.min(cutIn[v], P(CUTAFTER) > 0 ? P(CUTAFTER) / 16 * tickSamples : Infinity), relT: P(RELAFTER) / 16 * tickSamples };
+          const st = { cutAdd: 0, si, note: note[v], dir: P(REVERSE) >= 1 ? -1 : 1, fromSlice: marker !== undefined, range: picked ? [Math.max(0, picked[0]), Math.min(last + 1, picked[1])] : null, base: off, gain: gain[v], pitch: 0, cfg, cutT: Math.min(cutIn[v], P(CUTAFTER) > 0 ? P(CUTAFTER) / 16 * tickSamples : Infinity), relT: P(RELAFTER) / 16 * tickSamples };
           begin(v, st, 0);
           const every = P(RETRIG) * tickSamples;
           if (every >= 1) {
@@ -447,8 +454,8 @@ export default {
           let fo = fOff[v], csl = csLeft[v], vph = vibPh[v], lph = lfoPh[v];
           let z1 = fz[v * 4], z2 = fz[v * 4 + 1], y1 = fz[v * 4 + 2], y2 = fz[v * 4 + 3];
           let b0 = fk[v * 5], b1 = fk[v * 5 + 1], b2 = fk[v * 5 + 2], a1 = fk[v * 5 + 3], a2 = fk[v * 5 + 4];
-          const back = dir[v] < 0;
-          const loop = back ? null : inSus[v] ? sus : norm.on ? norm : null;
+          const back = dir[v] < 0, lo = rLo[v], hi = rHi[v], ranged = hi !== Infinity;
+          const loop = back || ranged ? null : inSus[v] ? sus : norm.on ? norm : null;
           const ls = loop ? loop.start : 0, le = loop ? loop.end : 0, xf = loop ? loop.xf : 0;
           const span = le - ls;
           let p = pos[v], e = env[v];
@@ -467,7 +474,7 @@ export default {
             } else if (back ? p <= 0 : p >= last) {
               active[v] = 0;
               break;
-            }
+            } else if (ranged && m !== CUTTING && (back ? p <= lo + rate / attack : p >= hi - rate / attack)) { m = mode[v] = CUTTING; cs = attack; }   // a range ends: a 2 ms fade that finishes at its end
             if (m === PLAYING) {
               if (e < 1) e = Math.min(1, e + atk);
             } else {

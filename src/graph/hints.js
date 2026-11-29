@@ -44,6 +44,7 @@ const HINTS = {
     shift: 'How far each repeat starts further along the sample, as a fraction of it (negative goes back). Repeats stop when they run off the sample. In a pattern, hex 8000 is zero.',
     ramp: 'What each repeat\'s volume is multiplied by. Below 1 the repeats fade out; above 1 they swell. In a pattern, hex C000 is 1.',
     sample: 'Which sample of the instrument\'s list plays (0 is the first).',
+    range: 'Play this range of the sample, from its start to its end (a short fade at the end, no loop). Ranges are drawn in the strip under the waveform on the Samples screen and numbered by start, then end. A number past the last turns it off.',
     slice: 'Start the note at this slice marker of the sample. A number past the last marker turns slicing off and uses `offset` instead.',
     grain: 'How long each sound lasts, in ticks (0 plays the sample to its end). With a grain length the repeats overlap instead of cutting each other, so a short interval and a long grain make a cloud. In a pattern, hex 1000 is one tick.',
     edge: 'How much of a grain is fade in and fade out: 0 is hard edges (2 ms, to stop clicks), 1 is a triangle. Only with a grain length.',

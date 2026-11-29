@@ -13,6 +13,7 @@ export const HELP = {
   shift: 'How far each repeat starts along the sample. 8000 stays put, above goes forward, below goes back.',
   ramp: 'Volume of each repeat compared with the one before. C000 keeps it, 8000 halves it every time.',
   reverse: '1 plays the sound backwards; the Off column then counts from the end of the sample.',
+  range: 'Play a range of the sample (drawn in the range strip on the Samples screen), from its start to its end, without looping: 0000 the first, numbered by start and then end. FFFF turns it off.',
   slice: 'Start at a slice marker (set on the Samples screen): 0000 the first, 0001 the second, and so on. FFFF hands control back to the Off column.',
   grain: 'How long each sound lasts, 1000 is one tick. With a grain set, repeats overlap instead of cutting each other.',
   edge: 'How much of each grain is fade in and fade out.',

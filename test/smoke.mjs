@@ -3123,7 +3123,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     const def = { ...structuredClone(instruments.lead), noteColumns: 3 };
     const registry = new ParamRegistry();
     const defs = { lead: def };
-    for (const n of ['filter.cutoff', 'filter.resonance', 'delay.mix', 'delay.time', 'delay.feedback', 'sampler.nnaFade', 'sampler.nnaAll', 'sampler.offset', 'sampler.retrig', 'sampler.repeats', 'sampler.shift', 'sampler.ramp', 'sampler.reverse', 'sampler.sample', 'sampler.slice', ...['grain', 'edge', 'accel', 'step', 'slide', 'flip', 'prob', 'jOffset', 'jPitch', 'jPan', 'jTime', 'jLevel', 'volLin', 'volLog', 'volDown', 'volUp', 'volFineDown', 'volFineUp', 'volDownMs', 'volUpMs', 'volFineDownMs', 'volFineUpMs', 'subdivide', 'blockCount', 'portDown', 'portUp', 'portFineDown', 'portFineUp', 'portTo', 'retrigMin', 'retrigMax', 'retrigPow', 'cutAfter', 'releaseAfter', 'cutScale', 'stretchSub', 'stretchTicks', 'stretchKeep', 'filterType', 'filterCutoff', 'filterRes', 'cutDown', 'cutUp', 'cutStep', 'jCutoff', 'jTimeSub', 'vibSpeed', 'vibDepth', 'vibWave', 'lfoSpeed', 'lfoDepth', 'lfoWave', 'vibSync', 'vibPhase', 'lfoSync', 'lfoPhase', 'jumpAhead', 'jumpBack', 'jumpAheadRel', 'jumpBackRel', 'jumpTicksAhead', 'jumpTicksBack', 'jumpTicksAheadRel', 'jumpTicksBackRel'].map(k => `sampler.${k}`), ...['grain', 'edge', 'accel', 'step', 'slide', 'flip', 'prob', 'jOffset', 'jPitch', 'jPan', 'jTime', 'jLevel'].map(k => `sampler.${k}`)]) registry.allocate(`lead.${n}`, 0.5, 0, 1000);
+    for (const n of ['filter.cutoff', 'filter.resonance', 'delay.mix', 'delay.time', 'delay.feedback', 'sampler.nnaFade', 'sampler.nnaAll', 'sampler.offset', 'sampler.retrig', 'sampler.repeats', 'sampler.shift', 'sampler.ramp', 'sampler.reverse', 'sampler.sample', 'sampler.slice', 'sampler.range', ...['grain', 'edge', 'accel', 'step', 'slide', 'flip', 'prob', 'jOffset', 'jPitch', 'jPan', 'jTime', 'jLevel', 'volLin', 'volLog', 'volDown', 'volUp', 'volFineDown', 'volFineUp', 'volDownMs', 'volUpMs', 'volFineDownMs', 'volFineUpMs', 'subdivide', 'blockCount', 'portDown', 'portUp', 'portFineDown', 'portFineUp', 'portTo', 'retrigMin', 'retrigMax', 'retrigPow', 'cutAfter', 'releaseAfter', 'cutScale', 'stretchSub', 'stretchTicks', 'stretchKeep', 'filterType', 'filterCutoff', 'filterRes', 'cutDown', 'cutUp', 'cutStep', 'jCutoff', 'jTimeSub', 'vibSpeed', 'vibDepth', 'vibWave', 'lfoSpeed', 'lfoDepth', 'lfoWave', 'vibSync', 'vibPhase', 'lfoSync', 'lfoPhase', 'jumpAhead', 'jumpBack', 'jumpAheadRel', 'jumpBackRel', 'jumpTicksAhead', 'jumpTicksBack', 'jumpTicksAheadRel', 'jumpTicksBackRel'].map(k => `sampler.${k}`), ...['grain', 'edge', 'accel', 'step', 'slide', 'flip', 'prob', 'jOffset', 'jPitch', 'jPan', 'jTime', 'jLevel'].map(k => `sampler.${k}`)]) registry.allocate(`lead.${n}`, 0.5, 0, 1000);
     const cols = buildColumns('lead', def, registry);
     assert.deepEqual(cols.map(c => c.label), ['N1', 'V1', 'N2', 'V2', 'N3', 'V3', 'Smp', 'Off', 'Rtg', 'Cut', 'Res', 'Mix', 'Time', 'Cmd']);
     assert.deepEqual(cols.slice(0, 2).map(c => c.key), ['note', 'vel'], 'the first pair keeps its keys');
@@ -5058,6 +5058,35 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   assert.ok(instruments.lead.commands.some(c => c.id === 0x10 && c.param === 'slice'));
   assert.ok(['grain', 'edge', 'accel', 'step', 'slide', 'flip', 'prob', 'jOffset', 'jPitch', 'jPan', 'jTime', 'jLevel'].every(k => instruments.lead.commands.some(c => c.param === k)), 'the grain commands are in the table');
   assert.equal(new Set(instruments.lead.commands.map(c => c.id)).size, instruments.lead.commands.length, 'no two commands share an id');
+  // ranges: kept clean and sorted by start then end, moved by edits, and played by the sampler from start to end without looping
+  {
+    const { cleanRanges } = await import('../src/project/ops.js');
+    assert.deepEqual(cleanRanges([[500, 900], [100, 400], [100, 200], [100, 200], [990, 2000]], 1001), [[100, 200], [100, 400], [500, 900], [990, 1001]], 'sorted by start then end, no duplicates, clamped');
+    const proj = { samples: { r: { rate: sr, data: new Float32Array(1001), ranges: [[100, 200], [300, 700], [800, 900]] } }, instruments: {} };
+    const h = createHistory();
+    applyEdit(proj, 'r', h, 'cut', { from: 400, to: 500 });
+    assert.deepEqual(proj.samples.r.ranges, [[100, 200], [300, 600], [700, 800]], 'a cut shortens the range it is in and moves the ones after');
+    applyEdit(proj, 'r', h, 'ranges', null, [[50, 60]]);
+    assert.deepEqual(proj.samples.r.ranges, [[50, 60]]);
+    h.undo(proj, 'r');
+    assert.deepEqual(proj.samples.r.ranges, [[100, 200], [300, 600], [700, 800]], 'setting ranges is undone like any edit');
+    const rn = sampler.create({ sampleRate: sr, clock: { tickSamples: 2000 } });
+    rn.message({ type: 'sample', data: Float32Array.from({ length: 20001 }, () => 0.5), rate: sr, loopStart: 0, loopEnd: 20000, loopOn: true, ranges: [[2000, 4000], [10000, 10500]] });
+    const play = range => {
+      const p = [1, 60, 150, 20, 0, 0, 0, 0, 0, 1, 0, 65535];
+      p[77] = range;
+      rn.note({ type: 'noteCut' }); rn.note({ type: 'noteOn', note: 60, vel: 1 });
+      const o = new Float32Array(4096);
+      for (let k = 0; k < 4096; k += 128) rn.process([], [o.subarray(k, k + 128)], 128, p, p.map((_, i) => i));
+      let last = -1; for (let i = 0; i < o.length; i++) if (Math.abs(o[i]) > 1e-6) last = i;
+      return last;
+    };
+    const short = play(1), long = play(0), off = play(65535);
+    assert.ok(short > 480 && short < 520, `range 1 (500 frames) ends at its end, not later (${short})`);
+    assert.ok(long > 1980 && long < 2020, `range 0 (2000 frames) ends at its end and does not loop (${long})`);
+    assert.equal(off, 4095, 'with no range the looping sample plays on');
+    assert.ok(instruments.lead.commands.some(c => c.id === 0xF1 && c.param === 'range'), 'F1 is the range command');
+  }
 }
 
 // 103. The shipped demo song loads like any saved project and renders.

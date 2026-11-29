@@ -41,6 +41,7 @@ export function createWaveformView({ canvas, statusEl, getProject, onLoop, onSel
   }
 
   let ghost = null;   // the auto-slice preview (see setGhost)
+  let shade = null;   // the range picked in the range strip ({ from, to } frames), shaded over the sound
   let overlay = null;   // the piano roll (pianorollview.js): drawn on top, and it takes the mouse first while it is on
   const viewOf = () => ({ W, H, frameToX, xToFrame });
   let active = -1;   // the slice marker the keys nudge, drawn brighter
@@ -226,7 +227,7 @@ export function createWaveformView({ canvas, statusEl, getProject, onLoop, onSel
     const sp = prevFor('sus');
     const pick = drag?.kind === 'select' && drag.preview ? { from: drag.preview.start, to: drag.preview.end } : config.get('waveHideSel') ? { from: 0, to: 0 } : selection;   // hidden: drawn as no selection (it still stands)
     const [va0, vb0] = s ? range() : [0, 0];
-    const key = s ? `${va0}-${vb0}:${id}:${mode}:${s.data.length}:${start}:${end}:${LOOPS.slice(1).map(l => `${s[l.start]}.${s[l.end]}.${s[l.on]}`).join()}:${sp ? `${sp.start}-${sp.end}` : ''}:${hidden(0)}${hidden(1)}:${s.loopOn}:${s.loopXfade}:${s.susXfade}:${pick.from}-${pick.to}:${slicesOf(s).join(',')}:${active}:${ghost ? `${ghost.frames.join(',')}/${ghost.replaced?.from}-${ghost.replaced?.to}` : ''}:${W}:${gutter()}:${H}:${settled}:${overlay?.key() ?? ''}:${typeof getComputedStyle === 'function' ? getComputedStyle(canvas).color : ''}` : 'none';
+    const key = s ? `${va0}-${vb0}:${id}:${mode}:${s.data.length}:${start}:${end}:${LOOPS.slice(1).map(l => `${s[l.start]}.${s[l.end]}.${s[l.on]}`).join()}:${sp ? `${sp.start}-${sp.end}` : ''}:${hidden(0)}${hidden(1)}:${s.loopOn}:${s.loopXfade}:${s.susXfade}:${pick.from}-${pick.to}:${slicesOf(s).join(',')}:${active}:${ghost ? `${ghost.frames.join(',')}/${ghost.replaced?.from}-${ghost.replaced?.to}` : ''}:${W}:${gutter()}:${H}:${settled}:${overlay?.key() ?? ''}:${shade ? `${shade.from}-${shade.to}` : ''}:${typeof getComputedStyle === 'function' ? getComputedStyle(canvas).color : ''}` : 'none';
     if (key === lastKey) return;
     lastKey = key;
     ctx.clearRect(0, 0, W, H);
@@ -280,6 +281,11 @@ export function createWaveformView({ canvas, statusEl, getProject, onLoop, onSel
           ctx.fillRect(g0 + x, mid - hi * amp, 1, Math.max(1, (hi - lo) * amp));
         }
       }
+    }
+    if (shade && shade.to > shade.from) {   // the range picked in the range strip
+      ctx.fillStyle = '#ff8a2a'; ctx.globalAlpha = 0.16;
+      ctx.fillRect(frameToX(shade.from), 0, frameToX(shade.to) - frameToX(shade.from), H);
+      ctx.globalAlpha = 1;
     }
     ctx.font = '11px ui-monospace, Consolas, monospace';
     ctx.textBaseline = 'top';
@@ -443,6 +449,10 @@ export function createWaveformView({ canvas, statusEl, getProject, onLoop, onSel
     sliceBefore(frame) { const s = sample(); return (s?.slices ?? []).reduce((best, f) => (f <= frame && f > best ? f : best), -1); },
     sample,
     setSelection(from, to) { selection = { from, to }; lastKey = null; },
+    // for the range strip under the display: the same mapping of frames to x, and the range to shade (null: none)
+    selectionFrames: () => [selection.from, selection.to],
+    xOf: f => frameToX(f), frameAt: x => xToFrame(x), get width() { return W; },
+    setShade(next) { shade = next; lastKey = null; },
     setHead(frame) { insertAt = frame; lastKey = null; },   // where a paste goes: drawn as a pink marker with a flag on top
     // the piano roll overlay (pianorollview.js), or null
     setOverlay(next) { overlay = next; lastKey = null; },

@@ -48,6 +48,9 @@ export const samplerCommands = [
   // 10 slice: start at a slice marker of the sample (set on the Samples screen), 0000 the first, 0001 the second
   // and so on, sorted by position. It wins over the Off column while it points at a marker; FFFF puts Off back in charge.
   { id: 0x10, node: 'sampler', param: 'slice' },
+  // F1 range: play range xxyy of the sample (drawn in the range strip on the Samples screen), from its start to its end, no loop; numbered
+  // by start and then end. It wins over the slice and Off while it points at a range; FFFF turns it off.
+  { id: 0xF1, node: 'sampler', param: 'range' },
   // Grains and texture (everything defaults to off). 0B grain: how long each sound lasts, 1000 is one tick; with it the
   // repeats overlap instead of cutting each other. 0C edge: how much of a grain is fade. 0D accel: each repeat's interval
   // is multiplied by this, 8000 is x1. 0E step: semitones each repeat is higher, 8000 none, 0800 one semitone. 0F slide: pitch
