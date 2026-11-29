@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 844 · 2026-11-29
+
+- **Samples screen: help as question marks.** The long hints beside Playhead, the clipboard and Slices are now a small (?) whose tooltip holds the text, so the slice table has room.
+
 ## 843 · 2026-11-29
 
 - **Sample ranges.** A strip under the waveform on the Samples screen holds a sample's ranges as numbered bars, like a gantt chart: drag on an empty part to make one, drag a bar or its ends to change it, click to pick it (it is shaded on the waveform), double-click to select its frames, Delete removes it, Ctrl+Z undoes. A table under it lists each range's number, start, end and length, with "+ range from selection". Ranges are numbered by start, then end.

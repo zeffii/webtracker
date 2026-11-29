@@ -26,6 +26,8 @@ const LOOP_FIELDS = { loopOn: 'loop', loopBeg: 'loop', loopEnd: 'loop', loopXf: 
 
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const seg = (text, cls, at = '') => ({ t: text.length, h: cls || at ? `<span${cls ? ` class="${cls}"` : ''}${at}>${esc(text)}</span>` : esc(text) });
+// A question mark whose tooltip holds the explanation: the screen itself carries no long descriptions.
+const help = text => seg('?', 'shelp', ` title="${text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`);
 const line = (...segs) => segs.map(s => (typeof s === 'string' ? seg(s) : s)).reduce((a, s) => ({ t: a.t + s.t, h: a.h + s.h }), { t: 0, h: '' });
 const padTo = (l, n) => l.h + ' '.repeat(Math.max(0, n - l.t));
 const PIANO = { ...LOWER, ...UPPER };
@@ -503,7 +505,7 @@ export function createSampleScreen({ el, listEl = null, statusEl, getProject, on
       // (10 0000 is the first) starts a note at one.
       const sliceLines = d => {
         const sl = d.slices ?? [];
-        return [line(` Slices    ${sl.length ? sl.length : 'none'}${sl.length ? '' : '  (Shift+M marks one at the selection start;'}`), ...(sl.length ? [] : [line('           Alt+click the display)')]),
+        return [line(` Slices    ${sl.length ? sl.length : 'none'} `, help('Shift+M marks one at the selection start; Alt+click the display marks one there.')),
           ...sl.map((f, i) => { const l = line(`${i === activeSlice ? ' >' : '  '} ${i.toString(16).toUpperCase().padStart(2, '0')}  ${placeHex(f, d.data.length, config.get('hexMode'))}  ${String(f).padStart(8, '0')}  ${(f / d.rate).toFixed(3)}s`, '  ', seg('   ', 'sl-b sl-seg', ` data-play="${i}:seg" title="Play from this slice to the next"`), ' ', seg('   ', 'sl-b sl-end', ` data-play="${i}:end" title="Play from this slice to the end of the sample"`), ' ', seg(' × ', 'sl-x', ` data-remove="${i}" title="Remove this slice marker"`)); return i === activeSlice ? { t: l.t, h: `<span class="sl-act">${l.h}</span>` } : l; })];
       };
       const numCell = field => fieldCell(field, frameValue(s, field).toString().padStart(8, '0'), 8);
@@ -522,7 +524,7 @@ export function createSampleScreen({ el, listEl = null, statusEl, getProject, on
         loopLine('Loop', 'loop', 'loopOn', 'loopBeg', 'loopEnd', 'loopXf', 'loopHide'),
         loopLine('SusLoop', 'sus', 'susOn', 'susBeg', 'susEnd', 'susXf', 'susHide'),
         line(' Select   ', seg('    ', ''), ' Beg ', numCell('selBeg'), ' End ', numCell('selEnd'), ' '.repeat(16 - selAll.t), selAll, ' ', fieldCell('selHide', config.get('waveHideSel') ? 'show' : 'hide', 4)),   // hide lines up with the ones above
-        line(` Playhead  ${headAt}`, clip ? `   clipboard ${clip.data.length} frames  (Ctrl+C copy, Ctrl+X cut, Ctrl+V paste at the playhead, Shift over)` : '   (click the waveform to place it; then Left and Right move it a frame, Home and End go to the ends)'),
+        line(` Playhead  ${headAt} `, help('Click the waveform to place it; then Left and Right move it a frame, Home and End go to the ends.'), ...(clip ? [`   clipboard ${clip.data.length} frames `, help('Ctrl+C copy, Ctrl+X cut, Ctrl+V paste at the playhead; with Shift, paste over what is there.')] : [])),
         line(''),
         line(' Levels'),
         ...Object.keys(SLIDERS).map(f => line(' ', slider(f))),
