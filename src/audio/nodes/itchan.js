@@ -179,7 +179,7 @@ export default {
     const setupFilter = v => {
       const c = Math.max(0, Math.min(127, v.cut)), r = Math.max(0, Math.min(127, v.res));
       const computed = Math.trunc(c * (v.envMod + 256) / 256);
-      if (r === 0 && computed >= 254) { v.filterOn = false; return; }
+      if (r === 0 && (computed >= 254 || (c >= 127 && v.envMod >= 0))) { v.filterOn = false; return; }   // cutoff 127 with no resonance is IT's "no filter" (an envelope pulling it down closes it)
       let freq = 110 * Math.pow(2, 0.25 + c * (v.envMod + 256) / (24 * 512));
       freq = Math.max(120, Math.min(20000, freq));
       freq = Math.min(freq, sampleRate / 2);

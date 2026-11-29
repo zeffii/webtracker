@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 840 · 2026-11-29
+
+- **IT channel: no default filter.** A channel at cutoff 127 with no resonance ran a lowpass at about 800 Hz, so every note was muted. That setting is now IT's "no filter"; a filter envelope pulling the cutoff down still closes it.
+
 ## 839 · 2026-11-29
 
 - **Piano 2: strike point follows the note.** New `poskey` (0 default, so nothing changes): at 100% the strike point halves for every two octaves up and doubles going down.
