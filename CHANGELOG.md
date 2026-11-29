@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 842 · 2026-11-29
+
+- **Pogue: Dry.** A new `dry` level for the untouched sound in the output (default 100%, so songs sound as before); fully down leaves only the wet sound, with `mix` still setting the wet level.
+
 ## 841 · 2026-11-29
 
 - **IT channel: notes without a Cmd cell play.** A row only started when its Cmd cell was written, so a pattern with just notes played its first note once and then nothing, not even after the song looped. A note, key off, cut, Ins or Vol cell now starts a row on its own (with no effect); rows with a Cmd cell are unchanged.

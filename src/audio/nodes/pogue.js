@@ -36,12 +36,13 @@
 //   follows the hit by a fraction of a ms and a pitch step by a few periods.
 //
 // Interpolation is how a delay between two samples is read: none (the nearest sample, gritty), linear, or cubic.
-// Gains are in dB: `pregain` before the effect (the dry sound too), `postgain` on the output.
+// Gains are in dB: `pregain` before the effect (the dry sound too), `postgain` on the output. `mix` is the level of the wet sound and `dry`
+// that of the dry one (1, the full dry sound, as before it had a level; 0 leaves only the wet).
 
 const PREGAIN = 0, VOICES = 1, RATE = 2, RESOLUTION = 3, CHANGE = 4, MINDELAY = 5, MAXDELAY = 6, STEREO = 7, INTERP = 8;
 const FEEDBACK = 9, XFEEDBACK = 10, SATURATION = 11, DEGRADE = 12, DITHER = 13, ERRORMIX = 14;
 const ONSET = 22, PATTERN = 23, PATLEN = 24, PATRATE = 25, MOVES = 26, LOOKAHEAD = 27;
-const LPCUT = 15, LPQ = 16, HPCUT = 17, HPQ = 18, INERTIA = 19, POSTGAIN = 20, MIX = 21;
+const LPCUT = 15, LPQ = 16, HPCUT = 17, HPQ = 18, INERTIA = 19, POSTGAIN = 20, MIX = 21, DRY = 29;
 
 import { RATES } from './arp.js';
 
@@ -108,6 +109,7 @@ export default {
     { name: 'moves', min: 0, max: 2, def: MOVE_TARGET, int: true },        // a trigger: new targets, phase jump, both
     { name: 'lookahead', min: 0, max: 1, def: 0, int: true },              // live, aligned
     { name: 'span', min: 2, max: 6, def: 6 },                              // seconds of history the voices picture shows (a view setting: the sound ignores it)
+    { name: 'dry', min: 0, max: 1, def: 1 },                               // how much of the dry sound is in the output: 0 only the wet
   ],
   create({ sampleRate, emit, clock }) {
     const size = Math.ceil(sampleRate * MAX_MS / 1000) + 4;
@@ -268,7 +270,7 @@ export default {
         const stereo = Math.round(p(STEREO)), interp = Math.round(p(INTERP));
         const feedback = p(FEEDBACK), xfeedback = p(XFEEDBACK), saturation = p(SATURATION);
         const bits = 16 - 14 * p(DEGRADE), levels = p(DEGRADE) > 0 ? Math.pow(2, bits - 1) : 0;
-        const dither = p(DITHER), errormix = p(ERRORMIX), mix = p(MIX);
+        const dither = p(DITHER), errormix = p(ERRORMIX), mix = p(MIX), dry = p(DRY);
         const hp = svfCoefs(p(HPCUT), p(HPQ), sampleRate), lp = svfCoefs(p(LPCUT), p(LPQ), sampleRate);
         const onset = p(ONSET), steps = Math.round(p(PATTERN)), len = Math.round(p(PATLEN)), moves = Math.round(p(MOVES));
         const timer = onset <= 0 && steps <= 0;   // either trigger takes the random timer's place
@@ -323,8 +325,8 @@ export default {
           bufR[write] = dryR + feedback * wetR + xfeedback * wetL;
           if (++write === size) write = 0;
 
-          outL[i] = (dryL + wetL * mix) * post;
-          outR[i] = (dryR + wetR * mix) * post;
+          outL[i] = (dryL * dry + wetL * mix) * post;
+          outR[i] = (dryR * dry + wetR * mix) * post;
         }
         if (watchLeft > 0 && emit) {
           watchLeft -= n; sinceReport += n;

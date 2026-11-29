@@ -385,6 +385,7 @@ const HINTS = {
     inertia: 'How slowly each voice glides to a new delay, in ms. 0 jumps, which with a low resolution clicks.',
     postgain: 'Output level, in dB.',
     mix: 'Amount of the wet sound added to the dry sound.',
+    dry: 'How much of the dry sound is in the output. At 100% it is all there, as before; turn it down to 0 for only the wet sound.',
   },
   phaser: {
     rate: 'Speed of the sweep in Hz.',
