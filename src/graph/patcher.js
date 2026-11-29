@@ -23,6 +23,7 @@ import { createDrumView } from './drumview.js';
 import { createDrum2View } from './drum2view.js';
 import { createHat2View } from './hat2view.js';
 import { createPulsarView } from './pulsarview.js';
+import { createPiano2View } from './piano2view.js';
 import { createCompassView } from './compassview.js';
 import { createRotaryView } from './rotaryview.js';
 import { createKhufuView } from './khufuview.js';
@@ -283,6 +284,7 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
   let kalView = null;       // the spectrum in, the spectrum out and the band of a kaleidoscope
   let twinEnvs = [];        // the two drawn envelopes of the twin filter
   let hat2View = null;      // the two drawn volumes of Hi-hat 2
+  let piano2View = null;    // the curve and the fade of the Piano 2 nodes
   let pulsarView = null;    // the pulse train and the drawings of the pulsar nodes
   let khufuView = null;     // the registers and the amplitude drawing of the Khufu string voice
   let itChanView = null;    // the sample area and the instrument envelopes of an IT channel
@@ -454,6 +456,7 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
         if (type.editor === 'twin') twinEnvs.forEach(e => e.refresh());
         if (type.editor === 'hat2') hat2View?.refresh();
         if (type.editor === 'pulsar' || type.editor === 'pulsetrain') pulsarView?.refresh();
+        if (type.editor === 'piano2') piano2View?.refresh();
         if (VECTOR_EDITORS.has(type.editor)) compassView?.refresh();
         if (type.editor === 'khufu') khufuView?.refresh();
         if (type.editor === 'itchan') itChanView?.refresh();
@@ -990,6 +993,18 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
         },
       });
       items.splice(1, 0, sub(hat2View.el));
+    }
+    piano2View = null;
+    if (type.editor === 'piano2') {   // the curve laid on the wave and its fade over a note, kept on the node and sent live
+      const param = name => readLive(instId, node.id, name) ?? node.params?.[name] ?? type.params.find(p => p.name === name)?.def ?? 0;
+      piano2View = createPiano2View({
+        doc, memoryOf, getParam: param, env: node.data?.env ?? {},
+        onChange: (slot, points) => {
+          node.data = { ...node.data, env: { ...node.data?.env, [slot]: points } };
+          onData(instId, node.id, { type: 'env', slot, points });
+        },
+      });
+      items.splice(1, 0, sub(piano2View.el));
     }
     pulsarView = null;
     if (type.editor === 'pulsar' || type.editor === 'pulsetrain') {   // the pulse train, the window over each pulsaret and (the synth) the formant sweep

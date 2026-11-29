@@ -7371,9 +7371,9 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
 // 125b. Piano 2: strings, hammer and bridge as one system. In tune, steady in level, no DC, a two-stage decay that comes from the
 // bridge, the sympathetic strings only with the pedal, damped by the key, and nothing blows up.
 {
-  const render = (note, vel, seconds, params = {}, off = null) => {
+  const render = (note, vel, seconds, params = {}, off = null, data = undefined) => {
     const registry = new ParamRegistry(), rt = new GraphRuntime({ sampleRate: sr, params: registry.values });
-    rt.load(compile({ nodes: [{ id: 'p', type: 'piano2', params }, { id: 'out', type: 'out' }], voices: 1, connections: [['p.out', 'out.in']] }, { instrument: 'a', nodeTypes: NODE_TYPES, registry }));
+    rt.load(compile({ nodes: [{ id: 'p', type: 'piano2', params, ...(data ? { data } : {}) }, { id: 'out', type: 'out' }], voices: 1, connections: [['p.out', 'out.in']] }, { instrument: 'a', nodeTypes: NODE_TYPES, registry }));
     const l = new Float32Array(block), r = new Float32Array(block), out = [];
     rt.note('a', { type: 'noteOn', note, vel });
     for (let i = 0; i < seconds * sr / block; i++) {
@@ -7425,6 +7425,31 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   for (const note of [0, 21, 108, 127]) for (const p of [{ sing: 1, board: 0, decay: 40, bright: 1 }, { sing: 0.6, pedal: 1, sympathy: 1, hard: 1 }, { board: 1, decay: 40, bright: 1, hard: 1 }, { board: 0, decay: 0.5, pos: 0.5, detune: 15, phantom: 1 }, { quality: 1, sympathy: 1, una: 1, variance: 1, hard: 0 }]) {
     const a = render(note, 1, 1, p);
     assert.ok(a.every(v => Number.isFinite(v) && Math.abs(v) < 8), `piano 2: note ${note} stays finite with ${JSON.stringify(p)}`);
+  }
+  // shape: a drawn curve in the loop, at the bridge or on the sound. 0 is the old sound exactly; each place changes it, stays finite and bounded,
+  // the loop only takes energy away, the fade brings it in over the note, and a drawing sent while it plays is used
+  {
+    const plain = render(60, 0.7, 1.5), zero = render(60, 0.7, 1.5, { shape: 0, shapeat: 2, shapedrive: 8, shapebias: 0.3 });
+    assert.ok(plain.every((v, i) => v === zero[i]), 'piano 2: shape 0 leaves the sound exactly as it was');
+    const differs = (a, b) => a.some((v, i) => Math.abs(v - b[i]) > 1e-4);
+    for (const at of [0, 1, 2]) for (const drive of [0.25, 1, 8]) for (const quality of [0, 1]) {
+      const a = render(60, 0.9, 1.5, { shape: 1, shapeat: at, shapedrive: drive, shapebias: 0.4, quality, sing: 0.5 });
+      assert.ok(a.every(v => Number.isFinite(v) && Math.abs(v) < 2), `piano 2: shape place ${at}, drive ${drive}, quality ${quality} stays finite and bounded`);
+      if (drive >= 1) assert.ok(differs(a, render(60, 0.9, 1.5, { shapeat: at, shapedrive: drive, shapebias: 0.4, quality, sing: 0.5 })), `piano 2: shape place ${at} changes the sound`);
+    }
+    // what is drawn is what is heard: another curve is another sound, and a fade that rises starts as the plain piano and ends as the shape
+    const base = { shape: 1, shapeat: 1, shapedrive: 4 }, full = render(60, 0.9, 2.5, base);
+    const hard = [{ x: 0, y: 0, l: null, r: [0, 0] }, { x: 0.3, y: 0.3, l: [0, 0], r: [0.02, 0.2] }, { x: 0.45, y: 0.7, l: [-0.02, -0.05], r: [0.2, 0] }, { x: 1, y: 0.7, l: [-0.2, 0], r: null }];
+    assert.ok(differs(full, render(60, 0.9, 2.5, base, null, { env: { curve: hard } })), 'piano 2: a drawn curve changes the sound');
+    const rise = [{ x: 0, y: 0, l: null, r: [0.3, 0] }, { x: 1, y: 1, l: [-0.3, 0], r: null }];
+    const faded = render(60, 0.9, 2.5, { ...base, shapems: 1500 }, null, { env: { fade: rise } }), plainNote = render(60, 0.9, 2.5);
+    const gap = (a, b, from, to) => { let m = 0; for (let i = from; i < to; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
+    assert.ok(gap(faded, plainNote, 0, 2205) < 0.01 && gap(faded, full, 0, 2205) > 0.05, 'piano 2: a rising fade starts as the plain piano');
+    const rms = (a, from, to) => { let e = 0; for (let i = from; i < to; i++) e += a[i] * a[i]; return Math.sqrt(e / (to - from)); };
+    assert.ok(Math.abs(rms(faded, 66150, 82000) / rms(full, 66150, 82000) - 1) < 0.15, 'piano 2: and ends as the full shape (the same level, as the paths drift apart)');
+    const loop = render(60, 0.9, 3, { shape: 1, shapeat: 0, shapedrive: 8 }), open = render(60, 0.9, 3);
+    const energy = a => a.reduce((e, v) => e + v * v, 0);
+    assert.ok(energy(loop) < energy(open) * 1.2, 'piano 2: the curve in the loop takes energy away, it does not add');
   }
   console.log('ok: piano 2');
 }

@@ -1194,6 +1194,11 @@ const HINTS = {
     release: 'How fast the damper stills a string after the key is let go (when the pedal is up), in ms.',
     vel: 'How much the key velocity matters. 1 follows the key fully: a soft key is about 25 dB quieter than a hard one and has far fewer high partials, as on a real piano. Lower values squeeze the range towards the middle; 0 plays every key the same.',
     sing: 'Entices the strings to resonate by themselves. What reaches the bridge is fed back onto the strings, so a little keeps the note ringing at the level it was struck, more makes it a held tone, and at 1 it jumps up an octave and the fundamental fades, like an overblown flute. Only while the key is down (or the pedal): the damper ends it. 0 is a plain piano.',
+    shape: 'How much of the drawn curve is laid on the wave: 0 is a plain piano, 1 all of it. The curve (input to output) bends the wave the way a waveshaper does, so the note gains harmonics, grit or a squeezed, sustained tone.',
+    shapeat: 'Where the curve sits. 0 in the strings\' loop: on every pass, and it can only take energy away, so it squeezes and shortens the note and cannot run away. 1 on the wave at the bridge, before the board, the phantom partials and sing, so everything built on it hears the shaped wave. 2 on the finished sound, two times oversampled (a few samples late) unless quality is eco.',
+    shapedrive: 'How hard the wave meets the curve. Low stays on its gentle start, high pushes it into the bend. The level is kept: drive changes how much it bends, not how loud it is. A quiet tail meets the curve more softly than the blow, so the bend fades as the note dies away.',
+    shapebias: 'Leans the curve to one side: the wave meets it off centre, which adds the even harmonics (a warmer, more reedy colour) instead of only the odd ones.',
+    shapems: 'The length of the fade drawing, in ms from the start of each note. The drawing says how much of the shape there is at each moment: draw it rising for a note that starts clean and grows grit, or falling for the opposite.',
     quality: '0 standard, 1 eco: the soundboard uses 16 resonances instead of 40 and the three sympathetic strings are left out. The rest is the same.',
   },
   piano: {

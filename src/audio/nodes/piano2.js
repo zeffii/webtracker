@@ -1,3 +1,5 @@
+import { cleanSpline, envelopeTable, readEnvelope, ENV_POINTS } from './bezier.js';
+
 // Piano 2: a piano as one coupled mechanical system, not a sound with a piano's envelope.
 //
 //   hammer    a mass on a nonlinear felt spring (force grows as compression to the power 2.5 to 3.3, with the felt's hysteresis,
@@ -26,6 +28,11 @@
 //             the note ringing; more makes it a held tone that blooms; at 1 the feed moves up an octave and the note jumps
 //             there and the fundamental fades, as an overblown flute does. Only while the key is down (or the pedal): the damper
 //             ends it. Bounded by the limiter, so it cannot run away. 0 is a plain piano.
+//   shape     a drawn curve (input to output, like a waveshaper's transfer curve) laid on the wave, in one of three places (`shapeat`):
+//             in the strings' loop (every pass; the curve may only take energy away there, so it cannot run away), on the raw wave at
+//             the bridge before the board, the phantom partials and `sing` see it, or on the finished sound. `shape` is how much,
+//             and a second drawing, the fade, says how that grows or falls over the first `shapems` of each note. `drive` is how hard
+//             the wave meets the curve and `bias` leans it to one side (the even harmonics). 0 is a plain piano.
 //   variance  every blow is a little different (hammer position, felt, tuning), the same way every time a note is struck from the
 //             same state, but different from note to note.
 //   thump, knock, pedal, release   as in the piano: the key's thud, the damper's tick, and the damper falling.
@@ -54,6 +61,11 @@ const SPEC = [
   { name: 'level', min: 0, max: 1, def: 0.5 },
   { name: 'quality', min: 0, max: 1, def: 0, int: true },   // 0 standard, 1 eco
   { name: 'sing', min: 0, max: 1, def: 0 },                // the strings fed by their own bridge: 0 a plain piano, 1 an overblown note
+  { name: 'shape', min: 0, max: 1, def: 0 },               // how far the drawn curve is laid on the wave: 0 a plain piano
+  { name: 'shapeat', min: 0, max: 2, def: 1, int: true },  // where: 0 in the strings' loop, 1 on the wave at the bridge, 2 on the finished sound
+  { name: 'shapedrive', min: 0.25, max: 8, def: 1 },       // how hard the wave meets the curve (1: a note's peaks reach about the curve's end)
+  { name: 'shapebias', min: -0.5, max: 0.5, def: 0 },      // leans the curve to one side: even harmonics
+  { name: 'shapems', min: 100, max: 8000, def: 2000 },     // the length of the fade drawing, from the start of each note
 ];
 const P = {};
 SPEC.forEach((s, i) => { P[s.name] = i; });
@@ -94,6 +106,31 @@ const SING_CAP_SECONDS = 0.1;    // the level the feed may reach is the fundamen
 // the string's impedance (kg/s) by key: a heavy bass string resists more than a fine treble one
 const stringImpedance = midi => clamp(0.65 * Math.pow(2, -(midi - 60) / 24), 0.05, 6);
 
+// ---- shape: a drawn transfer curve ------------------------------------------------------------------------------------------
+const SHAPE_REF = 8;   // the wave times the note's level times this is where the curve's end sits at drive 1
+// What is drawn (levels 0 to 1 over input 0 to 1) is the curve for the positive half; the negative half is its mirror. It is put through
+// the origin (the drawing's start level is taken off) and, past its end, goes on with the slope of its last piece.
+export const DEFAULT_CURVE = () => [{ x: 0, y: 0, l: null, r: [0.28, 0.28] }, { x: 1, y: 0.76, l: [-0.4, 0], r: null }];
+const FLAT_FADE = () => [{ x: 0, y: 1, l: null, r: [0, 0] }, { x: 1, y: 1, l: [0, 0], r: null }];
+function curveOf(points) {
+  const t = envelopeTable(cleanSpline(points, DEFAULT_CURVE)), c = new Float64Array(ENV_POINTS + 1);
+  for (let j = 0; j <= ENV_POINTS; j++) c[j] = t[j] - t[0];
+  return c;
+}
+// A halfband lowpass (15 taps, Blackman), for the two-times oversampling of the shape on the finished sound.
+const HB = (() => {
+  const h = new Float64Array(15);
+  let sum = 0;
+  for (let i = 0; i < 15; i++) {
+    const m = i - 7, win = 0.42 - 0.5 * Math.cos(2 * Math.PI * i / 14) + 0.08 * Math.cos(4 * Math.PI * i / 14);
+    h[i] = (m === 0 ? 0.5 : (m % 2 !== 0 ? Math.sin(Math.PI * m / 2) / (Math.PI * m) : 0)) * win;
+    sum += h[i];
+  }
+  for (let i = 0; i < 15; i++) h[i] /= sum;
+  return h;
+})();
+const HB_EVEN = Float64Array.from({ length: 8 }, (_, j) => HB[2 * j]), HB_MID = HB[7];
+
 // ---- the soundboard: modal admittance --------------------------------------------------------------------------------------
 // A mode is a bandpass with 0 dB at its peak (RBJ), which is a passive admittance; their weighted sum is passive too. Frequency,
 // Q and weight are fixed by the mode's index, so every note meets the same board. The modes crowd up the spectrum like a plate's.
@@ -108,6 +145,7 @@ function boardMode(j, count, fs) {
 
 export default {
   type: 'piano2',
+  editor: 'piano2',
   inputs: ['pitch'],
   outputs: ['out'],
   category: 'Sources',
@@ -116,7 +154,7 @@ export default {
   glyph: 'piano2',
   kinds: { pitch: 'control', out: 'stereo' },
   params: SPEC,
-  create({ sampleRate, connected }) {
+  create({ sampleRate, connected, data }) {
     const fs = sampleRate, pitchOn = connected[0];
     const buf = Array.from({ length: MAXSTR }, () => new Float64Array(SIZE));
     // per string: the interpolating allpass, the stiffness chain, the loop lowpass, the loop gains and the strike taps
@@ -145,6 +183,18 @@ export default {
     const singB0 = new Float64Array(2), singA1 = new Float64Array(2), singA2 = new Float64Array(2);
     const singX1 = new Float64Array(2), singX2 = new Float64Array(2), singY1 = new Float64Array(2), singY2 = new Float64Array(2), singEnv = new Float64Array(2);
     let singGain = 0, singOctave = 0, singCap = 0, singAge = 0, singCapEnd = 0;
+    // shape: the curve and the fade as tables, the position in the fade, and the oversampler's histories (finished-sound place)
+    let curve = curveOf(data?.env?.curve), curveTail = (curve[ENV_POINTS] - curve[ENV_POINTS - 1]) * ENV_POINTS;
+    let fadeTable = envelopeTable(cleanSpline(data?.env?.fade, FLAT_FADE)), fadeAge = 0;
+    const osIn = new Float64Array(8), osUp = new Float64Array(8), osMid = new Float64Array(8), osDry = new Float64Array(8);
+    let osAt = 0;
+    const curveAt = a => {   // a >= 0
+      const pos = a * ENV_POINTS;
+      if (pos >= ENV_POINTS) return curve[ENV_POINTS] + (a - 1) * curveTail;
+      const j = pos | 0;
+      return curve[j] + (curve[j + 1] - curve[j]) * (pos - j);
+    };
+    const curveOdd = u => (u < 0 ? -curveAt(-u) : curveAt(u));
     let dcState = 0, nonlinHp = 0, nonlinEnv = 1e-6, loud = 1, quiet = 0, panL = 1, panR = 1, k = 0, outAmp = 1;
 
     // Tune string s to frequency f (note number midiS) with the given 60 dB decay time (seconds) and brightness.
@@ -224,6 +274,7 @@ export default {
       thumpEnv = 1; thumpDecay = Math.exp(-1 / (0.012 * fs)); thumpAmp = g('thump') * vm * vm * 0.5;
       knockEnv = 0; knockLp = 0;
       outAmp = NORM(pf);
+      fadeAge = 0;
       {
         const b = g('sing'), jump = clamp((b - SING_JUMP_FROM) / (SING_JUMP_TO - SING_JUMP_FROM), 0, 1);
         singOctave = jump * jump * (3 - 2 * jump);
@@ -241,10 +292,15 @@ export default {
     };
 
     return {
+      message(msg) {
+        if (msg.type !== 'env') return;
+        if (msg.slot === 'curve') { curve = curveOf(msg.points); curveTail = (curve[ENV_POINTS] - curve[ENV_POINTS - 1]) * ENV_POINTS; }
+        else if (msg.slot === 'fade') fadeTable = envelopeTable(cleanSpline(msg.points, FLAT_FADE));
+      },
       note(msg) {
         if (msg.type === 'noteOn') { note = msg.note; velocity = msg.vel ?? 1; pending = true; active = true; keyUp = false; }
         else if (msg.type === 'noteOff' || msg.type === 'allOff') keyUp = true;
-        else if (msg.type === 'noteCut') { active = false; keyUp = false; hamOn = false; ns = nt = 0; for (const b of buf) b.fill(0); }
+        else if (msg.type === 'noteCut') { active = false; keyUp = false; hamOn = false; ns = nt = 0; for (const b of buf) b.fill(0); osIn.fill(0); osUp.fill(0); osMid.fill(0); osDry.fill(0); }
       },
       process(inputs, outputs, n, params, slots) {
         const [outL, outR] = outputs[0];
@@ -263,9 +319,21 @@ export default {
         for (let s = ns; s < nt; s++) zw[s] = symWeight;
         let zTotal = 0; for (let s = 0; s < nt; s++) zTotal += zw[s];
         let b0t = 0; for (let j = 0; j < modeCount; j++) b0t += mc[j] * mb0[j];
+        // shape: where the curve sits, how hard the wave meets it and how it leans (the curve's own units: 1 is its end)
+        const shapeAmt = g('shape'), shapeAt = Math.round(g('shapeat')), shapeOn = shapeAmt > 0;
+        const drive = g('shapedrive'), bias = g('shapebias'), biasOffset = curveOdd(bias);
+        const waveScale = outAmp * SHAPE_REF;                  // the wave in the loop and at the bridge, in the curve's units (a note's peaks about 1)
+        const soundScale = SHAPE_REF / Math.max(level, 1e-3);  // the finished sound in the same units, whatever the output level
+        const fadeLen = Math.max(1, g('shapems') * 0.001 * fs);
+        const oversample = shapeOn && shapeAt === 2 && g('quality') < 0.5;
+        const shapeIt = u => curveOdd(u + bias) - biasOffset;
+        const norm = Math.max(1e-6, shapeIt(drive));   // what the curve gives for a peak at this drive: dividing by it keeps the level, so drive is how much, not how loud
+        const shapeOf = u => shapeIt(u * drive) / norm;   // the curve laid on a wave in units of its peak
         let peak = 0;
         const dtS = 1 / (fs * HAMMER_SUB);
         for (let i = 0; i < n; i++) {
+          let amt = 0;   // how much of the curve this sample: the amount, times the fade at this age of the note
+          if (shapeOn) { amt = shapeAmt * readEnvelope(fadeTable, fadeAge / fadeLen); fadeAge++; }
           // the hammer, step by step through the sample, then its mean force into the strings at the strike point
           if (hamOn) {
             let vs0 = 0;
@@ -293,8 +361,17 @@ export default {
             let y = ia[s] * x + ix[s] - ia[s] * iy[s]; ix[s] = x; iy[s] = y; x = y;
             for (let q = 0; q < SECTIONS; q++) { const j = s * SECTIONS + q; y = dispA[s] * x + dx[j] - dispA[s] * dy[j]; dx[j] = x; dy[j] = y; x = y; }
             lp[s] = (1 - lc[s]) * x + lc[s] * lp[s];
-            arrive[s] = lp[s] * loopNow[s];
+            let wave = lp[s];
+            if (amt > 0 && shapeAt === 0) {   // in the loop the curve may only take energy away: never past the straight line
+              const shaped = shapeOf(wave * waveScale) / waveScale;
+              wave += amt * ((Math.abs(shaped) > Math.abs(wave) ? wave : shaped) - wave);
+            }
+            arrive[s] = wave * loopNow[s];
             S += zw[s] * arrive[s];
+          }
+          if (amt > 0 && shapeAt === 1) {   // the raw wave at the bridge, without its mean: everything built on it hears the shaped wave
+            const sig = S - dcState;
+            S = dcState + sig + amt * (shapeOf(sig * waveScale) / waveScale - sig);
           }
           // sing: the bridge motion, through the two narrow filters and the limiter, put back on the struck strings at the strike point
           if (singGain > 0) {
@@ -341,7 +418,21 @@ export default {
           let tick = 0;
           if (knockEnv > 1e-4) { knockLp += 0.5 * (rand() - knockLp); tick = knockLp * knockEnv * knock; knockEnv *= 0.9965; }
           dcState += dcCoef * (S - dcState);   // a struck string keeps a mean displacement, and with it a steady force on the bridge, which the board does not pass
-          const m = softClip(((v / zeta + DRY * 2 * (S - dcState)) * outAmp + t + tick) * level);
+          let raw = ((v / zeta + DRY * 2 * (S - dcState)) * outAmp + t + tick) * level;
+          if (shapeOn && shapeAt === 2) {   // on the finished sound, before the soft clip (two times oversampled, a few samples late, unless quality is eco)
+            const x = raw * soundScale;
+            if (oversample) {
+              osIn[osAt] = x; osDry[osAt] = x;
+              let up = 0; for (let j = 0; j < 8; j++) up += HB_EVEN[j] * osIn[(osAt - j) & 7];
+              osUp[osAt] = shapeOf(2 * up);
+              osMid[osAt] = shapeOf(2 * HB_MID * osIn[(osAt - 3) & 7]);
+              let down = HB_MID * osMid[(osAt - 4) & 7]; for (let j = 0; j < 8; j++) down += HB_EVEN[j] * osUp[(osAt - j) & 7];
+              const dry = osDry[(osAt - 7) & 7];
+              osAt = (osAt + 1) & 7;
+              raw = (dry + amt * (down - dry)) / soundScale;
+            } else raw += amt * (shapeOf(x) / soundScale - raw);
+          }
+          const m = softClip(raw);
           outL[i] = m * panL; outR[i] = m * panR;
           const a = Math.abs(m); if (a > peak) peak = a;
         }

@@ -17,6 +17,7 @@ import { forPage } from './spaceui.js';
 //                            drawing shows a dot. With `memory` ({ get, set }) the slots are kept by the node and saved with the song.
 //   time button              linear time, or log time: the start of the drawing gets most of the room (for transients) and the ticks of the
 //                            ruler draw closer together towards the tail. Only the view changes; the drawing is the same in both.
+// With `level` the horizontal axis is a level (0 to 1 in) and not a time: no log time, and the ruler says so. `presets` replaces the shapes offered.
 // With `firstHandle` the first anchor always shows its handle, so the start of the curve can be bent without choosing it first.
 const W = 520, H = 150, PL = 48, PR = 12, PT = 18, PB = 20;
 const GRAB = 8, PINK = 'hsl(335 80% 62%)', ARM = 'hsl(195 75% 58%)', HISTORY = 100;
@@ -29,14 +30,14 @@ function msMarks(total) {
   return [...new Set(marks)].sort((a, b) => a - b);
 }
 
-export function createBezierEditor({ doc = document, title, color, points, fallback = SHAPES.fall, getMs, labels = () => ['100%', '0'], firstHandle = false, knot = false, memory = null, onChange }) {
+export function createBezierEditor({ doc = document, title, color, points, fallback = SHAPES.fall, getMs, labels = () => ['100%', '0'], level = false, presets = SHAPES, firstHandle = false, knot = false, memory = null, onChange }) {
   const el = (tag, props = {}, ...kids) => { const e = doc.createElement(tag); Object.assign(e, props); for (const k of kids) e.appendChild(typeof k === 'string' ? doc.createTextNode(k) : k); return e; };
   let spline = cleanSpline(points, fallback);
   let selected = null, drag = null, hover = null, snapAt = 0;   // hover: { kind: 'anchor' | 'l' | 'r' | 'curve', i }
   let undo = [], redo = [], mouse = null;
   // Log time: x (the drawing's own time, 0 to 1) is shown at u = log(1 + K x) / log(1 + K), so the first few percent fill a good part of the width.
   let logTime = false;
-  try { logTime = localStorage.getItem('wax.envLogTime') === '1'; } catch { /* no storage */ }
+  if (!level) try { logTime = localStorage.getItem('wax.envLogTime') === '1'; } catch { /* no storage */ }
   const LOG_K = 50, LOG_D = Math.log(1 + LOG_K);
   const toView = x => (logTime ? Math.log(1 + LOG_K * x) / LOG_D : x);
   const fromView = u => (logTime ? (Math.exp(u * LOG_D) - 1) / LOG_K : u);
@@ -96,7 +97,7 @@ export function createBezierEditor({ doc = document, title, color, points, fallb
         if (x - w / 2 > lastRight + 4 && x + w / 2 < W - PR + 14) { ctx.fillText(label, x, H - PB + 5); lastRight = x + w / 2; }
       }
       ctx.textAlign = 'right'; ctx.fillText('log time, ms', W - PR - 70, 2); ctx.textAlign = 'left';
-    } else for (const t of [0, 0.5, 1]) { ctx.textAlign = t === 0 ? 'left' : t === 1 ? 'right' : 'center'; ctx.fillText(`${Math.round(ms * t)}${t === 1 ? ' ms' : ''}`, X(t), H - PB + 5); }
+    } else for (const t of [0, 0.5, 1]) { ctx.textAlign = t === 0 ? 'left' : t === 1 ? 'right' : 'center'; ctx.fillText(level ? `${t}${t === 1 ? ' in' : ''}` : `${Math.round(ms * t)}${t === 1 ? ' ms' : ''}`, X(t), H - PB + 5); }
     ctx.textAlign = 'left';
     // the curve, and the area under it
     const line = walk(spline);
@@ -274,7 +275,7 @@ export function createBezierEditor({ doc = document, title, color, points, fallb
 
   const set = next => { remember(); spline = cleanSpline(next, fallback); selected = null; emit(); draw(); };
   const action = (label, tip, fn) => { const b = el('button', { textContent: label, title: tip, type: 'button' }); b.addEventListener('click', fn); return b; };
-  const shape = n => action(n, `Start from the ${n} shape`, () => set(SHAPES[n]()));
+  const shape = n => action(n, `Start from the ${n} shape`, () => set(presets[n]()));
   const kindButton = (label, kind, tip) => action(label, tip, () => { if (selected === null) return; act(() => setKind(selected, kind)); });
   const snapButton = action('snap off', 'Snap anchors and handles to a grid (click to change the size)', () => { snapAt = SNAPS[(SNAPS.indexOf(snapAt) + 1) % SNAPS.length]; snapButton.textContent = snapAt ? `snap 1/${snapAt}` : 'snap off'; draw(); });
   const timeButton = action(logTime ? 'time: log' : 'time: linear', 'Show time evenly (linear), or give the start of the drawing most of the room (log) so a transient is easy to shape', () => {
@@ -332,7 +333,7 @@ export function createBezierEditor({ doc = document, title, color, points, fallb
   }
   showMemory();
   const memoryRow = el('div', { className: 'osc-wave-row' }, memoryToggle, storeButton, ...slotButtons.flatMap((b, i) => [thumbs[i], b]));
-  const shapes = el('div', { className: 'osc-wave-row' }, ...Object.keys(SHAPES).map(shape));
+  const shapes = el('div', { className: 'osc-wave-row' }, ...Object.keys(presets).map(shape));
   const kinds = el('div', { className: 'osc-wave-row' },
     kindButton('sharp', 'sharp', 'The chosen anchor a corner (X)'), kindButton('smooth', 'smooth', 'Its handles stay in line (S)'), kindButton('equal', 'equal', 'In line and the same length, mirrored as you drag (E)'), kindButton('free', 'free', 'Each handle on its own (F, or Alt-drag a handle)'),
     action('auto', 'Put every handle back to smooth, worked out by itself', () => act(() => { spline = spline.map(p => ({ x: p.x, y: p.y, l: null, r: null })); })),
@@ -341,7 +342,7 @@ export function createBezierEditor({ doc = document, title, color, points, fallb
     action('undo', 'Undo (Ctrl+Z)', () => { if (undo.length) { redo.push(snapshot()); restore(undo.pop()); } }),
     action('redo', 'Redo (Ctrl+Shift+Z)', () => { if (redo.length) { undo.push(snapshot()); restore(redo.pop()); } }),
     ...(knot ? [action('sustain', 'Make the chosen anchor the sustain knot, or take it off (K): the envelope waits there while the note is held', () => { if (selected !== null) act(() => setKnot(selected)); })] : []),
-    snapButton, timeButton);
+    snapButton, ...(level ? [] : [timeButton]));
   const tip = el('div', { className: 'bezier-tip', textContent: 'click adds · double-click a curve inserts · double-click an anchor sharp/smooth · right-click deletes an anchor or flips a segment line/curve · S E F X types · B line/curve · I insert · arrows nudge' });
   draw();
   return { el: el('div', { className: 'bezier-edit' }, canvas, shapes, kinds, memoryRow, tip), draw, refresh: draw, get points() { return spline.map(p => ({ ...p })); } };
