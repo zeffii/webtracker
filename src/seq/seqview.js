@@ -517,10 +517,7 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
         act('insert a pattern', editor.insertPattern(li, t, { overlay: true }), 'Pattern inserted.');
         break;
       }
-      case 'n':   // N: a pattern under the cursor gets its own copy; where none is, a new empty one of 16 rows
-        if (here()) act('clone', editor.clone(li, t), 'Cloned: this placement now has its own copy.');
-        else act('insert a pattern', editor.insertPattern(li, t), 'Pattern inserted.');
-        break;
+      case 'n': act('clone', editor.clone(li, t), 'Cloned: this placement now has its own copy.'); break;
       case 's': act('slice', editor.slice(li, t), 'Sliced.'); break;
       case '+': case '=': act('extend', editor.resize(li, t, 16), 'Extended.'); break;
       case '-': act('shrink', editor.resize(li, t, -16), 'Shrunk.'); break;
