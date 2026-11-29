@@ -466,12 +466,15 @@ export default {
     const tick = (params, slots) => {
       const stamps = clock.stamps;
       const stamp = stamps ? stamps[slots[P.fx]] : 0;
-      if (stamp !== lastFx) {
+      const insStamp = stamps ? stamps[slots[P.ins]] : 0, vStamp = stamps ? stamps[slots[P.vcol]] : 0;
+      const fxWritten = stamp !== lastFx;
+      // A row starts when its Cmd cell is written, and also when a note, a key off or cut, an Ins or a Vol cell comes without one (a row with no
+      // effect): so a pattern that only has notes plays every one of them, not just the first.
+      if (fxWritten || pendingNote >= 0 || pendingOff || pendingCut || (insStamp !== lastIns && insStamp !== 0) || (vStamp !== lastVcol && vStamp !== 0)) {
         lastFx = stamp;
-        const word = Math.round(params[slots[P.fx]]);
+        const word = fxWritten ? Math.round(params[slots[P.fx]]) : 0;
         cmd = (word >> 8) & 0x3f; par = word & 255; tickInRow = 0; noteCutAt = -1; panbrelloOut = 0;
         if (cmd !== 9) tremorOn = true;
-        const insStamp = stamps ? stamps[slots[P.ins]] : 0, vStamp = stamps ? stamps[slots[P.vcol]] : 0;
         const insWritten = insStamp !== lastIns && insStamp !== 0;
         const vWritten = vStamp !== lastVcol && vStamp !== 0;
         lastIns = insStamp; lastVcol = vStamp;
