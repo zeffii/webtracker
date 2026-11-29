@@ -110,27 +110,27 @@ export function createRangeStrip({ canvas, tableEl, waveform, onCommit, onSelect
     if (!tableEl) return;
     const doc = tableEl.ownerDocument, list = ranges(), pi = pickedIndex(), digits = Math.max(5, String(frames()).length);
     const pad = n => String(n).padStart(digits, '0');
-    const row = (text, cls) => { const d = doc.createElement('div'); d.className = cls; d.textContent = text; return d; };
-    const head = row(`range ${'start'.padEnd(digits)} ${'end'.padEnd(digits)} frames`, 'rg-head');
-    const make = doc.createElement('button');
-    make.type = 'button'; make.textContent = '+ range from selection'; make.title = 'Make a range of the frames selected on the waveform';
-    make.addEventListener('click', () => {
+    const make = (tag, props = {}, ...kids) => { const e = doc.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
+    const add = make('button', { type: 'button', className: 'rg-add', textContent: '+ range from selection', title: 'Make a range of the frames selected on the waveform' });
+    add.addEventListener('click', () => {
       const [from, to] = waveform.selectionFrames?.() ?? [0, 0];
       if (!(to - from >= 2)) { say('Select some frames on the waveform first.'); return; }
       commit([...ranges(), [from, to]], [from, to]);
     });
+    // a real table: fixed columns, numbers to the right, the cross in a column of its own
+    const head = make('tr', { className: 'rg-head' }, make('td', { textContent: 'range' }), make('td', { className: 'n', textContent: 'start' }), make('td', { className: 'n', textContent: 'end' }), make('td', { className: 'n', textContent: 'frames' }), make('td'));
     const rows = list.map(([a, b], i) => {
-      const line = row(`${hex4(i)}  ${pad(a)} ${pad(b)} ${b - a}`, `rg-row${i === pi ? ' on' : ''}`);
-      const x = doc.createElement('button');
-      x.type = 'button'; x.className = 'rg-x'; x.textContent = '×'; x.title = 'Remove this range';
+      const x = make('button', { type: 'button', className: 'rg-x', textContent: '×', title: 'Remove this range' });
       x.addEventListener('click', e => { e.stopPropagation(); commit(list.filter((_, k) => k !== i), null); });
-      line.append(x);
-      line.addEventListener('mousedown', e => { if (e.target === x) return; pick(i === pi ? null : [a, b]); });
-      line.addEventListener('dblclick', () => onSelectFrames(a, b));
-      return line;
+      const tr = make('tr', { className: `rg-row${i === pi ? ' on' : ''}` }, make('td', { textContent: hex4(i) }), make('td', { className: 'n', textContent: pad(a) }), make('td', { className: 'n', textContent: pad(b) }), make('td', { className: 'n', textContent: String(b - a) }), make('td', {}, x));
+      tr.addEventListener('mousedown', e => { if (e.target === x) return; pick(i === pi ? null : [a, b]); });
+      tr.addEventListener('dblclick', () => onSelectFrames(a, b));
+      return tr;
     });
-    head.append(make);
-    tableEl.replaceChildren(head, ...rows);
+    const cols = make('colgroup', {}, ...['5ch', `${digits + 2}ch`, `${digits + 2}ch`, `${digits + 2}ch`, '3ch'].map(w => { const c = make('col'); c.style.width = w; return c; }));
+    const table = make('table', { className: 'rg-table' }, cols, make('thead', {}, head), make('tbody', {}, ...rows));
+    table.style.width = `${5 + 3 * (digits + 2) + 3}ch`;
+    tableEl.replaceChildren(make('div', { className: 'rg-bar' }, add), table);
   }
 
   // ---- the mouse ----

@@ -894,10 +894,14 @@
     #range-row { margin: 2px 0 4px; }
     #ranges { display: block; flex: none; border-left: 1px solid transparent; outline: none; }
     #range-table { font: 11px ui-monospace, Consolas, monospace; white-space: pre; max-height: 12em; overflow-y: auto; }
-    #range-table .rg-head { opacity: .55; }
-    #range-table .rg-row { cursor: pointer; display: flex; gap: 6px; align-items: center; }
-    #range-table .rg-row.on { background: rgba(255, 138, 42, .25); }
-    #range-table .rg-x, #range-table button { font: inherit; background: none; border: none; color: inherit; cursor: pointer; padding: 0 4px; opacity: .7; }
+    #range-table .rg-table { border-collapse: collapse; table-layout: fixed; width: auto; }
+    #range-table td { padding: 0 1ch 0 0; border: none; white-space: pre; }
+    #range-table td.n { text-align: right; }
+    #range-table .rg-head td { opacity: .55; }
+    #range-table .rg-row { cursor: pointer; }
+    #range-table .rg-row.on td { background: rgba(255, 138, 42, .25); }
+    #range-table button { font: inherit; background: none; border: none; color: inherit; cursor: pointer; padding: 0 4px; opacity: .7; }
+    #range-table .rg-x { padding: 0; width: 100%; }
     #wave { border: 1px solid; max-width: 100%; display: block; cursor: default; }   /* col-resize over a slice marker that a drag would move (waveform.js) */
 
     /* instruments: a narrow list, the graph on the right */

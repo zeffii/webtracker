@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 845 · 2026-11-29
+
+- **Range table as a table.** The sample range list is a real table now: fixed columns, numbers right-aligned, the remove cross in a column of its own.
+
 ## 844 · 2026-11-29
 
 - **Samples screen: help as question marks.** The long hints beside Playhead, the clipboard and Slices are now a small (?) whose tooltip holds the text, so the slice table has room.
