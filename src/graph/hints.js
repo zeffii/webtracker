@@ -1178,6 +1178,7 @@ const HINTS = {
   piano2: {
     decay: 'How long the slow, ringing part of the sound takes to fall by 60 dB, in seconds, at middle C. Bass notes ring longer than this, treble notes shorter. The quick part at the start comes from the strings sharing a bridge (board), not from this.',
     hard: 'How hard the felt of the hammer is. A hard felt is squeezed less, touches the string for a shorter time and gives a brighter, more percussive start; soft felt is mellow.',
+    poskey: 'Makes the strike point follow the note. At 0 it is the same fraction everywhere; at 100% it halves for every two octaves up (and doubles going down), which keeps the tone even across the keyboard.',
     pos: 'Where along the string the hammer strikes, as a fraction of its length. Around 12% is a real piano; towards 50% it gets hollow, near the end thin. The hammer drives the string there, so the harmonics with a node at that point are missing.',
     bright: 'How slowly the high partials die away. Low is a dull, short sound; high is a bright, ringing one.',
     inharm: 'Stiffness of the strings: how far the high partials run sharp of exact multiples of the pitch. This is what makes a piano sound like a piano and not an organ. 0 is perfectly harmonic.',

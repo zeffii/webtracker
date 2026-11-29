@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 839 · 2026-11-29
+
+- **Piano 2: strike point follows the note.** New `poskey` (0 default, so nothing changes): at 100% the strike point halves for every two octaves up and doubles going down.
+
 ## 838 · 2026-11-29
 
 - **Piano 2: a drawn curve on the wave.** A waveshaper curve (what comes out for what goes in) can be laid on the sound in one of three places, `shapeat`: in the strings' loop (every pass; the curve can only take energy away there, so it squeezes and cannot run away), on the raw wave at the bridge (the board, the phantom partials and `sing` all hear the shaped wave), or on the finished sound (two times oversampled, a few samples late, unless quality is eco). `shape` is how much, `shapedrive` how hard the wave meets the curve (the level is kept), `shapebias` leans it to one side for even harmonics. A second drawing, the fade, says how much of the shape there is over the first `shapems` of each note: draw it rising for a note that starts clean and grows grit. Both are Bezier drawings in the panel (the curve has its own line, soft and hard shapes; the fade full, rise and fall), kept on the node. `shape` 0 is the old sound exactly, bit for bit. Not in yet: shaping the hammer's blow (it has no fixed level to shape against), and oversampling inside the loop and at the bridge.

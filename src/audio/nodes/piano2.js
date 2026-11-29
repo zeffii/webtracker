@@ -43,6 +43,7 @@ const SPEC = [
   { name: 'decay', min: 0.5, max: 40, def: 14 },         // seconds for the after sound to fall 60 dB at middle C (bass rings longer, treble shorter)
   { name: 'hard', min: 0, max: 1, def: 0.6 },
   { name: 'pos', min: 0.04, max: 0.5, def: 0.12 },
+  { name: 'poskey', min: 0, max: 1, def: 0 },   // how the strike point follows the note: 0 the same everywhere, 1 halves for every two octaves up
   { name: 'bright', min: 0, max: 1, def: 0.75 },
   { name: 'inharm', min: 0, max: 1, def: 0.5 },
   { name: 'detune', min: 0, max: 15, def: 2.2 },         // cents between the strings of a note
@@ -259,7 +260,7 @@ export default {
       for (let s = 0; s < ns; s++) share[s] = share[s] / Math.max(total, 1e-6);
       hamKappa = sq / Math.max(total * total, 1e-6);
       hamTotal = total;
-      const pos = clamp(g('pos') * (1 + 0.25 * variance * rand()), 0.03, 0.5);
+      const pos = clamp(g('pos') * Math.pow(2, -g('poskey') * (midi - 60) / 24) * (1 + 0.25 * variance * rand()), 0.03, 0.5);
       for (let s = 0; s < ns; s++) tap[s] = Math.max(1, Math.round(pos * delay[s] / 2));
       const vm = 1 - g('vel') + g('vel') * velocity;
       hamMass = lookup(HAMMER_MASS, midi);
@@ -321,14 +322,14 @@ export default {
         let b0t = 0; for (let j = 0; j < modeCount; j++) b0t += mc[j] * mb0[j];
         // shape: where the curve sits, how hard the wave meets it and how it leans (the curve's own units: 1 is its end)
         const shapeAmt = g('shape'), shapeAt = Math.round(g('shapeat')), shapeOn = shapeAmt > 0;
-        const drive = g('shapedrive'), bias = g('shapebias'), biasOffset = curveOdd(bias);
+        const shapeDrive = g('shapedrive'), bias = g('shapebias'), biasOffset = curveOdd(bias);
         const waveScale = outAmp * SHAPE_REF;                  // the wave in the loop and at the bridge, in the curve's units (a note's peaks about 1)
         const soundScale = SHAPE_REF / Math.max(level, 1e-3);  // the finished sound in the same units, whatever the output level
         const fadeLen = Math.max(1, g('shapems') * 0.001 * fs);
         const oversample = shapeOn && shapeAt === 2 && g('quality') < 0.5;
         const shapeIt = u => curveOdd(u + bias) - biasOffset;
-        const norm = Math.max(1e-6, shapeIt(drive));   // what the curve gives for a peak at this drive: dividing by it keeps the level, so drive is how much, not how loud
-        const shapeOf = u => shapeIt(u * drive) / norm;   // the curve laid on a wave in units of its peak
+        const norm = Math.max(1e-6, shapeIt(shapeDrive));   // what the curve gives for a peak at this drive: dividing by it keeps the level, so drive is how much, not how loud
+        const shapeOf = u => shapeIt(u * shapeDrive) / norm;   // the curve laid on a wave in units of its peak
         let peak = 0;
         const dtS = 1 / (fs * HAMMER_SUB);
         for (let i = 0; i < n; i++) {
