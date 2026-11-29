@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 838 · 2026-11-29
+
+- **N in the arrangement makes a new pattern where none is under the cursor** (16 rows, like Enter there); on a pattern it still gives that placement its own copy. The native app does the same.
+
 ## 837 · 2026-11-27
 
 - **A tutorial for adding a node or an instrument** (`docs/ADDING_NODES.md`), for anyone, human or AI, who wants to contribute a sound: what a node and an instrument are, the house rules (no brand names, no factory presets, a quality setting for heavy nodes), a complete example node that was run through the engine, where to register it, how to check the sound with numbers, an instrument definition, and the steps for the native port. The native side has its own page in wax-core.
