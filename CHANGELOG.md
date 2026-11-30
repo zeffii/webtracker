@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 846 · 2026-11-30
+
+- **Machine help for the IT, XM and MOD channels.** Their two commands (01 the effect word, 02 the level) now say what they do in the machine help (Ctrl+Alt+H).
+
 ## 845 · 2026-11-29
 
 - **Range table as a table.** The sample range list is a real table now: fixed columns, numbers right-aligned, the remove cross in a column of its own.

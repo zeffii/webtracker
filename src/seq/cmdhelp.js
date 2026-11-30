@@ -8,6 +8,9 @@ export const HELP = {
   'delay.time': 'Time between the echoes of the instrument\'s delay.',
   'delay.feedback': 'How much of the echo is fed back in: more means more echoes.',
   'delay.mix': 'How much of the delay is mixed in. 0 is dry.',
+  // the IT, XM and MOD channels (their node is `ch`)
+  'ch.fx': 'The effect word of the row, as in a tracker cell: the effect number then its parameter. For IT, A is 01 ... Z is 1A, so 010404 is D04 (volume slide) and 011A80 is Z80; for XM and MOD the same with their own letters.',
+  'ch.level': 'The channel\'s output level, 0000 silent to FFFF full.',
   // repeats
   repeats: 'How many times the note repeats (a count). 0 keeps repeating until the note ends.',
   shift: 'How far each repeat starts along the sample. 8000 stays put, above goes forward, below goes back.',
