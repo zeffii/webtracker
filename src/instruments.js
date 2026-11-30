@@ -24,6 +24,16 @@ export const samplerGroups = {
   8: ['vibSpeed', 'vibDepth', 'vibWave', 'lfoSpeed', 'lfoDepth', 'lfoWave', 'vibPhase', 'lfoPhase'],   // vibrato and LFO
 };
 
+// The IT channels' pattern columns (Ins, Vol, and Off as the sampler's) and commands: 01 the effect word of an IT cell (010404 is D04, 011A80 is
+// Z80), 02 the level, FF the Off column's block count (Off then holds the low four hex digits of a frame) and F0 back to a fraction.
+export const IT_EXPOSED = [{ node: 'ch', param: 'ins', label: 'Ins', long: 'Instrument' }, { node: 'ch', param: 'vcol', label: 'Vol', long: 'Volume column' }, { node: 'ch', param: 'offset', label: 'Off', long: 'Sample offset', bits: 16 }];
+export const IT_COMMANDS = [
+  { id: 0x01, node: 'ch', param: 'fx' },
+  { id: 0x02, node: 'ch', param: 'level' },
+  { id: 0xFF, node: 'ch', param: 'blockCount' },
+  { id: 0xF0, node: 'ch', param: 'blockCount', fixed: 65535 },
+];
+
 export const samplerCommands = [
   // Ax resets, additively: 1 the retrigger settings, 2 humanization, 4 the filter, 8 vibrato and LFO (A0 and AF all of them). 70 saves
   // and 71 loads those settings (xx: which, added up, yy: one of 16 slots, 00 to 0F), for the lane.
@@ -756,11 +766,8 @@ export const synthKinds = {
       graph: { nodes: [{ id: 'ch', type: 'itchan' }, { id: 'out', type: 'out', params: { gain: 0.5 } }], connections: [['ch.out', 'out.in']] },
       noteColumns: 1,
       noVel: true,
-      exposed: [{ node: 'ch', param: 'ins', label: 'Ins', long: 'Instrument' }, { node: 'ch', param: 'vcol', label: 'Vol', long: 'Volume column' }],
-      commands: [   // 01 writes the effect word of an IT cell: 010404 is D04, 011A80 is Z80
-        { id: 0x01, node: 'ch', param: 'fx' },
-        { id: 0x02, node: 'ch', param: 'level' },
-      ],
+      exposed: IT_EXPOSED.map(e => ({ ...e })),
+      commands: IT_COMMANDS.map(c => ({ ...c })),
     }),
   },
   it3chan: {
@@ -770,11 +777,8 @@ export const synthKinds = {
       graph: { nodes: [{ id: 'ch', type: 'itchan', data: { it3: true } }, { id: 'out', type: 'out', params: { gain: 0.5 } }], connections: [['ch.out', 'out.in']] },
       noteColumns: 1,
       noVel: true,
-      exposed: [{ node: 'ch', param: 'ins', label: 'Ins', long: 'Instrument' }, { node: 'ch', param: 'vcol', label: 'Vol', long: 'Volume column' }],
-      commands: [   // 01 writes the effect word of an IT cell: 010404 is D04, 011A80 is Z80
-        { id: 0x01, node: 'ch', param: 'fx' },
-        { id: 0x02, node: 'ch', param: 'level' },
-      ],
+      exposed: IT_EXPOSED.map(e => ({ ...e })),
+      commands: IT_COMMANDS.map(c => ({ ...c })),
     }),
   },
   fm: {

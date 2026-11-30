@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 847 · 2026-11-30
+
+- **IT channels: an Off column, as the sampler's.** A 4-hex Off column after Vol says where a note starts in its sample: 0000 the start, FFFF the end. With command FF (the block count) below FFFF it is an exact frame instead (FF 0002 with Off 0300 starts at frame 2:0300), for long samples; F0 puts it back to a fraction. The effect O still wins on its own row. Songs saved before get the blank column (and FF, F0) on loading; they sound the same.
+
 ## 846 · 2026-11-30
 
 - **Machine help for the IT, XM and MOD channels.** Their two commands (01 the effect word, 02 the level) now say what they do in the machine help (Ctrl+Alt+H).

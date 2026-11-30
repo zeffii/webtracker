@@ -1241,6 +1241,8 @@ const HINTS = {
     interp: '1: smooth interpolation between samples. 0: nearest sample, the rough sound of the original.',
   },
   itchan: {
+    offset: 'Where a note starts in its sample, as the sampler\'s Off column: 0000 the start, FFFF the end. With the block count (Cmd FF) below FFFF it is an exact frame instead. The effect O wins on its own row.',
+    blockCount: 'Below 65535 the Off column holds the low four hex digits of a frame and this the blocks of 65536 frames before it (Cmd FF 0002 with Off 0300 is frame 2:0300). Cmd F0 puts Off back to a fraction.',
     ins: 'The instrument a note plays: 00 is IT instrument 1. An Ins cell without a note sets the volume, panning and filter to the instrument\'s own and starts the envelopes again.',
     vcol: 'The volume column of the row, as in IT: 00-40 volume, 41-50 fine slide, 55-64 slide, 69-78 pitch slide, 80-C0 panning, C1-CA tone portamento, CB-D4 vibrato.',
     fx: 'The effect word of the row, as in an IT cell: effect number (A is 01, D is 04, Z is 1A) then the parameter (010404 is D04, 011A80 is Z80). Written by Cmd 01.',

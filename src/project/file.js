@@ -131,6 +131,34 @@ export function upgradeSamplerLayout(data) {
   }
 }
 
+// IT channels saved before the Off column (build 847) get it after Vol, the cells of their patterns moved to match, and the block count
+// commands (FF, F0) where their ids are free.
+export function upgradeItLayout(data) {
+  for (const [id, def] of Object.entries(data.instruments ?? {})) {
+    const node = def.graph?.nodes?.find(n => n.type === 'itchan');
+    if (!node || !Array.isArray(def.exposed) || def.exposed.some(e => e.node === node.id && e.param === 'offset')) continue;
+    const at = def.exposed.findIndex(e => e.node === node.id && e.param === 'vcol');
+    const where = at >= 0 ? at + 1 : def.exposed.length;
+    const noteCells = Math.max(1, Math.min(8, def.noteColumns ?? 1)) * (def.noVel ? 1 : 2) + (def.triggers?.length ?? 0);
+    def.exposed.splice(where, 0, { node: node.id, param: 'offset', label: 'Off', long: 'Sample offset', bits: 16 });
+    for (const lane of data.lanes ?? []) {
+      if (lane.instrument !== id) continue;
+      for (const pat of Object.values(lane.patterns ?? {})) {
+        pat.rows = (pat.rows ?? []).map(line => {
+          const cells = line.trim().split(/\s+/);
+          if (cells.length < noteCells + where) return line;   // a short row: its missing cells are blank anyway
+          cells.splice(noteCells + where, 0, '....');
+          return cells.join(' ');
+        });
+      }
+    }
+    if (def.commands) for (const [cid, fixed] of [[0xFF, undefined], [0xF0, 65535]]) {
+      if (def.commands.some(c => c.id === cid)) continue;
+      def.commands.push({ id: cid, node: node.id, param: 'blockCount', ...(fixed === undefined ? {} : { fixed }) });
+    }
+  }
+}
+
 // Returns { song, instruments, samples } in the shape prepareSong and the engine use.
 // Sampler instruments saved before the slice command got it: it is added on loading.
 // The same for the grain and texture commands (0B to 17), added where their id and parameter are both free.
@@ -158,6 +186,7 @@ export function parseProject(text) {
   upgradeSamplerLayout(data);
   for (const def of Object.values(data.instruments ?? {})) for (const n of def.graph?.nodes ?? []) { if (n.type === 'busin') n.type = 'bus-in'; else if (n.type === 'note') n.type = 'msg'; }   // build 748 called it busin; the message node was first called note
   ensureSliceCommand(data);
+  upgradeItLayout(data);
   const samples = ensurePool(Object.fromEntries(Object.entries(data.samples ?? {}).filter(([id]) => !isPool(id)).map(([id, s]) => [id, decodeSample(s)])));
   for (const [id, def] of Object.entries(data.instruments)) {
     for (const sampleId of Object.values(def.samples ?? {}).flat()) {

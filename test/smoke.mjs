@@ -6484,9 +6484,9 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   assert.deepEqual(proj.song.lanes.map(l => l.id), ['master', 'ch1', 'ch2'], 'only the channels that play');
   assert.equal(proj.song.bpm, 140); assert.equal(proj.song.ticksPerBeat, 24);
   const pat = Object.values(proj.song.lanes[1].patterns)[0].text.split('\n');
-  assert.equal(pat[0], 'C-5 00 40 010420', 'note, instrument minus one, volume column byte, effect word');
-  assert.equal(pat[12], '=== .. .. 010000'); assert.equal(pat[18], '^^^ .. .. 010000');
-  assert.equal(Object.values(proj.song.lanes[2].patterns)[0].text.split('\n')[0], '... 01 C1 010000', 'a cell with no note');
+  assert.equal(pat[0], 'C-5 00 40 .... 010420', 'note, instrument minus one, volume column byte, effect word');
+  assert.equal(pat[12], '=== .. .. .... 010000'); assert.equal(pat[18], '^^^ .. .. .... 010000');
+  assert.equal(Object.values(proj.song.lanes[2].patterns)[0].text.split('\n')[0], '... 01 C1 .... 010000', 'a cell with no note');
   const smp = Object.values(proj.samples);
   assert.equal(smp[0].rate, 16726); assert.equal(smp[0].pingpong, true); assert.equal(smp[1].susOn, true);
   const node = proj.instruments.ch1.graph.nodes.find(n => n.id === 'ch');
@@ -6555,6 +6555,24 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     };
     assert.ok(play(false) > 0, 'a plain IT channel plays the left side to both');
     assert.ok(play(true) < 0, 'IT 3 plays the right side to the right output');
+  }
+  // the Off column: a fraction of the sample, or with the block count an exact frame (as the sampler's)
+  {
+    const { default: itchan } = await import('../src/audio/nodes/itchan.js');
+    const N = 200000;
+    const start = (offset, blockCount) => {
+      const clock = { playing: false, tickId: 0, tickSamples: 882, stamps: new Float32Array(8) };
+      const node = itchan.create({ sampleRate: sr, clock, data: {} });
+      node.message({ type: 'sample', slot: 0, data: Float32Array.from({ length: N }, (_, i) => i / N), rate: 8363, loopStart: 0, loopEnd: 0, loopOn: false });
+      node.note({ type: 'noteOn', note: 72 });
+      const L = new Float32Array(128), R = new Float32Array(128);
+      node.process([], [[L, R]], 128, [0, 0, 0, 0.45, 1, offset, blockCount], [0, 1, 2, 3, 4, 5, 6]);
+      return L[100];
+    };
+    const half = start(0.5, 65535), quarter = start(0.25, 65535);
+    assert.ok(half > 0 && Math.abs(half / quarter - 2) < 0.01, `Off 8000 starts half way, 4000 a quarter of the way (${half} ${quarter})`);
+    const frame = start(0x8000 / 65535, 1);   // block 1, low part 8000: frame 0x18000
+    assert.ok(Math.abs(frame / half - 0x18000 / (N / 2)) < 0.01, `with the block count Off is an exact frame (${frame / half})`);
   }
   // sample proxies: a slot plays a stretch of the bank sample, with the bank's loops or ones of its own
   {

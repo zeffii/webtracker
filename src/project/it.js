@@ -258,7 +258,7 @@ function cellText(cell) {
   const ins = cell.ins >= 1 ? hex(cell.ins - 1, 2) : '..';
   const vol = cell.vol >= 0 ? hex(cell.vol, 2) : '..';
   const word = cell.effect >= 1 && cell.effect <= 26 ? (cell.effect << 8) | cell.param : 0;
-  return `${note} ${ins} ${vol} 01${hex(word, 4)}`;   // the Cmd cell on every row: it is what starts the row on the machine
+  return `${note} ${ins} ${vol} .... 01${hex(word, 4)}`;   // (Off blank) and the Cmd cell on every row: it is what starts the row on the machine
 }
 const isEmptyCell = c => c.note < 0 && !c.ins && c.vol < 0 && !c.effect;
 
@@ -325,7 +325,7 @@ export function itToProject(it, name = 'it') {
         const lines = [];
         for (let r = run.start; r < run.start + run.count; r++) {
           lines.push(cellText(it.patterns[run.pattern][r][lane.channel]));
-          for (let t = 1; t < rowTicks; t++) lines.push('... .. .. ......');
+          for (let t = 1; t < rowTicks; t++) lines.push('... .. .. .... ......');
         }
         lane.patterns[puid] = { name: puid, text: lines.join('\n') };
       }

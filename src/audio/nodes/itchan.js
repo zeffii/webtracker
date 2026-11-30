@@ -15,6 +15,8 @@
 //   Ins       the instrument (the sample, when the data has no instruments), 00 is number 1
 //   Vol       the volume column byte, as in IT: 00-40 set volume, 41-4A fine up, 4B-54 fine down, 55-5E slide up, 5F-68 slide down,
 //             69-72 portamento down, 73-7C portamento up, 80-C0 panning, C1-CA tone portamento, CB-D4 vibrato depth
+//   Off       where a note starts in its sample, as the sampler's Off: 0000 the start, FFFF the end; with Cmd FF (the block count) below FFFF,
+//             an exact frame (FF 0002 with Off 0300 is frame 2:0300); Cmd F0 puts it back to a fraction. The effect O wins on its row
 //   Cmd 01    the effect word: the effect number (A is 1 ... Z is 26, written in hex) then the parameter byte, so 010404 is D04
 // Effects: D volume slide, E/F portamento down/up, G tone portamento, H vibrato, I tremor, J arpeggio, K/L vibrato / tone portamento
 // + volume slide, M channel volume, N channel volume slide, O sample offset, P pan slide, Q retrigger, R tremolo, S0-SF (S3 S4 S5
@@ -36,6 +38,8 @@ const SPEC = [
   { name: 'fx', min: 0, max: 0x1aff, def: 0, int: true },
   { name: 'level', min: 0, max: 1, def: 0.45 },
   { name: 'interp', min: 0, max: 1, def: 1, int: true },
+  { name: 'offset', min: 0, max: 1, def: 0 },                        // the Off column: where a note starts, as a fraction of the sample (0000 start, FFFF end)
+  { name: 'blockCount', min: 0, max: 65535, def: 65535, int: true },  // below 65535, Off holds the low four hex digits of a frame number and this the blocks of 65536 frames before it
 ];
 const P = {};
 SPEC.forEach((s, i) => { P[s.name] = i; });
@@ -156,6 +160,13 @@ export default {
     const clampPan = v => Math.max(0, Math.min(64, Math.round(v)));
     const clampPeriod = v => Math.max(1, Math.min(MAX_PERIOD, v));
     const instrumentOf = v => (hasInstruments ? instruments[v.ins] ?? null : null);
+    // The Off column (as the sampler's): a fraction of the slot's sample, or, with a block count below FFFF, an exact frame (blocks of 65536
+    // frames, then Off's four hex digits). Read at the start of every block, so a note starts from what the row wrote.
+    let colOff = 0, colBlock = 65535;
+    const columnOffset = slot => {
+      const S = bank[slot], last = S ? S.sample.length - 1 : 0, off = Math.max(0, Math.min(1, colOff)), block = Math.floor(colBlock);
+      return block < 65535 ? block * 65536 + Math.round(off * 65535) : off * last;
+    };
     const slotFor = (insNo, n) => {   // [the sample slot, the note it plays] for an instrument number and a note
       if (!hasInstruments) return [insNo, n];
       const I = instruments[insNo];
@@ -220,7 +231,7 @@ export default {
       v.slot = slot; v.ins = insNo; v.note = played; v.active = true;
       v.vol = host.vol; v.pan = host.pan; v.cut = cut; v.res = res;
       v.period = v.outPeriod = v.target = clampPeriod(periodOf(played + tuneOf(slot), linear));
-      v.pos = offset;
+      v.pos = offset ?? columnOffset(slot);   // the effect O, else the Off column
       v.active = v.pos < bank[slot].sample.length;
       host = v;
       return true;
@@ -254,7 +265,7 @@ export default {
           if (insWritten) { takeDefaults(host, curIns); resetVoiceEnvelopes(host); }
         } else {
           if (cmd === 15 && par) memO = par;
-          const offset = cmd === 15 ? (memO + memHigh * 256) * 256 : 0;
+          const offset = cmd === 15 ? (memO + memHigh * 256) * 256 : null;
           if (newNote(n, curIns, insWritten, offset)) {
             if (insWritten) takeDefaults(host, curIns);
             else if (hasInstruments) { const I = instruments[curIns]; if (I && I.ifc >= 0) { cut = I.ifc; host.cut = cut; } if (I && I.ifr >= 0) { res = I.ifr; host.res = res; } }
@@ -607,13 +618,14 @@ export default {
         const [outL, outR] = outputs[0];
         const playing = clock?.playing === true;
         const id = clock?.tickId ?? 0;
+        colOff = Number.isFinite(params[slots[P.offset]]) ? params[slots[P.offset]] : 0; colBlock = Number.isFinite(params[slots[P.blockCount]]) ? params[slots[P.blockCount]] : 65535;
         if (playing && id !== lastTick) { lastTick = id; tick(params, slots); }
         else if (!playing) {
           lastTick = id;
           if (pendingNote >= 0) {   // not playing: a note from the keyboard sounds at once, with the Ins column's instrument
             curIns = Math.max(0, Math.round(params[slots[P.ins]]));
             cmd = par = 0; vcol = -1;
-            if (newNote(pendingNote, curIns, true, 0)) takeDefaults(host, curIns);
+            if (newNote(pendingNote, curIns, true, null)) takeDefaults(host, curIns);
             host.outPeriod = host.period; host.outVol = host.vol; pendingNote = -1; pendingOff = false;
             idleSamples = 0; allTick();
           }
