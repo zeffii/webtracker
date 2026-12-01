@@ -1,4 +1,5 @@
 import { SAMPLE_KEYS, isPool, ensurePool } from './ops.js';
+import { IT_PITCH_COMMANDS } from '../instruments.js';
 // The project file: plain JSON, version 1, extension .wax.
 //
 // {
@@ -134,6 +135,11 @@ export function upgradeSamplerLayout(data) {
 // IT channels saved before the Off column (build 847) get it after Vol, the cells of their patterns moved to match, and the block count
 // commands (FF, F0) where their ids are free.
 export function upgradeItLayout(data) {
+  for (const def of Object.values(data.instruments ?? {})) {   // IT channels saved before build 849 get the pitch commands where their id is free
+    const node = def.graph?.nodes?.find(n => n.type === 'itchan');
+    if (!node || !Array.isArray(def.commands)) continue;
+    for (const [cid, param] of IT_PITCH_COMMANDS) if (!def.commands.some(c => c.id === cid)) def.commands.push({ id: cid, node: node.id, param });
+  }
   for (const [id, def] of Object.entries(data.instruments ?? {})) {
     const node = def.graph?.nodes?.find(n => n.type === 'itchan');
     if (!node || !Array.isArray(def.exposed) || def.exposed.some(e => e.node === node.id && e.param === 'offset')) continue;

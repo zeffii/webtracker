@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 849 · 2026-12-01
+
+- **IT channels: the sampler's pitch commands.** 1E subticks per tick, 20/21 slide down/up (XX semitones over YY subticks), 22/23 the fine slides, 24 glide (a note after one still sounding bends it to the new pitch), 40/41/42 vibrato speed, depth and wave, 50 vibrato phase now, 51 vibrato phase of each note. They ride on top of the IT effects. Older songs get the commands on loading and sound the same.
+
 ## 848 · 2026-12-01
 
 - **Djembe: a goblet drum with drawn pitch.** A new source (Synths, and the Djembe machine). Ten skin modes, a goblet boom under them (`goblet`, `bodyhz`), the hand's crack, and `stroke` sliding bass → tone → slap. Eccentric extras: `bend` (hard hits start sharp), `chaos` (the main mode drags the others: growls and chirps), `rattle` (rim jingles that buzz while the head moves). The panel's PITCH drawing bends every hit on top of the drum's own pitch: the middle is no change, top and bottom are ±`draw` semitones, over `drawms`. Shapes: flat, drop, rise, wobble.
