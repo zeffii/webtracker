@@ -480,6 +480,13 @@ export const GLYPHS = {
     line(ctx, burst(0.02, 0.2, 0.7));
     line(ctx, burst(0.32, 0.64, 0.9));
   },
+  djembe: (ctx, cx, cy, w, h) => {   // a goblet drum: the head on top, the bowl narrowing to the waist and the foot flaring out
+    const x = f => cx - w / 2 + f * w, y = f => cy + h / 2 - f * h;
+    const head = []; for (let i = 0; i <= 20; i++) { const a = i / 20 * Math.PI * 2; head.push([x(0.5 + Math.cos(a) * 0.3), y(0.9 + Math.sin(a) * 0.08)]); }
+    line(ctx, head);
+    line(ctx, [[x(0.2), y(0.9)], [x(0.28), y(0.62)], [x(0.42), y(0.45)], [x(0.4), y(0.25)], [x(0.3), y(0.06)]]);
+    line(ctx, [[x(0.8), y(0.9)], [x(0.72), y(0.62)], [x(0.58), y(0.45)], [x(0.6), y(0.25)], [x(0.7), y(0.06)]]);
+  },
   bongo: (ctx, cx, cy, w, h) => {   // two small drum heads side by side, seen from the front
     const ell = (x0, y0, rx, ry) => { const pts = []; for (let i = 0; i <= 20; i++) { const a = i / 20 * Math.PI * 2; pts.push([x0 + Math.cos(a) * rx, y0 + Math.sin(a) * ry]); } return pts; };
     line(ctx, ell(cx - w * 0.24, cy - h * 0.1, w * 0.2, h * 0.14));

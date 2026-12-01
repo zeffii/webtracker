@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 848 · 2026-12-01
+
+- **Djembe: a goblet drum with drawn pitch.** A new source (Synths, and the Djembe machine). Ten skin modes, a goblet boom under them (`goblet`, `bodyhz`), the hand's crack, and `stroke` sliding bass → tone → slap. Eccentric extras: `bend` (hard hits start sharp), `chaos` (the main mode drags the others: growls and chirps), `rattle` (rim jingles that buzz while the head moves). The panel's PITCH drawing bends every hit on top of the drum's own pitch: the middle is no change, top and bottom are ±`draw` semitones, over `drawms`. Shapes: flat, drop, rise, wobble.
+
 ## 847 · 2026-11-30
 
 - **IT channels: an Off column, as the sampler's.** A 4-hex Off column after Vol says where a note starts in its sample: 0000 the start, FFFF the end. With command FF (the block count) below FFFF it is an exact frame instead (FF 0002 with Off 0300 starts at frame 2:0300), for long samples; F0 puts it back to a fraction. The effect O still wins on its own row. Songs saved before get the blank column (and FF, F0) on loading; they sound the same.

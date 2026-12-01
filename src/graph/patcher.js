@@ -41,6 +41,7 @@ import { createSympathyView } from './sympathyview.js';
 import { createNotePanView } from './notepanview.js';
 import { createBezierEditor } from './bezieredit.js';
 import { DEFAULT_ENV2 } from '../audio/nodes/env2.js';
+import { FLAT_PITCH, PITCH_PRESETS as DJEMBE_PITCH_PRESETS } from '../audio/nodes/djembe.js';
 import { createMembraneView } from './membraneview.js';
 import { createGranularView } from './granularview.js';
 import { createCardinalView } from './cardinalview.js';
@@ -452,7 +453,7 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
         if (type.editor === 'canyon') canyonView?.refresh();
         if (type.editor === 'drumsynth') drumView?.refresh();
         if (type.editor === 'drumsynth2') drum2View?.refresh();
-        if (type.editor === 'env2') env2Editor?.refresh();
+        if (type.editor === 'env2' || type.editor === 'djembe') env2Editor?.refresh();
         if (type.editor === 'twin') twinEnvs.forEach(e => e.refresh());
         if (type.editor === 'hat2') hat2View?.refresh();
         if (type.editor === 'pulsar' || type.editor === 'pulsetrain') pulsarView?.refresh();
@@ -926,6 +927,18 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
         onChange: points => {
           node.data = { ...node.data, env: { ...node.data?.env, main: points } };
           onData(instId, node.id, { type: 'env', slot: 'main', points });
+        },
+      });
+      items.splice(1, 0, sub(env2Editor.el));
+    }
+    if (type.editor === 'djembe') {   // the drawn pitch on top of the head's own, kept on the node and sent live
+      const param = name => readLive(instId, node.id, name) ?? node.params?.[name] ?? type.params.find(p => p.name === name)?.def ?? 0;
+      env2Editor = createBezierEditor({
+        doc, title: 'PITCH', color: 'hsl(35 85% 55%)', points: node.data?.env?.pitch, fallback: FLAT_PITCH, memory: memoryOf('pitch'), presets: DJEMBE_PITCH_PRESETS,
+        getMs: () => param('drawms'), labels: () => [`+${Math.round(param('draw'))} st`, `-${Math.round(param('draw'))} st`],
+        onChange: points => {
+          node.data = { ...node.data, env: { ...node.data?.env, pitch: points } };
+          onData(instId, node.id, { type: 'env', slot: 'pitch', points });
         },
       });
       items.splice(1, 0, sub(env2Editor.el));
