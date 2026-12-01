@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 850 · 2026-12-01
+
+- **IT channels play sample ranges.** Command F1 picks one of the sample's ranges (drawn on the Samples screen), as on the sampler: the note plays from the range's start to its end with no loops, fading out over the last 2 ms. It wins over the Off column; the effect O wins over it; FFFF switches it off. A Q retrigger restarts at the range's start.
+
 ## 849 · 2026-12-01
 
 - **IT channels: the sampler's pitch commands.** 1E subticks per tick, 20/21 slide down/up (XX semitones over YY subticks), 22/23 the fine slides, 24 glide (a note after one still sounding bends it to the new pitch), 40/41/42 vibrato speed, depth and wave, 50 vibrato phase now, 51 vibrato phase of each note. They ride on top of the IT effects. Older songs get the commands on loading and sound the same.

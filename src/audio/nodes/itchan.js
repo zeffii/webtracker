@@ -52,7 +52,9 @@ const SPEC = [
   { name: 'vibWave', min: 0, max: 3, def: 0, int: true },              // 0 sine, 1 triangle, 2 square, 3 saw
   { name: 'vibPhase', min: 0, max: 65535, def: 65535, int: true },     // every note starts its vibrato at this phase (XXYY of a turn); FFFF: free running
   { name: 'vibSync', min: 0, max: 65535, def: 0, int: true },          // sets the vibrato phase now
+  { name: 'range', min: 0, max: 65535, def: 65535, int: true },        // play one of the sample's ranges (the sampler's F1): its start to its end, no loops; 65535 off
 ];
+const RANGE_FADE = 0.002;   // seconds: a range's end fades out over this, finishing at the end
 const PORT_NAMES = ['portDown', 'portUp', 'portFineDown', 'portFineUp'];
 const P = {};
 SPEC.forEach((s, i) => { P[s.name] = i; });
@@ -168,6 +170,7 @@ export default {
       volEnvPos: 0, panEnvPos: 0, pitEnvPos: 0, autoPos: 0, autoAmp: 0, cut: 127, res: 0, envVol: 64, envPan: 32, envMod: 0, pitchOff: 0, autoDelta: 0,
       fg: 1, fb0: 0, fb1: 0, filterOn: false, y: [0, 0, 0, 0],
       bend: 1, portLeft: 0, portMul: 1, vibPh: 0, fresh: false,   // the pitch commands: a pitch factor, its slide, the vibrato's phase, a note not yet seen by them
+      rangeStart: 0, rangeEnd: -1,   // playing a range: where it starts and ends (frames of the slot); rangeEnd -1 when not
     });
     let uidCounter = 0, watchLeft = 0, sinceReport = 0;   // a number for each note, and the playhead report (sent only while a panel is watching)
     let host = newVoice();
@@ -181,7 +184,7 @@ export default {
     const instrumentOf = v => (hasInstruments ? instruments[v.ins] ?? null : null);
     // The Off column (as the sampler's): a fraction of the slot's sample, or, with a block count below FFFF, an exact frame (blocks of 65536
     // frames, then Off's four hex digits). Read at the start of every block, so a note starts from what the row wrote.
-    let colOff = 0, colBlock = 65535;
+    let colOff = 0, colBlock = 65535, colRange = 65535;
     const columnOffset = slot => {
       const S = bank[slot], last = S ? S.sample.length - 1 : 0, off = Math.max(0, Math.min(1, colOff)), block = Math.floor(colBlock);
       return block < 65535 ? block * 65536 + Math.round(off * 65535) : off * last;
@@ -294,7 +297,9 @@ export default {
       v.slot = slot; v.ins = insNo; v.note = played; v.active = true;
       v.vol = host.vol; v.pan = host.pan; v.cut = cut; v.res = res;
       v.period = v.outPeriod = v.target = clampPeriod(periodOf(played + tuneOf(slot), linear));
-      v.pos = offset ?? columnOffset(slot);   // the effect O, else the Off column
+      // the effect O, else a range the range command picked, else the Off column
+      const picked = offset == null ? bank[slot].ranges[Math.floor(colRange)] : undefined;
+      if (picked) { v.pos = v.rangeStart = picked[0]; v.rangeEnd = picked[1]; } else v.pos = offset ?? columnOffset(slot);
       v.active = v.pos < bank[slot].sample.length;
       host = v;
       return true;
@@ -478,7 +483,7 @@ export default {
             const vx = memQ >> 4;
             const changes = [v => v, v => v - 1, v => v - 2, v => v - 4, v => v - 8, v => v - 16, v => v * 2 / 3, v => v / 2,
               v => v, v => v + 1, v => v + 2, v => v + 4, v => v + 8, v => v + 16, v => v * 3 / 2, v => v * 2];
-            host.pos = 0; host.dir = 1;
+            host.pos = host.rangeEnd >= 0 ? host.rangeStart : 0; host.dir = 1;
             if (bank[host.slot]) host.active = true;
             host.vol = clampVol(changes[vx](host.vol));
           }
@@ -581,6 +586,7 @@ export default {
       const pitch = clampPeriod(v.outPeriod - v.pitchOff + (v.autoDelta ? (linear ? -v.autoDelta : v.autoDelta) : 0));
       const inc = rateOf(pitch, linear) / sampleRate;
       let bend = v.bend, portLeft = v.portLeft, vibPh = v.vibPh;
+      const fadeSamples = RANGE_FADE * sampleRate;
       const portMul = v.portMul;
       let pan = v.pan + (I ? (v.note - I.ppc) * I.pps / 8 : 0);
       pan += panbrelloOut * (v === host ? 1 : 0);
@@ -589,7 +595,8 @@ export default {
       const outVol = v === host ? v.outVol : v.vol;
       const goal = v.cutting || (v === host && !tremorOn) ? 0
         : outVol / 64 * chanVol / 64 * S.globalVolume * (I ? I.gbv / 128 : 1) * v.envVol / 64 * v.fadeVol / FADE_FULL * level;
-      const useSus = v.keyOn && S.sus, mainLoop = S.loop;
+      const ranged = v.rangeEnd >= 0;
+      const useSus = v.keyOn && S.sus && !ranged, mainLoop = S.loop && !ranged;
       const tracked = useSus && S.strack ? trackedSustain(S, v.note, len) : null;   // the sustain loop as this note's pitch makes it
       const ls = tracked ? tracked.start : useSus ? S.ss : S.ls, le = tracked ? tracked.end : useSus ? S.se : S.le;
       const looping = useSus || mainLoop;
@@ -612,7 +619,7 @@ export default {
         if (pingpong) {
           if (v.dir > 0 && p >= top) { p = top - ((p - top) % (2 * (top - ls))); v.dir = -1; if (p < ls) { p = 2 * ls - p; v.dir = 1; } }
           else if (v.dir < 0 && p <= ls) { p = ls + ((ls - p) % (2 * (top - ls))); v.dir = 1; if (p > top) { p = 2 * top - p; v.dir = -1; } }
-        } else if (looping) { if (p >= le) p = ls + (p - ls) % span; } else if (p >= len) { v.active = false; break; }
+        } else if (looping) { if (p >= le) p = ls + (p - ls) % span; } else if (p >= len || (ranged && p >= v.rangeEnd)) { v.active = false; break; }
         let sl = read(sample, p), sr2 = right ? read(right, p) : sl;
         if (xf > 0 && p >= le - xf) {   // inside the crossfade the loop's tail blends into the audio before its start
           const t = (p - (le - xf)) / xf, wa = Math.cos(t * Math.PI / 2), wb = Math.sin(t * Math.PI / 2);
@@ -623,6 +630,10 @@ export default {
         v.gain += (goal - v.gain) * 0.02;
         if (v.cutting && v.gain < CUT_QUIET) { v.active = false; break; }
         let l = s * v.gain * gl, r = sr2 * v.gain * gr;
+        if (ranged) {   // the range's end: a short fade that finishes on it
+          const fade = Math.min(1, (v.rangeEnd - p) / Math.max(1e-9, inc * bend * fadeSamples));
+          l *= fade; r *= fade;
+        }
         if (filterOn) {
           const fl = l * fg + y[0] * fb0 + y[1] * fb1; y[1] = y[0]; y[0] = fl; l = fl;
           const fr = r * fg + y[2] * fb0 + y[3] * fb1; y[3] = y[2]; y[2] = fr; r = fr;
@@ -650,7 +661,9 @@ export default {
         tune: 0, offset: a,   // offset: where the stretch starts in the bank sample, for the playhead
         loop: false, ls: 0, le: 0, sus: false, ss: 0, se: 0, right: msg.right ? (cut ? msg.right.subarray(a, b) : msg.right) : null, xf: 0, sxf: 0,
       };
-      S.tune = 12 * Math.log2(Math.max(1, msg.rate) / 8363);   // semitones from IT's C-5 (8363 Hz): the sample's own speed
+      S.tune = 12 * Math.log2(Math.max(1, msg.rate) / 8363);
+      // the sample's ranges, moved to the stretch's start and kept where they lie inside it (the range numbers stay the bank's)
+      S.ranges = (Array.isArray(msg.ranges) ? msg.ranges : []).map(r => (Array.isArray(r) ? [Math.max(0, r[0] - a), Math.min(b - a, r[1] - a)] : null)).map(r => (r && r[1] - r[0] >= 2 ? r : null));   // semitones from IT's C-5 (8363 Hz): the sample's own speed
       const length = S.sample.length;
       // one loop: from the proxy when it has its own, else the bank's, kept when it lies inside the stretch
       const place = (own, bankOn, bankStart, bankEnd, bankXfade, bankPing) => {
@@ -689,6 +702,7 @@ export default {
         const [outL, outR] = outputs[0];
         const playing = clock?.playing === true;
         const id = clock?.tickId ?? 0;
+        colRange = Number.isFinite(params[slots[P.range]]) ? params[slots[P.range]] : 65535;
         colOff = Number.isFinite(params[slots[P.offset]]) ? params[slots[P.offset]] : 0; colBlock = Number.isFinite(params[slots[P.blockCount]]) ? params[slots[P.blockCount]] : 65535;
         readPitchSettings(params, slots);
         if (playing && id !== lastTick) { lastTick = id; tick(params, slots); }

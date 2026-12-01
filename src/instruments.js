@@ -28,9 +28,9 @@ export const samplerGroups = {
 // Z80), 02 the level, FF the Off column's block count (Off then holds the low four hex digits of a frame) and F0 back to a fraction.
 export const IT_EXPOSED = [{ node: 'ch', param: 'ins', label: 'Ins', long: 'Instrument' }, { node: 'ch', param: 'vcol', label: 'Vol', long: 'Volume column' }, { node: 'ch', param: 'offset', label: 'Off', long: 'Sample offset', bits: 16 }];
 // The sampler's pitch commands on the IT channels, with the sampler's numbers: 1E subticks per tick, 20-23 slides, 24 glide, 40-42 vibrato,
-// 50 vibrato phase now, 51 vibrato phase of each note
+// 50 vibrato phase now, 51 vibrato phase of each note; and F1, one of the sample's ranges (as the sampler's)
 export const IT_PITCH_COMMANDS = [[0x1E, 'subdivide'], [0x20, 'portDown'], [0x21, 'portUp'], [0x22, 'portFineDown'], [0x23, 'portFineUp'], [0x24, 'portTo'],
-  [0x40, 'vibSpeed'], [0x41, 'vibDepth'], [0x42, 'vibWave'], [0x50, 'vibSync'], [0x51, 'vibPhase']];
+  [0x40, 'vibSpeed'], [0x41, 'vibDepth'], [0x42, 'vibWave'], [0x50, 'vibSync'], [0x51, 'vibPhase'], [0xF1, 'range']];
 export const IT_COMMANDS = [
   { id: 0x01, node: 'ch', param: 'fx' },
   { id: 0x02, node: 'ch', param: 'level' },

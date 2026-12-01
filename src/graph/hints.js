@@ -1241,6 +1241,7 @@ const HINTS = {
     interp: '1: smooth interpolation between samples. 0: nearest sample, the rough sound of the original.',
   },
   itchan: {
+    range: 'Plays one of the sample\'s ranges (drawn on the Samples screen): 0000 the first, by start then end. It wins over the Off column, the effect O wins over it. No loops; the end fades out in 2 ms. FFFF switches it off.',
     subdivide: 'How many subticks make a tick (default 6): the unit the pitch slides, the glide and the vibrato count their time in.',
     portDown: 'Slides the pitch down: XXYY is XX semitones over YY subticks. Written while a note plays it slides that note; set before a note, every new note slides.',
     portUp: 'Slides the pitch up: XXYY is XX semitones over YY subticks.',
