@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 851 · 2026-12-02
+
+- **Piano 2: the strings' second swing direction.** New `swing`: the hammer's tilt. A string swings across the soundboard (pushes the bridge hard, dies fast) and along it (barely moves the bridge, rings on); a tilted blow starts both. The second direction is tuned a hair sharp, rings 2.5× longer and meets the bridge sideways, so the after sound gets longer and wavers. The slider is fine at the bottom (the tilt grows as its cube: half way ≈ 6°, top 45°). At 0 nothing is added: existing songs sound exactly as before.
+
 ## 850 · 2026-12-01
 
 - **IT channels play sample ranges.** Command F1 picks one of the sample's ranges (drawn on the Samples screen), as on the sampler: the note plays from the range's start to its end with no loops, fading out over the last 2 ms. It wins over the Off column; the effect O wins over it; FFFF switches it off. A Q retrigger restarts at the range's start.

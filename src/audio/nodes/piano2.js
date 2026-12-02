@@ -33,6 +33,11 @@ import { cleanSpline, envelopeTable, readEnvelope, ENV_POINTS } from './bezier.j
 //             the bridge before the board, the phantom partials and `sing` see it, or on the finished sound. `shape` is how much,
 //             and a second drawing, the fade, says how that grows or falls over the first `shapems` of each note. `drive` is how hard
 //             the wave meets the curve and `bias` leans it to one side (the even harmonics). 0 is a plain piano.
+//   swing     a string swings in two directions: across the soundboard (the one the hammer drives, which pushes the bridge hard and
+//             so dies fast) and along it (which barely moves the bridge, and so rings on). The hammer never hits quite straight:
+//             `swing` tilts the blow (0 straight down, 1 at 45 degrees, finely at first: the tilt grows as its cube) so part of it starts the second direction, a little
+//             detuned, and the bridge passes energy between the two as the note goes on. The after sound gets longer and wavers.
+//             0 builds no second direction at all: the piano as before.
 //   variance  every blow is a little different (hammer position, felt, tuning), the same way every time a note is struck from the
 //             same state, but different from note to note.
 //   thump, knock, pedal, release   as in the piano: the key's thud, the damper's tick, and the damper falling.
@@ -67,11 +72,15 @@ const SPEC = [
   { name: 'shapedrive', min: 0.25, max: 8, def: 1 },       // how hard the wave meets the curve (1: a note's peaks reach about the curve's end)
   { name: 'shapebias', min: -0.5, max: 0.5, def: 0 },      // leans the curve to one side: even harmonics
   { name: 'shapems', min: 100, max: 8000, def: 2000 },     // the length of the fade drawing, from the start of each note
+  { name: 'swing', min: 0, max: 1, def: 0 },               // the hammer's tilt, as the cube of this times 45 degrees: how much of the blow starts the second swing direction (0: none)
 ];
 const P = {};
 SPEC.forEach((s, i) => { P[s.name] = i; });
 
-const SIZE = 1 << 14, MASK = SIZE - 1, SECTIONS = 3, MAXSTR = 6, STRUCK = 3;
+const SIZE = 1 << 14, MASK = SIZE - 1, SECTIONS = 3, MAXSTR = 9, STRUCK = 3;   // three struck strings, three sympathetic, three second directions
+// the second swing direction: how strongly it moves the bridge against the first, how far it is tuned from its string (cents; the
+// string is a little stiffer one way than the other), and how much longer it rings (it loses little to the bridge it hardly moves)
+const SWING_COUPLING = 0.35, SWING_CENTS = 0.6, SWING_RING = 2.5;
 const DRY = 0.5;   // how much of the strings' own motion is heard besides what the board makes of it
 const MODES = 40, MODES_ECO = 16, COUPLING = 0.03, HAMMER_SUB = 6, HAMMER_SECONDS = 0.03;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -166,7 +175,12 @@ export default {
     const share = new Float64Array(MAXSTR);        // the hammer's share of the blow on each struck string
     const arrive = new Float64Array(MAXSTR);       // the wave reaching the bridge from each string
     const loopNow = new Float64Array(MAXSTR), zw = new Float64Array(MAXSTR);   // this block's loop gains, and each string's weight on the bridge
+    // how much of the bridge's motion each string feels: 1, but the second swing directions meet the bridge sideways, where it hardly
+    // moves; they push it and feel it by the same ratio, so the junction stays passive
+    const feel = new Float64Array(MAXSTR).fill(1);
     let ns = 0, nt = 0, w = 0;
+    let nsym = 0;                  // strings [ns, nsym) are the sympathetic ones, [nsym, nt) the struck strings' second swing directions
+    let tiltV = 1, tiltH = 0;      // how the blow is split between the two directions
     let note = 60, velocity = 1, active = false, keyUp = false, damped = false, pending = false;
     // the hammer
     let hamOn = false, hamAge = 0, hamEnd = 0, yh = 0, vh = 0, ys = 0, hamMass = 0.004, hamK = 1e9, hamP = 2.8, hamZ = 0.65, hamKappa = 1, hamTotal = 1, lastForce = 0;
@@ -233,7 +247,11 @@ export default {
       ns = midi < 31 ? 1 : midi < 48 ? 2 : 3;
       const tuned = [];   // [frequency ratio, note offset] for the sympathetic strings
       if (!quality) for (const r of [2, 3, 0.5]) if (f0 * r < 0.4 * fs && f0 * r > 20) tuned.push(r);
-      nt = ns + tuned.length;
+      nsym = ns + tuned.length;
+      const swing = g('swing'), ns2 = swing > 0 ? ns : 0;
+      nt = nsym + ns2;
+      const tilt = swing * swing * swing * Math.PI / 4;   // fine at the bottom of the slider: half way is about 6 degrees, the top 45
+      tiltV = Math.cos(tilt); tiltH = Math.sin(tilt);
       const cUser = 0.62 + (0.03 - 0.62) * g('bright');
       const t60 = clamp(g('decay') * Math.pow(2, -(midi - 60) / 36), 0.3, 40);
       const spread = ns === 1 ? [0] : ns === 2 ? [-1, 1] : [-1, 0, 1];
@@ -253,6 +271,11 @@ export default {
         loopSym[s] = Math.min(0.99995, Math.pow(10, -3 * (1 / fs2) / 0.8) / mag);   // held nearly still: 0.8 s to fall 60 dB
         loopDamped[s] = loopSym[s];
       }
+      for (let i = 0; i < ns2; i++) {   // the second directions: the struck strings' own tuning, a little sharp, with the same damper
+        const s = nsym + i, cents = spread[i] * detune * (1 + 0.5 * spreadOf[i]) + 0.6 * spreadOf[i] * detune + SWING_CENTS;
+        tuneString(s, f0 * Math.pow(2, cents / 1200), midi, clamp(t60 * SWING_RING, 0.3, 60) * (1 + 0.15 * spreadOf[i]), cUser, g('inharm'));
+        loopDamped[s] = Math.min(loopOpen[s], Math.pow(10, -3 * (1 / (f0 * Math.pow(2, cents / 1200))) / (g('release') * 0.001)));
+      }
       // the hammer: which way the blow is shared among the strings, where it strikes, how hard
       const una = g('una');
       let total = 0, sq = 0;
@@ -262,6 +285,7 @@ export default {
       hamTotal = total;
       const pos = clamp(g('pos') * Math.pow(2, -g('poskey') * (midi - 60) / 24) * (1 + 0.25 * variance * rand()), 0.03, 0.5);
       for (let s = 0; s < ns; s++) tap[s] = Math.max(1, Math.round(pos * delay[s] / 2));
+      for (let s = nsym; s < nt; s++) tap[s] = Math.max(1, Math.round(pos * delay[s] / 2));
       const vm = 1 - g('vel') + g('vel') * velocity;
       hamMass = lookup(HAMMER_MASS, midi);
       hamP = 2.5 + 0.8 * pf;
@@ -301,7 +325,7 @@ export default {
       note(msg) {
         if (msg.type === 'noteOn') { note = msg.note; velocity = msg.vel ?? 1; pending = true; active = true; keyUp = false; }
         else if (msg.type === 'noteOff' || msg.type === 'allOff') keyUp = true;
-        else if (msg.type === 'noteCut') { active = false; keyUp = false; hamOn = false; ns = nt = 0; for (const b of buf) b.fill(0); osIn.fill(0); osUp.fill(0); osMid.fill(0); osDry.fill(0); }
+        else if (msg.type === 'noteCut') { active = false; keyUp = false; hamOn = false; ns = nt = nsym = 0; for (const b of buf) b.fill(0); osIn.fill(0); osUp.fill(0); osMid.fill(0); osDry.fill(0); }
       },
       process(inputs, outputs, n, params, slots) {
         const [outL, outR] = outputs[0];
@@ -315,10 +339,13 @@ export default {
         const symWeight = g('sympathy') * 0.5;
         // the strings' loop gains: struck strings are open, or damped once the key is up; the others are held still without the pedal
         for (let s = 0; s < ns; s++) loopNow[s] = damped ? loopDamped[s] : loopOpen[s];
-        for (let s = ns; s < nt; s++) loopNow[s] = pedalDown ? loopOpen[s] : loopSym[s];
+        for (let s = ns; s < nsym; s++) loopNow[s] = pedalDown ? loopOpen[s] : loopSym[s];
+        for (let s = nsym; s < nt; s++) loopNow[s] = damped ? loopDamped[s] : loopOpen[s];
         for (let s = 0; s < ns; s++) zw[s] = 1;
-        for (let s = ns; s < nt; s++) zw[s] = symWeight;
-        let zTotal = 0; for (let s = 0; s < nt; s++) zTotal += zw[s];
+        for (let s = ns; s < nsym; s++) zw[s] = symWeight;
+        for (let s = 0; s < nsym; s++) feel[s] = 1;
+        for (let s = nsym; s < nt; s++) { zw[s] = SWING_COUPLING; feel[s] = SWING_COUPLING; }
+        let zTotal = 0; for (let s = 0; s < nt; s++) zTotal += zw[s] * feel[s];
         let b0t = 0; for (let j = 0; j < modeCount; j++) b0t += mc[j] * mb0[j];
         // shape: where the curve sits, how hard the wave meets it and how it leans (the curve's own units: 1 is its end)
         const shapeAmt = g('shape'), shapeAt = Math.round(g('shapeat')), shapeOn = shapeAmt > 0;
@@ -351,7 +378,10 @@ export default {
             const mean = sum / HAMMER_SUB;
             for (let s = 0; s < ns; s++) {
               const inject = mean * share[s] / (2 * hamZ);
-              buf[s][(w - tap[s]) & MASK] += inject; buf[s][(w - delay[s] + tap[s]) & MASK] += inject;
+              const down = inject * tiltV;
+              buf[s][(w - tap[s]) & MASK] += down; buf[s][(w - delay[s] + tap[s]) & MASK] += down;
+              const s2 = nsym + s;   // the tilted part of the blow starts the second direction
+              if (s2 < nt) { const side = inject * tiltH; buf[s2][(w - tap[s2]) & MASK] += side; buf[s2][(w - delay[s2] + tap[s2]) & MASK] += side; }
             }
             if (++hamAge > hamEnd || (hamAge > 8 && yh - ys < -2e-3)) hamOn = false;
           }
@@ -411,7 +441,7 @@ export default {
             const out = mb0[j] * drive + mb2[j] * mx2[j] - ma1[j] * my1[j] - ma2[j] * my2[j];
             mx2[j] = mx1[j]; mx1[j] = drive; my2[j] = my1[j]; my1[j] = out;
           }
-          for (let s = 0; s < nt; s++) buf[s][w & MASK] = arrive[s] - v;
+          for (let s = 0; s < nt; s++) buf[s][w & MASK] = arrive[s] - feel[s] * v;
           w = (w + 1) & MASK;
           // the key's thud and the damper's tick
           thumpLp += 0.35 * (rand() - thumpLp);

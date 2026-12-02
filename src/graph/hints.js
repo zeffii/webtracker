@@ -1178,6 +1178,7 @@ const HINTS = {
     attack: 'Attack in ms.', decay: 'Decay in ms to the sustain level.', sustain: 'Sustain level while the note is held.', release: 'Release in ms.',
   },
   piano2: {
+    swing: 'The hammer\'s tilt. A string swings two ways: across the soundboard (dies fast) and along it (rings on). Tilting the blow starts the second way too: a longer, wavering after sound. Fine at first: half way is about 6 degrees, the top 45. 0 is the piano as before.',
     decay: 'How long the slow, ringing part of the sound takes to fall by 60 dB, in seconds, at middle C. Bass notes ring longer than this, treble notes shorter. The quick part at the start comes from the strings sharing a bridge (board), not from this.',
     hard: 'How hard the felt of the hammer is. A hard felt is squeezed less, touches the string for a shorter time and gives a brighter, more percussive start; soft felt is mellow.',
     poskey: 'Makes the strike point follow the note. At 0 it is the same fraction everywhere; at 100% it halves for every two octaves up (and doubles going down), which keeps the tone even across the keyboard.',
