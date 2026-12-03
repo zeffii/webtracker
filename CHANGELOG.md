@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 856 · 2026-12-03
+
+- **Demo: Djembe Kuku to Detroit 2** (`?demo=djembe2`). The same song with real stabs: a cardinal patch (two detuned saws in unison, the filter snapped open by its envelope) layered over the strings plucked short, in place of the slow-attack pads. The first version stays as `?demo=djembe`.
+
 ## 855 · 2026-12-03
 
 - **Sampler: cubic sample reading.** The sampler gains `interp`, as the IT channel has: none, linear (the default) or cubic (a 4-point Hermite curve that follows the loops and their crossfades). Resampling a 44.1 kHz sample to 48 kHz, the error at 5 kHz falls from -27 dB with linear to -45 dB with cubic. The Hermite reading now lives in one shared file, `interp.js`, used by both. Existing songs sound exactly as before.
