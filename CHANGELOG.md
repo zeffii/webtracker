@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 858 · 2026-12-03
+
+- **Demo: Djembe Kuku to Detroit 4** (`?demo=djembe4`). The stabs' filters assemble like a jigsaw: cutoff and resonance swell together, pull far apart (dark and peaky, or wide open and smooth) and snap back into place, at uneven bars; the short-string layer fits against the cardinal one, its resonance running the other way. The stab chords leave their low roots to the pads, so the dark moments stay clear. Versions 1 to 3 stay as they were.
+
 ## 857 · 2026-12-03
 
 - **Demo: Djembe Kuku to Detroit 3** (`?demo=djembe3`). The kick is the drumsynth2 patch from the song "cloves" (its drawn pitch fall, the boost round 48 Hz), half-time under the ensemble and then four on the floor. Slow filter swells move over the strings and both stab layers as lane curves, resonance rising as cutoff falls. Versions 1 and 2 stay as they were.
