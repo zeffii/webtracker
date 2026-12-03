@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 857 · 2026-12-03
+
+- **Demo: Djembe Kuku to Detroit 3** (`?demo=djembe3`). The kick is the drumsynth2 patch from the song "cloves" (its drawn pitch fall, the boost round 48 Hz), half-time under the ensemble and then four on the floor. Slow filter swells move over the strings and both stab layers as lane curves, resonance rising as cutoff falls. Versions 1 and 2 stay as they were.
+
 ## 856 · 2026-12-03
 
 - **Demo: Djembe Kuku to Detroit 2** (`?demo=djembe2`). The same song with real stabs: a cardinal patch (two detuned saws in unison, the filter snapped open by its envelope) layered over the strings plucked short, in place of the slow-attack pads. The first version stays as `?demo=djembe`.
