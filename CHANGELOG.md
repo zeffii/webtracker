@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 859 · 2026-12-03
+
+- **Demo: Djembe Kuku to Detroit 5** (`?demo=djembe5`). The bells come alive: their first pattern sets all four bell parameters (shape, damping, thump, strike) on its first row, and variations wander from there — fills running up in sixteenths, flutters of one bell repeated every tick for four ticks, the figure played backwards, parameters bent hit by hit — with the first pattern coming back often to reset everything. Versions 1 to 4 stay as they were.
+
 ## 858 · 2026-12-03
 
 - **Demo: Djembe Kuku to Detroit 4** (`?demo=djembe4`). The stabs' filters assemble like a jigsaw: cutoff and resonance swell together, pull far apart (dark and peaky, or wide open and smooth) and snap back into place, at uneven bars; the short-string layer fits against the cardinal one, its resonance running the other way. The stab chords leave their low roots to the pads, so the dark moments stay clear. Versions 1 to 3 stay as they were.
