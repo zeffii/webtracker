@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 853 · 2026-12-03
+
+- **Demo: Djembe Kuku to Detroit** (`?demo=djembe`). A binary (4/4) djembe ensemble in the manner of Kuku: two accompaniment djembes, kenkeni, sangban and dundunba with their bells, a lead djembe calling the breaks (each hit bent down by its drawn pitch curve), a talking djembe with a wobble drawing in the break, and Detroit minor-ninth strings, pads then stabs, over a four-on-the-floor kick and open hats.
+
 ## 852 · 2026-12-03
 
 - **Shortcut list: Curves (automation).** The arrangement's shortcut list gains a group for the lane curves: the mouse (add, drag, double-click, click a segment, its box, right-click) and the anchor and segment keys (E, Shift+E, C/L/G, B, [ ], Left/Right, Delete, Esc). Every line says "curve", so typing it in the find box shows just these.

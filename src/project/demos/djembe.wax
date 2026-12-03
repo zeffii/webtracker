@@ -1,0 +1,5055 @@
+{
+ "format": "webtracker",
+ "version": 1,
+ "song": {
+  "name": "Djembe Kuku to Detroit",
+  "bpm": 124,
+  "ticksPerBeat": 4,
+  "length": 1344,
+  "loop": {
+   "start": 0,
+   "end": 1344
+  },
+  "info": "A binary (4/4) djembe ensemble in the manner of Kuku: two accompaniment djembes, the three dunun with their bells, a lead djembe calling the breaks (every hit bent down by its drawn pitch curve), a talking djembe with a wobble drawing in the break, and Detroit minor-ninth strings over a four-on-the-floor kick in the middle."
+ },
+ "instruments": {
+  "master": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "m",
+      "type": "tempo",
+      "x": 40.0,
+      "y": 108.0,
+      "params": {
+       "bpm": 124,
+       "swing": 56,
+       "tpb": 4,
+       "volume": 1,
+       "limit": 1
+      }
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "x": 240.0,
+      "y": 226.0,
+      "params": {
+       "gain": 1
+      }
+     },
+     {
+      "id": "bus",
+      "type": "bus-in",
+      "x": 24.0,
+      "y": 158.0
+     }
+    ],
+    "connections": []
+   },
+   "noteColumns": 0,
+   "exposed": [
+    {
+     "node": "m",
+     "param": "bpm",
+     "label": "BPM",
+     "bits": 16
+    },
+    {
+     "node": "m",
+     "param": "swing",
+     "label": "Swg"
+    },
+    {
+     "node": "m",
+     "param": "tpb",
+     "label": "TPB"
+    },
+    {
+     "node": "m",
+     "param": "volume",
+     "label": "Vol"
+    }
+   ],
+   "commands": []
+  },
+  "dj1": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "djembe",
+      "params": {
+       "decay": 320,
+       "skin": 0.42,
+       "bend": 0.3,
+       "goblet": 0.5,
+       "bodyhz": 86,
+       "rattle": 0.18,
+       "chaos": 0.1,
+       "crack": 0.55,
+       "human": 0.35,
+       "level": 0.55
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.42
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": -0.45
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "out.in"
+     ]
+    ],
+    "voices": 3
+   },
+   "noteColumns": 1,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "stroke",
+     "label": "Stk"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "stroke"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "skin"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "bend"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "goblet"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "bodyhz"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "rattle"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "chaos"
+    },
+    {
+     "id": 9,
+     "node": "synth",
+     "param": "crack"
+    },
+    {
+     "id": 10,
+     "node": "synth",
+     "param": "human"
+    },
+    {
+     "id": 11,
+     "node": "synth",
+     "param": "draw"
+    },
+    {
+     "id": 12,
+     "node": "synth",
+     "param": "drawms",
+     "scale": "log"
+    },
+    {
+     "id": 13,
+     "node": "synth",
+     "param": "tune"
+    },
+    {
+     "id": 14,
+     "node": "synth",
+     "param": "vel"
+    },
+    {
+     "id": 15,
+     "node": "synth",
+     "param": "level"
+    }
+   ]
+  },
+  "dj2": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "djembe",
+      "params": {
+       "decay": 360,
+       "skin": 0.42,
+       "bend": 0.3,
+       "goblet": 0.5,
+       "bodyhz": 78,
+       "rattle": 0.32,
+       "chaos": 0.18,
+       "crack": 0.55,
+       "human": 0.35,
+       "level": 0.55
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.4
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": 0.45
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "out.in"
+     ]
+    ],
+    "voices": 3
+   },
+   "noteColumns": 1,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "stroke",
+     "label": "Stk"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "stroke"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "skin"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "bend"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "goblet"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "bodyhz"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "rattle"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "chaos"
+    },
+    {
+     "id": 9,
+     "node": "synth",
+     "param": "crack"
+    },
+    {
+     "id": 10,
+     "node": "synth",
+     "param": "human"
+    },
+    {
+     "id": 11,
+     "node": "synth",
+     "param": "draw"
+    },
+    {
+     "id": 12,
+     "node": "synth",
+     "param": "drawms",
+     "scale": "log"
+    },
+    {
+     "id": 13,
+     "node": "synth",
+     "param": "tune"
+    },
+    {
+     "id": 14,
+     "node": "synth",
+     "param": "vel"
+    },
+    {
+     "id": 15,
+     "node": "synth",
+     "param": "level"
+    }
+   ]
+  },
+  "lead": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "djembe",
+      "params": {
+       "decay": 300,
+       "skin": 0.42,
+       "bend": 0.3,
+       "goblet": 0.5,
+       "bodyhz": 86,
+       "rattle": 0.25,
+       "chaos": 0.35,
+       "crack": 0.7,
+       "human": 0.25,
+       "level": 0.6,
+       "draw": 5,
+       "drawms": 180
+      },
+      "data": {
+       "env": {
+        "pitch": [
+         {
+          "x": 0,
+          "y": 0.78,
+          "l": null,
+          "r": [
+           0.06,
+           -0.24
+          ]
+         },
+         {
+          "x": 1,
+          "y": 0.5,
+          "l": [
+           -0.45,
+           0
+          ],
+          "r": null
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.72
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": 0.1
+      }
+     },
+     {
+      "id": "fx1",
+      "type": "plate",
+      "params": {
+       "decay": 1.6,
+       "mix": 0.12,
+       "predelay": 12
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "fx1.in"
+     ],
+     [
+      "fx1.out",
+      "out.in"
+     ]
+    ],
+    "voices": 4
+   },
+   "noteColumns": 1,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "stroke",
+     "label": "Stk"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "stroke"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "skin"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "bend"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "goblet"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "bodyhz"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "rattle"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "chaos"
+    },
+    {
+     "id": 9,
+     "node": "synth",
+     "param": "crack"
+    },
+    {
+     "id": 10,
+     "node": "synth",
+     "param": "human"
+    },
+    {
+     "id": 11,
+     "node": "synth",
+     "param": "draw"
+    },
+    {
+     "id": 12,
+     "node": "synth",
+     "param": "drawms",
+     "scale": "log"
+    },
+    {
+     "id": 13,
+     "node": "synth",
+     "param": "tune"
+    },
+    {
+     "id": 14,
+     "node": "synth",
+     "param": "vel"
+    },
+    {
+     "id": 15,
+     "node": "synth",
+     "param": "level"
+    }
+   ]
+  },
+  "talk": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "djembe",
+      "params": {
+       "decay": 900,
+       "skin": 0.3,
+       "bend": 0.5,
+       "goblet": 0.5,
+       "bodyhz": 86,
+       "rattle": 0.55,
+       "chaos": 0.6,
+       "crack": 0.55,
+       "human": 0.35,
+       "level": 0.55,
+       "draw": 4,
+       "drawms": 1100
+      },
+      "data": {
+       "env": {
+        "pitch": [
+         {
+          "x": 0,
+          "y": 0.5,
+          "l": null,
+          "r": [
+           0.06,
+           0.2
+          ]
+         },
+         {
+          "x": 0.22,
+          "y": 0.72,
+          "l": [
+           -0.06,
+           0
+          ],
+          "r": [
+           0.07,
+           0
+          ]
+         },
+         {
+          "x": 0.5,
+          "y": 0.3,
+          "l": [
+           -0.08,
+           0
+          ],
+          "r": [
+           0.08,
+           0
+          ]
+         },
+         {
+          "x": 0.78,
+          "y": 0.62,
+          "l": [
+           -0.08,
+           0
+          ],
+          "r": [
+           0.08,
+           0
+          ]
+         },
+         {
+          "x": 1,
+          "y": 0.44,
+          "l": [
+           -0.1,
+           0
+          ],
+          "r": null
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.42
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": -0.15
+      }
+     },
+     {
+      "id": "fx1",
+      "type": "delay",
+      "params": {
+       "time": 363,
+       "feedback": 0.3,
+       "mix": 0.18
+      }
+     },
+     {
+      "id": "fx2",
+      "type": "plate",
+      "params": {
+       "decay": 2.4,
+       "mix": 0.2
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "fx1.in"
+     ],
+     [
+      "fx1.out",
+      "fx2.in"
+     ],
+     [
+      "fx2.out",
+      "out.in"
+     ]
+    ],
+    "voices": 3
+   },
+   "noteColumns": 1,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "stroke",
+     "label": "Stk"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "stroke"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "skin"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "bend"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "goblet"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "bodyhz"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "rattle"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "chaos"
+    },
+    {
+     "id": 9,
+     "node": "synth",
+     "param": "crack"
+    },
+    {
+     "id": 10,
+     "node": "synth",
+     "param": "human"
+    },
+    {
+     "id": 11,
+     "node": "synth",
+     "param": "draw"
+    },
+    {
+     "id": 12,
+     "node": "synth",
+     "param": "drawms",
+     "scale": "log"
+    },
+    {
+     "id": 13,
+     "node": "synth",
+     "param": "tune"
+    },
+    {
+     "id": 14,
+     "node": "synth",
+     "param": "vel"
+    },
+    {
+     "id": 15,
+     "node": "synth",
+     "param": "level"
+    }
+   ]
+  },
+  "kenkeni": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "djembe",
+      "params": {
+       "decay": 260,
+       "skin": 0.55,
+       "bend": 0.45,
+       "goblet": 0.25,
+       "bodyhz": 120,
+       "rattle": 0.0,
+       "chaos": 0.05,
+       "crack": 0.15,
+       "human": 0.25,
+       "level": 0.55
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.38
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": 0.25
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "out.in"
+     ]
+    ],
+    "voices": 2
+   },
+   "noteColumns": 1,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "stroke",
+     "label": "Stk"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "stroke"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "skin"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "bend"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "goblet"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "bodyhz"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "rattle"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "chaos"
+    },
+    {
+     "id": 9,
+     "node": "synth",
+     "param": "crack"
+    },
+    {
+     "id": 10,
+     "node": "synth",
+     "param": "human"
+    },
+    {
+     "id": 11,
+     "node": "synth",
+     "param": "draw"
+    },
+    {
+     "id": 12,
+     "node": "synth",
+     "param": "drawms",
+     "scale": "log"
+    },
+    {
+     "id": 13,
+     "node": "synth",
+     "param": "tune"
+    },
+    {
+     "id": 14,
+     "node": "synth",
+     "param": "vel"
+    },
+    {
+     "id": 15,
+     "node": "synth",
+     "param": "level"
+    }
+   ]
+  },
+  "sangban": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "djembe",
+      "params": {
+       "decay": 420,
+       "skin": 0.55,
+       "bend": 0.45,
+       "goblet": 0.25,
+       "bodyhz": 90,
+       "rattle": 0.0,
+       "chaos": 0.05,
+       "crack": 0.15,
+       "human": 0.25,
+       "level": 0.55
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.42
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": -0.2
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "out.in"
+     ]
+    ],
+    "voices": 2
+   },
+   "noteColumns": 1,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "stroke",
+     "label": "Stk"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "stroke"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "skin"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "bend"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "goblet"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "bodyhz"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "rattle"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "chaos"
+    },
+    {
+     "id": 9,
+     "node": "synth",
+     "param": "crack"
+    },
+    {
+     "id": 10,
+     "node": "synth",
+     "param": "human"
+    },
+    {
+     "id": 11,
+     "node": "synth",
+     "param": "draw"
+    },
+    {
+     "id": 12,
+     "node": "synth",
+     "param": "drawms",
+     "scale": "log"
+    },
+    {
+     "id": 13,
+     "node": "synth",
+     "param": "tune"
+    },
+    {
+     "id": 14,
+     "node": "synth",
+     "param": "vel"
+    },
+    {
+     "id": 15,
+     "node": "synth",
+     "param": "level"
+    }
+   ]
+  },
+  "dundunba": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "djembe",
+      "params": {
+       "decay": 620,
+       "skin": 0.55,
+       "bend": 0.45,
+       "goblet": 0.6,
+       "bodyhz": 58,
+       "rattle": 0.0,
+       "chaos": 0.05,
+       "crack": 0.15,
+       "human": 0.25,
+       "level": 0.55,
+       "draw": 3,
+       "drawms": 300
+      },
+      "data": {
+       "env": {
+        "pitch": [
+         {
+          "x": 0,
+          "y": 0.6,
+          "l": null,
+          "r": [
+           0.1,
+           -0.08
+          ]
+         },
+         {
+          "x": 1,
+          "y": 0.5,
+          "l": [
+           -0.5,
+           0
+          ],
+          "r": null
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.95
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "out.in"
+     ]
+    ],
+    "voices": 2
+   },
+   "noteColumns": 1,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "stroke",
+     "label": "Stk"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "stroke"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "skin"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "bend"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "goblet"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "bodyhz"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "rattle"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "chaos"
+    },
+    {
+     "id": 9,
+     "node": "synth",
+     "param": "crack"
+    },
+    {
+     "id": 10,
+     "node": "synth",
+     "param": "human"
+    },
+    {
+     "id": 11,
+     "node": "synth",
+     "param": "draw"
+    },
+    {
+     "id": 12,
+     "node": "synth",
+     "param": "drawms",
+     "scale": "log"
+    },
+    {
+     "id": 13,
+     "node": "synth",
+     "param": "tune"
+    },
+    {
+     "id": 14,
+     "node": "synth",
+     "param": "vel"
+    },
+    {
+     "id": 15,
+     "node": "synth",
+     "param": "level"
+    }
+   ]
+  },
+  "bells": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "clang"
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.16
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": 0.05
+      }
+     },
+     {
+      "id": "fx1",
+      "type": "plate",
+      "params": {
+       "decay": 0.9,
+       "mix": 0.08
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "fx1.in"
+     ],
+     [
+      "fx1.out",
+      "out.in"
+     ]
+    ],
+    "voices": 4
+   },
+   "noteColumns": 2,
+   "exposed": [],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "shape"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "damping"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "thump"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "strike"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "highdamp"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "position"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "wash"
+    },
+    {
+     "id": 8,
+     "node": "synth",
+     "param": "tune"
+    }
+   ]
+  },
+  "strings": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "padsynth"
+     },
+     {
+      "id": "poly",
+      "type": "voices"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.3
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "filterpro",
+      "params": {
+       "cutoff": 2600,
+       "resonance": 0.1
+      }
+     },
+     {
+      "id": "fx1",
+      "type": "chorus",
+      "params": {
+       "rate": 0.4,
+       "depth": 5,
+       "mix": 0.45
+      }
+     },
+     {
+      "id": "fx2",
+      "type": "delay",
+      "params": {
+       "time": 363,
+       "feedback": 0.32,
+       "mix": 0.16
+      }
+     },
+     {
+      "id": "fx3",
+      "type": "plate",
+      "params": {
+       "decay": 3.2,
+       "mix": 0.28,
+       "predelay": 20
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "fx1.in"
+     ],
+     [
+      "fx1.out",
+      "fx2.in"
+     ],
+     [
+      "fx2.out",
+      "fx3.in"
+     ],
+     [
+      "fx3.out",
+      "out.in"
+     ]
+    ],
+    "voices": 10
+   },
+   "noteColumns": 4,
+   "exposed": [],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "bandwidth",
+     "scale": "log"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "spread"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "tilt"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "evenodd"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "width"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "motion"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "glide"
+    }
+   ]
+  },
+  "kick": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "pitchEnv",
+      "type": "env",
+      "params": {
+       "attack": 0.2,
+       "decay": 70,
+       "sustain": 0,
+       "release": 50,
+       "amount": 2.5
+      }
+     },
+     {
+      "id": "osc",
+      "type": "osc",
+      "params": {
+       "wave": 0,
+       "reset": 1,
+       "phase": 0.25
+      }
+     },
+     {
+      "id": "ampEnv",
+      "type": "env",
+      "params": {
+       "attack": 0.5,
+       "decay": 300,
+       "sustain": 0,
+       "release": 40
+      }
+     },
+     {
+      "id": "vca",
+      "type": "gain"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.5
+      }
+     }
+    ],
+    "connections": [
+     [
+      "pitchEnv.out",
+      "osc.fm"
+     ],
+     [
+      "osc.out",
+      "vca.in"
+     ],
+     [
+      "ampEnv.out",
+      "vca.cv"
+     ],
+     [
+      "vca.out",
+      "out.in"
+     ]
+    ]
+   },
+   "exposed": [],
+   "commands": [
+    {
+     "id": 1,
+     "node": "pitchEnv",
+     "param": "amount"
+    },
+    {
+     "id": 2,
+     "node": "pitchEnv",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "ampEnv",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 4,
+     "node": "osc",
+     "param": "tune"
+    },
+    {
+     "id": 5,
+     "node": "out",
+     "param": "gain"
+    }
+   ],
+   "noteColumns": 1
+  },
+  "hats": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "hat",
+      "type": "hat2"
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.9
+      }
+     },
+     {
+      "id": "fx0",
+      "type": "pan",
+      "params": {
+       "pan": 0.3
+      }
+     }
+    ],
+    "connections": [
+     [
+      "hat.out",
+      "fx0.in"
+     ],
+     [
+      "fx0.out",
+      "out.in"
+     ]
+    ]
+   },
+   "noteColumns": 0,
+   "triggers": [
+    {
+     "label": "Cl",
+     "note": 0
+    },
+    {
+     "label": "Op",
+     "note": 1
+    }
+   ],
+   "exposed": [],
+   "commands": [
+    {
+     "id": 1,
+     "node": "hat",
+     "param": "tune"
+    },
+    {
+     "id": 2,
+     "node": "hat",
+     "param": "spread"
+    },
+    {
+     "id": 3,
+     "node": "hat",
+     "param": "noise"
+    },
+    {
+     "id": 4,
+     "node": "hat",
+     "param": "body"
+    },
+    {
+     "id": 5,
+     "node": "hat",
+     "param": "tone"
+    },
+    {
+     "id": 6,
+     "node": "hat",
+     "param": "human"
+    },
+    {
+     "id": 7,
+     "node": "hat",
+     "param": "level"
+    },
+    {
+     "id": 8,
+     "node": "hat",
+     "param": "crate",
+     "scale": "log"
+    },
+    {
+     "id": 9,
+     "node": "hat",
+     "param": "orate",
+     "scale": "log"
+    },
+    {
+     "id": 10,
+     "node": "hat",
+     "param": "clvl"
+    },
+    {
+     "id": 11,
+     "node": "hat",
+     "param": "olvl"
+    },
+    {
+     "id": 12,
+     "node": "hat",
+     "param": "choke"
+    },
+    {
+     "id": 13,
+     "node": "hat",
+     "param": "flange"
+    },
+    {
+     "id": 14,
+     "node": "hat",
+     "param": "frate"
+    },
+    {
+     "id": 15,
+     "node": "hat",
+     "param": "fdepth"
+    },
+    {
+     "id": 16,
+     "node": "hat",
+     "param": "ffeed"
+    },
+    {
+     "id": 17,
+     "node": "hat",
+     "param": "crush"
+    },
+    {
+     "id": 18,
+     "node": "hat",
+     "param": "bits"
+    },
+    {
+     "id": 19,
+     "node": "hat",
+     "param": "down"
+    }
+   ]
+  }
+ },
+ "samples": {},
+ "lanes": [
+  {
+   "id": "master",
+   "instrument": "master",
+   "patterns": {},
+   "placements": []
+  },
+  {
+   "id": "bells",
+   "instrument": "bells",
+   "patterns": {
+    "bell": {
+     "name": "bell",
+     "index": 0,
+     "rows": [
+      "A-5 70 E-5 58 ......",
+      "... .. ... .. ......",
+      "A-5 44 ... .. ......",
+      "... .. ... .. ......",
+      "A-5 70 E-5 58 ......",
+      "... .. ... .. ......",
+      "A-5 44 E-5 58 ......",
+      "... .. ... .. ......",
+      "A-5 70 E-5 58 ......",
+      "... .. ... .. ......",
+      "A-5 44 ... .. ......",
+      "... .. ... .. ......",
+      "A-5 70 E-5 58 ......",
+      "... .. ... .. ......",
+      "A-5 44 E-5 58 ......",
+      "... .. ... .. ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "bell",
+     "start": 0,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 16,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 32,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 48,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 64,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 80,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 96,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 112,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 128,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 144,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 160,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 176,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 192,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 208,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 224,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 240,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 256,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 272,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 288,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 304,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 320,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 336,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 352,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 368,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 384,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 400,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 416,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 432,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 448,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 464,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 480,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 496,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 512,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 528,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 544,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 560,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 576,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 592,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 608,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 624,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 640,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 656,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 672,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 688,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 704,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 720,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 736,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 752,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 768,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 784,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 864,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 880,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 896,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 912,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 928,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 944,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 960,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 976,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 992,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1008,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1024,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1040,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1056,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1072,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1088,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1104,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1120,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1136,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1152,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1168,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1184,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1200,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1216,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1232,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1248,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1264,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1280,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1296,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1312,
+     "length": 16
+    },
+    {
+     "puid": "bell",
+     "start": 1328,
+     "length": 16
+    }
+   ]
+  },
+  {
+   "id": "kenkeni",
+   "instrument": "kenkeni",
+   "patterns": {
+    "ken": {
+     "name": "ken",
+     "index": 0,
+     "rows": [
+      "E-3 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "E-3 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "E-3 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "E-3 68 80 ......",
+      "... .. .. ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "ken",
+     "start": 34,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 50,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 66,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 82,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 98,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 114,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 130,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 146,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 162,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 178,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 194,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 210,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 226,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 242,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 258,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 274,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 290,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 306,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 322,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 338,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 354,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 370,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 386,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 402,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 418,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 434,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 450,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 466,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 482,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 498,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 514,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 530,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 546,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 562,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 578,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 594,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 610,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 626,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 642,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 658,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 674,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 690,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 706,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 722,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 738,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 754,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 770,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 786,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 802,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 818,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 834,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 850,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 866,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 882,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 898,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 914,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 930,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 946,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 962,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 978,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 994,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1010,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1026,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1042,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1058,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1074,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1090,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1106,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1122,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1138,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1154,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1170,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1186,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1202,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1218,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1234,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1250,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1266,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1282,
+     "length": 14
+    },
+    {
+     "puid": "ken",
+     "start": 1298,
+     "length": 14
+    }
+   ]
+  },
+  {
+   "id": "sangban",
+   "instrument": "sangban",
+   "patterns": {
+    "san": {
+     "name": "san",
+     "index": 0,
+     "rows": [
+      "A-2 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-2 34 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-2 68 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-2 68 80 ......",
+      "... .. .. ......",
+      "A-2 68 80 ......",
+      "... .. .. ......"
+     ]
+    },
+    "sanx": {
+     "name": "sanx",
+     "index": 1,
+     "rows": [
+      "A-2 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-2 34 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-2 68 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-2 68 80 ......",
+      "... .. .. ......",
+      "A-2 68 80 ......",
+      "... .. .. ......",
+      "A-2 68 80 ......",
+      "... .. .. ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "san",
+     "start": 192,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 208,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 224,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 240,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 256,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 272,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 288,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 304,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 320,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 336,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 352,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 368,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 384,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 400,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 416,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 432,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 448,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 464,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 480,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 496,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 512,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 528,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 544,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 560,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 576,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 592,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 608,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 624,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 640,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 656,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 672,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 688,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 704,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 720,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 736,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 752,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 896,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 912,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 928,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 944,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 960,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 976,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 992,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 1008,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1024,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1040,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1056,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 1072,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1088,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1104,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1120,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 1136,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1152,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1168,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1184,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 1200,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1216,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1232,
+     "length": 16
+    },
+    {
+     "puid": "san",
+     "start": 1248,
+     "length": 16
+    },
+    {
+     "puid": "sanx",
+     "start": 1264,
+     "length": 16
+    }
+   ]
+  },
+  {
+   "id": "dundunba",
+   "instrument": "dundunba",
+   "patterns": {
+    "dba": {
+     "name": "dba",
+     "index": 0,
+     "rows": [
+      "D-2 68 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "D-2 68 00 ......",
+      "... .. .. ......",
+      "D-2 68 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "dbax": {
+     "name": "dbax",
+     "index": 1,
+     "rows": [
+      "D-2 68 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "D-2 68 00 ......",
+      "... .. .. ......",
+      "D-2 68 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "D-2 68 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "dba",
+     "start": 192,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 208,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 224,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 240,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 256,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 272,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 288,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 304,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 320,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 336,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 352,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 368,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 384,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 400,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 416,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 432,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 448,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 464,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 480,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 496,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 896,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 912,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 928,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 944,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 960,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 976,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 992,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1008,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1024,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1040,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1056,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1072,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1088,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1104,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1120,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1136,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1152,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1168,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1184,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1200,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1216,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1232,
+     "length": 16
+    },
+    {
+     "puid": "dba",
+     "start": 1248,
+     "length": 16
+    },
+    {
+     "puid": "dbax",
+     "start": 1264,
+     "length": 16
+    }
+   ]
+  },
+  {
+   "id": "dj1",
+   "instrument": "dj1",
+   "patterns": {
+    "kuku1": {
+     "name": "kuku1",
+     "index": 0,
+     "rows": [
+      "D-4 80 FF ......",
+      "... .. .. ......",
+      "D-4 34 FF ......",
+      "D-4 68 80 ......",
+      "D-4 68 80 ......",
+      "... .. .. ......",
+      "D-4 68 FF ......",
+      "... .. .. ......",
+      "D-4 80 FF ......",
+      "... .. .. ......",
+      "D-4 34 FF ......",
+      "D-4 68 80 ......",
+      "D-4 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "kuku1x": {
+     "name": "kuku1x",
+     "index": 1,
+     "rows": [
+      "D-4 80 FF ......",
+      "... .. .. ......",
+      "D-4 34 FF ......",
+      "D-4 68 80 ......",
+      "D-4 68 80 ......",
+      "... .. .. ......",
+      "D-4 68 FF ......",
+      "... .. .. ......",
+      "D-4 80 FF ......",
+      "... .. .. ......",
+      "D-4 34 FF ......",
+      "D-4 68 80 ......",
+      "D-4 68 80 ......",
+      "... .. .. ......",
+      "D-4 34 80 ......",
+      "D-4 68 80 ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "kuku1",
+     "start": 64,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 80,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 96,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 112,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 128,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 144,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 160,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 176,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 192,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 208,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 224,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 240,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 256,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 272,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 288,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 304,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 320,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 336,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 352,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 368,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 384,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 400,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 416,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 432,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 448,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 464,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 480,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 496,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 512,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 528,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 544,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 560,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 576,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 592,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 608,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 624,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 640,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 656,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 672,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 688,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 704,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 720,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 736,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 752,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 768,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 784,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 800,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 816,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 832,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 848,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 864,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 880,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 896,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 912,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 928,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 944,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 960,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 976,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 992,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 1008,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1024,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1040,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1056,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 1072,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1088,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1104,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1120,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 1136,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1152,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1168,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1184,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 1200,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1216,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1232,
+     "length": 16
+    },
+    {
+     "puid": "kuku1",
+     "start": 1248,
+     "length": 16
+    },
+    {
+     "puid": "kuku1x",
+     "start": 1264,
+     "length": 16
+    }
+   ]
+  },
+  {
+   "id": "dj2",
+   "instrument": "dj2",
+   "patterns": {
+    "kuku2": {
+     "name": "kuku2",
+     "index": 0,
+     "rows": [
+      "A-3 68 00 ......",
+      "... .. .. ......",
+      "A-3 68 80 ......",
+      "A-3 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-3 68 FF ......",
+      "A-3 34 FF ......",
+      "A-3 68 00 ......",
+      "... .. .. ......",
+      "A-3 68 80 ......",
+      "A-3 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-3 68 FF ......",
+      "A-3 34 FF ......"
+     ]
+    },
+    "kuku2x": {
+     "name": "kuku2x",
+     "index": 1,
+     "rows": [
+      "A-3 68 00 ......",
+      "... .. .. ......",
+      "A-3 68 80 ......",
+      "A-3 68 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "A-3 68 FF ......",
+      "A-3 34 FF ......",
+      "A-3 68 00 ......",
+      "... .. .. ......",
+      "A-3 68 80 ......",
+      "A-3 68 80 ......",
+      "A-3 68 FF ......",
+      "... .. .. ......",
+      "A-3 68 FF ......",
+      "A-3 68 FF ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "kuku2",
+     "start": 128,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 144,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 160,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 176,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 192,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 208,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 224,
+     "length": 16
+    },
+    {
+     "puid": "kuku2x",
+     "start": 240,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 256,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 272,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 288,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 304,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 320,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 336,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 352,
+     "length": 16
+    },
+    {
+     "puid": "kuku2x",
+     "start": 368,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 384,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 400,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 416,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 432,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 448,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 464,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 480,
+     "length": 16
+    },
+    {
+     "puid": "kuku2x",
+     "start": 496,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 640,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 656,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 672,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 688,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 704,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 720,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 736,
+     "length": 16
+    },
+    {
+     "puid": "kuku2x",
+     "start": 752,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 896,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 912,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 928,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 944,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 960,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 976,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 992,
+     "length": 16
+    },
+    {
+     "puid": "kuku2x",
+     "start": 1008,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1024,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1040,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1056,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1072,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1088,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1104,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1120,
+     "length": 16
+    },
+    {
+     "puid": "kuku2x",
+     "start": 1136,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1152,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1168,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1184,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1200,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1216,
+     "length": 16
+    },
+    {
+     "puid": "kuku2",
+     "start": 1232,
+     "length": 16
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "instrument": "lead",
+   "patterns": {
+    "call": {
+     "name": "call",
+     "index": 0,
+     "rows": [
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "run": {
+     "name": "run",
+     "index": 1,
+     "rows": [
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C 80 ......",
+      "F-4 6C 80 ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "talk": {
+     "name": "talk",
+     "index": 2,
+     "rows": [
+      "F-4 6C FF ......",
+      "F-4 6C FF ......",
+      "F-4 38 FF ......",
+      "F-4 38 FF ......",
+      "... .. .. ......",
+      "F-4 6C 80 ......",
+      "... .. .. ......",
+      "F-4 6C 80 ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C 00 ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "roll": {
+     "name": "roll",
+     "index": 3,
+     "rows": [
+      "F-4 6C 80 ......",
+      "F-4 38 80 ......",
+      "F-4 6C 80 ......",
+      "F-4 38 80 ......",
+      "F-4 6C FF ......",
+      "F-4 38 FF ......",
+      "F-4 6C FF ......",
+      "F-4 38 FF ......",
+      "F-4 6C 80 ......",
+      "F-4 38 80 ......",
+      "F-4 6C 80 ......",
+      "F-4 38 80 ......",
+      "F-4 84 FF ......",
+      "F-4 84 FF ......",
+      "F-4 84 FF ......",
+      "F-4 84 FF ......"
+     ]
+    },
+    "flam": {
+     "name": "flam",
+     "index": 4,
+     "rows": [
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "F-4 6C 80 ......",
+      "... .. .. ......",
+      "F-4 6C 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "end": {
+     "name": "end",
+     "index": 5,
+     "rows": [
+      "F-4 6C FF ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "F-4 6C FF ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "F-4 6C 00 ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "call",
+     "start": 240,
+     "length": 16
+    },
+    {
+     "puid": "run",
+     "start": 290,
+     "length": 16
+    },
+    {
+     "puid": "talk",
+     "start": 335,
+     "length": 16
+    },
+    {
+     "puid": "flam",
+     "start": 374,
+     "length": 16
+    },
+    {
+     "puid": "run",
+     "start": 417,
+     "length": 16
+    },
+    {
+     "puid": "roll",
+     "start": 448,
+     "length": 16
+    },
+    {
+     "puid": "call",
+     "start": 496,
+     "length": 16
+    },
+    {
+     "puid": "flam",
+     "start": 563,
+     "length": 16
+    },
+    {
+     "puid": "talk",
+     "start": 617,
+     "length": 16
+    },
+    {
+     "puid": "run",
+     "start": 654,
+     "length": 16
+    },
+    {
+     "puid": "roll",
+     "start": 704,
+     "length": 16
+    },
+    {
+     "puid": "call",
+     "start": 752,
+     "length": 16
+    },
+    {
+     "puid": "talk",
+     "start": 928,
+     "length": 16
+    },
+    {
+     "puid": "run",
+     "start": 965,
+     "length": 16
+    },
+    {
+     "puid": "flam",
+     "start": 1007,
+     "length": 16
+    },
+    {
+     "puid": "talk",
+     "start": 1042,
+     "length": 16
+    },
+    {
+     "puid": "roll",
+     "start": 1072,
+     "length": 16
+    },
+    {
+     "puid": "run",
+     "start": 1115,
+     "length": 16
+    },
+    {
+     "puid": "call",
+     "start": 1136,
+     "length": 16
+    },
+    {
+     "puid": "flam",
+     "start": 1172,
+     "length": 16
+    },
+    {
+     "puid": "end",
+     "start": 1264,
+     "length": 16
+    }
+   ]
+  },
+  {
+   "id": "talk",
+   "instrument": "talk",
+   "patterns": {
+    "tk0": {
+     "name": "tk0",
+     "index": 0,
+     "rows": [
+      "C-4 64 00 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "tk1": {
+     "name": "tk1",
+     "index": 1,
+     "rows": [
+      "D#4 64 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "D#4 64 80 ......",
+      "... .. .. ......"
+     ]
+    },
+    "tk2": {
+     "name": "tk2",
+     "index": 2,
+     "rows": [
+      "F-4 64 FF ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "F-4 64 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    },
+    "tk3": {
+     "name": "tk3",
+     "index": 3,
+     "rows": [
+      "A#3 64 80 ......",
+      "... .. .. ......",
+      "A#3 64 80 ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......",
+      "... .. .. ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "tk0",
+     "start": 768,
+     "length": 8
+    },
+    {
+     "puid": "tk1",
+     "start": 787,
+     "length": 8
+    },
+    {
+     "puid": "tk2",
+     "start": 799,
+     "length": 8
+    },
+    {
+     "puid": "tk3",
+     "start": 822,
+     "length": 8
+    },
+    {
+     "puid": "tk1",
+     "start": 832,
+     "length": 8
+    },
+    {
+     "puid": "tk0",
+     "start": 857,
+     "length": 8
+    },
+    {
+     "puid": "tk2",
+     "start": 866,
+     "length": 8
+    },
+    {
+     "puid": "tk3",
+     "start": 893,
+     "length": 8
+    }
+   ]
+  },
+  {
+   "id": "strings",
+   "instrument": "strings",
+   "patterns": {
+    "Dm9": {
+     "name": "Dm9",
+     "index": 0,
+     "rows": [
+      "D-3 50 C-4 50 E-4 50 F-4 50 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......"
+     ]
+    },
+    "Dm9s": {
+     "name": "Dm9s",
+     "index": 1,
+     "rows": [
+      "D-3 60 C-4 60 E-4 60 F-4 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "D-3 60 C-4 60 E-4 60 F-4 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "D-3 48 C-4 48 E-4 48 F-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......"
+     ]
+    },
+    "Bbmaj9": {
+     "name": "Bbmaj9",
+     "index": 2,
+     "rows": [
+      "A#2 50 A-3 50 C-4 50 D-4 50 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......"
+     ]
+    },
+    "Bbmaj9s": {
+     "name": "Bbmaj9s",
+     "index": 3,
+     "rows": [
+      "A#2 60 A-3 60 C-4 60 D-4 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A#2 60 A-3 60 C-4 60 D-4 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A#2 48 A-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......"
+     ]
+    },
+    "Gm9": {
+     "name": "Gm9",
+     "index": 4,
+     "rows": [
+      "G-2 50 F-3 50 A-3 50 A#3 50 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......"
+     ]
+    },
+    "Gm9s": {
+     "name": "Gm9s",
+     "index": 5,
+     "rows": [
+      "G-2 60 F-3 60 A-3 60 A#3 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "G-2 60 F-3 60 A-3 60 A#3 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "G-2 48 F-3 48 A-3 48 A#3 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......"
+     ]
+    },
+    "Am11": {
+     "name": "Am11",
+     "index": 6,
+     "rows": [
+      "A-2 50 G-3 50 C-4 50 D-4 50 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......"
+     ]
+    },
+    "Am11s": {
+     "name": "Am11s",
+     "index": 7,
+     "rows": [
+      "A-2 60 G-3 60 C-4 60 D-4 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A-2 60 G-3 60 C-4 60 D-4 60 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "... .. ... .. ... .. ... .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......",
+      "A-2 48 G-3 48 C-4 48 D-4 48 ......",
+      "... .. ... .. ... .. ... .. ......",
+      "=== .. === .. === .. === .. ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "Dm9",
+     "start": 383,
+     "length": 32
+    },
+    {
+     "puid": "Bbmaj9",
+     "start": 416,
+     "length": 32
+    },
+    {
+     "puid": "Gm9",
+     "start": 448,
+     "length": 30
+    },
+    {
+     "puid": "Am11",
+     "start": 478,
+     "length": 32
+    },
+    {
+     "puid": "Dm9s",
+     "start": 513,
+     "length": 31
+    },
+    {
+     "puid": "Bbmaj9s",
+     "start": 544,
+     "length": 31
+    },
+    {
+     "puid": "Gm9s",
+     "start": 575,
+     "length": 32
+    },
+    {
+     "puid": "Am11s",
+     "start": 608,
+     "length": 32
+    },
+    {
+     "puid": "Dm9s",
+     "start": 640,
+     "length": 30
+    },
+    {
+     "puid": "Bbmaj9s",
+     "start": 670,
+     "length": 32
+    },
+    {
+     "puid": "Gm9s",
+     "start": 705,
+     "length": 31
+    },
+    {
+     "puid": "Am11s",
+     "start": 736,
+     "length": 31
+    },
+    {
+     "puid": "Dm9",
+     "start": 767,
+     "length": 32
+    },
+    {
+     "puid": "Bbmaj9",
+     "start": 800,
+     "length": 32
+    },
+    {
+     "puid": "Gm9",
+     "start": 832,
+     "length": 30
+    },
+    {
+     "puid": "Am11",
+     "start": 862,
+     "length": 32
+    },
+    {
+     "puid": "Dm9s",
+     "start": 897,
+     "length": 31
+    },
+    {
+     "puid": "Bbmaj9s",
+     "start": 928,
+     "length": 31
+    },
+    {
+     "puid": "Gm9s",
+     "start": 959,
+     "length": 32
+    },
+    {
+     "puid": "Am11s",
+     "start": 992,
+     "length": 32
+    },
+    {
+     "puid": "Dm9s",
+     "start": 1024,
+     "length": 30
+    },
+    {
+     "puid": "Bbmaj9s",
+     "start": 1054,
+     "length": 32
+    },
+    {
+     "puid": "Gm9s",
+     "start": 1089,
+     "length": 31
+    },
+    {
+     "puid": "Am11s",
+     "start": 1120,
+     "length": 31
+    },
+    {
+     "puid": "Dm9",
+     "start": 1151,
+     "length": 32
+    },
+    {
+     "puid": "Bbmaj9",
+     "start": 1184,
+     "length": 32
+    },
+    {
+     "puid": "Gm9",
+     "start": 1216,
+     "length": 30
+    },
+    {
+     "puid": "Am11",
+     "start": 1246,
+     "length": 32
+    }
+   ]
+  },
+  {
+   "id": "kick",
+   "instrument": "kick",
+   "patterns": {
+    "four": {
+     "name": "four",
+     "index": 0,
+     "rows": [
+      "A-1 78 ......",
+      "... .. ......",
+      "... .. ......",
+      "... .. ......",
+      "A-1 78 ......",
+      "... .. ......",
+      "... .. ......",
+      "... .. ......",
+      "A-1 78 ......",
+      "... .. ......",
+      "... .. ......",
+      "... .. ......",
+      "A-1 78 ......",
+      "... .. ......",
+      "... .. ......",
+      "... .. ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "four",
+     "start": 512,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 528,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 544,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 560,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 576,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 592,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 608,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 624,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 640,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 656,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 672,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 688,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 704,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 720,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 736,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 752,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 912,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 928,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 944,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 960,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 976,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 992,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1008,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1024,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1040,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1056,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1072,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1088,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1104,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1120,
+     "length": 16
+    },
+    {
+     "puid": "four",
+     "start": 1136,
+     "length": 16
+    }
+   ]
+  },
+  {
+   "id": "hats",
+   "instrument": "hats",
+   "patterns": {
+    "off": {
+     "name": "off",
+     "index": 0,
+     "rows": [
+      "6 . ......",
+      ". D ......",
+      "6 . ......",
+      ". . ......",
+      "6 . ......",
+      ". D ......",
+      "6 . ......",
+      ". . ......",
+      "6 . ......",
+      ". D ......",
+      "6 . ......",
+      ". . ......",
+      "6 . ......",
+      ". D ......",
+      "6 . ......"
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "off",
+     "start": 577,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 593,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 609,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 625,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 641,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 657,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 673,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 689,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 705,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 721,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 737,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 753,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 961,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 977,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 993,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1009,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1025,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1041,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1057,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1073,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1089,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1105,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1121,
+     "length": 15
+    },
+    {
+     "puid": "off",
+     "start": 1137,
+     "length": 15
+    }
+   ]
+  }
+ ]
+}
