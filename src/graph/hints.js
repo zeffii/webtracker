@@ -1260,7 +1260,7 @@ const HINTS = {
     vcol: 'The volume column of the row, as in IT: 00-40 volume, 41-50 fine slide, 55-64 slide, 69-78 pitch slide, 80-C0 panning, C1-CA tone portamento, CB-D4 vibrato.',
     fx: 'The effect word of the row, as in an IT cell: effect number (A is 01, D is 04, Z is 1A) then the parameter (010404 is D04, 011A80 is Z80). Written by Cmd 01.',
     level: 'Level of the channel.',
-    interp: '1: smooth interpolation between samples. 0: nearest sample.',
+    interp: 'How a sample is read between its frames. None is the raw, gritty sound; linear is smooth but dulls the top end; cubic keeps it crisp.',
   },
   squelch: {
     wave: '0 saw, 1 square.',

@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 854 · 2026-12-03
+
+- **IT channels: cubic sample reading.** `interp` gains a third setting, cubic: each voice reads its sample through a 4-point Hermite curve instead of a straight line between frames. Linear dulls the top end, most of all when a sample's rate differs from the sound card's (a 44.1 kHz sample on a 48 kHz device is resampled on every note); cubic keeps it crisp. Loops and ping-pong turns read their neighbours as they play. Linear stays the default: existing songs sound exactly as before.
+
 ## 853 · 2026-12-03
 
 - **Demo: Djembe Kuku to Detroit** (`?demo=djembe`). A binary (4/4) djembe ensemble in the manner of Kuku: two accompaniment djembes, kenkeni, sangban and dundunba with their bells, a lead djembe calling the breaks (each hit bent down by its drawn pitch curve), a talking djembe with a wobble drawing in the break, and Detroit minor-ninth strings, pads then stabs, over a four-on-the-floor kick and open hats.

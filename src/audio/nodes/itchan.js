@@ -37,7 +37,7 @@ const SPEC = [
   { name: 'vcol', min: 0, max: 255, def: 0, int: true },
   { name: 'fx', min: 0, max: 0x1aff, def: 0, int: true },
   { name: 'level', min: 0, max: 1, def: 0.45 },
-  { name: 'interp', min: 0, max: 1, def: 1, int: true },
+  { name: 'interp', min: 0, max: 2, def: 1, int: true },        // 0 nearest sample, 1 linear (the default), 2 cubic
   { name: 'offset', min: 0, max: 1, def: 0 },                        // the Off column: where a note starts, as a fraction of the sample (0000 start, FFFF end)
   { name: 'blockCount', min: 0, max: 65535, def: 65535, int: true },  // below 65535, Off holds the low four hex digits of a frame number and this the blocks of 65536 frames before it
   // The sampler's pitch commands, on top of the IT effects (they multiply the pitch the period gives). Times count in subticks.
@@ -54,6 +54,13 @@ const SPEC = [
   { name: 'vibSync', min: 0, max: 65535, def: 0, int: true },          // sets the vibrato phase now
   { name: 'range', min: 0, max: 65535, def: 65535, int: true },        // play one of the sample's ranges (the sampler's F1): its start to its end, no loops; 65535 off
 ];
+// How a voice reads its sample between frames (the interp parameter). Cubic is a 4-point Hermite curve through the
+// frames either side: it keeps the top end that the linear reading dulls, most of all when a sample is resampled.
+const INTERP_NEAREST = 0, INTERP_LINEAR = 1;
+const cubicHermite = (y0, y1, y2, y3, f) => {
+  const c1 = 0.5 * (y2 - y0), c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3, c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
+  return ((c3 * f + c2) * f + c1) * f + y1;
+};
 const RANGE_FADE = 0.002;   // seconds: a range's end fades out over this, finishing at the end
 const PORT_NAMES = ['portDown', 'portUp', 'portFineDown', 'portFineUp'];
 const P = {};
@@ -578,7 +585,7 @@ export default {
     };
 
     // The sound of one voice into the block.
-    const mixVoice = (v, n, outL, outR, level, interpolate) => {
+    const mixVoice = (v, n, outL, outR, level, interpolation) => {
       const S = bank[v.slot];
       if (!v.active || !S) { v.gain = 0; return; }
       const sample = S.sample, len = sample.length, X = extra(v.slot);
@@ -604,14 +611,20 @@ export default {
       if (!pingpong) v.dir = 1;
       const right = it3 ? S.right : null;
       const xf = it3 && looping && !pingpong ? (tracked ? tracked.xfade : useSus ? S.sxf : S.xf) : 0;
+      // The frame `j` frames on from the start, as the loop plays it: a ping-pong loop holds its turning frame, a
+      // forward loop goes round to its start, and past the end of a one-shot there is silence.
+      const frameAt = (a, j) => {
+        if (pingpong) j = Math.min(top, j);
+        else if (looping && j >= le) j = ls + (j - ls) % span;
+        return j < len ? a[Math.max(0, j)] : 0;
+      };
       const read = (a, q) => {
-        const k = Math.floor(q);
+        const k = Math.floor(q), f = q - k;
         const s0 = a[k] ?? 0;
-        if (!interpolate) return s0;
-        let k2 = k + 1;
-        if (pingpong) k2 = Math.min(top, k2);
-        else if (looping && k2 >= le) k2 = ls + (k2 - ls) % span;
-        return s0 + ((k2 < len ? a[k2] : 0) - s0) * (q - k);
+        if (interpolation === INTERP_NEAREST) return s0;
+        const s1 = frameAt(a, k + 1);
+        if (interpolation === INTERP_LINEAR) return s0 + (s1 - s0) * f;
+        return cubicHermite(frameAt(a, k - 1), s0, s1, frameAt(a, k + 2), f);
       };
       let p = v.pos;
       const filterOn = v.filterOn, fg = v.fg, fb0 = v.fb0, fb1 = v.fb1, y = v.y;
@@ -721,9 +734,9 @@ export default {
         }
         pitchCommands(params, slots);
         outL.fill(0, 0, n); outR.fill(0, 0, n);
-        const level = params[slots[P.level]], interpolate = params[slots[P.interp]] >= 0.5;
-        mixVoice(host, n, outL, outR, level, interpolate);
-        for (const b of back) mixVoice(b, n, outL, outR, level, interpolate);
+        const level = params[slots[P.level]], interpolation = Math.round(params[slots[P.interp]]);
+        mixVoice(host, n, outL, outR, level, interpolation);
+        for (const b of back) mixVoice(b, n, outL, outR, level, interpolation);
         vibFree = (vibFree + vibInc * n) % 1;
         if (watchLeft > 0 && emit) {
           watchLeft -= n; sinceReport += n;

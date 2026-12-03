@@ -144,6 +144,7 @@ const NAMES = {
   arp: { mode: ARP_MODES, rate: ARP_RATES, retrigger: ARP_RETRIG, veltype: ['played', 'fixed'], hold: ONOFF, thru: ONOFF },
   chord: { follow: ONOFF, direction: ['from the lowest', 'from the highest'] },
   sampler: { reverse: ONOFF },
+  itchan: { interp: ['none', 'linear', 'cubic'] },
   fourpole: {
     wave1: ['sine', 'triangle', 'square', 'upsaw', 'downsaw', 'sawoid 1', 'sawoid 2', 'sawoid 3', 'noise 1', 'noise 2'],
     wave2: ['sine', 'triangle', 'square', 'upsaw', 'downsaw', 'sawoid 1', 'sawoid 2', 'sawoid 3', 'noise 1', 'noise 2', 'off'],
