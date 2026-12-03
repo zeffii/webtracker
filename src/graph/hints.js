@@ -34,6 +34,7 @@ const COMMON = {
 const HINTS = {
   sampler: {
     level: 'Output level of the sampler.',
+    interp: 'How the sample is read between its frames. None is the raw, gritty sound; linear is smooth but dulls the top end; cubic keeps it crisp.',
     root: 'The note (0 to 127, 60 is middle C) at which the sample plays at its own pitch. Notes above or below speed it up or slow it down from here.',
     release: 'Fade-out in ms when a note ends, for looping samples (one-shots play to their end).',
     nnaFade: 'New-note action: when a new note starts in a column, the note that column was playing fades out over this many ms (0 cuts it at once). Looping samples always fade; one-shots too unless nnaAll is 0.',

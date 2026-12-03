@@ -32,6 +32,7 @@
 //   loop, ping-pong sustain loop), pan (-1: none, else 0..64), vib: [speed, depth, rate, type], proxy: { start, end, loop, sus } } (the
 //   proxy is a stretch of the bank sample and loops of the slot's own: see buildSlot and graph/itchanmodel.js).
 // Without data, instrument n plays sample slot n.
+import { INTERP_NEAREST, INTERP_LINEAR, cubicHermite } from './interp.js';
 const SPEC = [
   { name: 'ins', min: 0, max: 255, def: 0, int: true },
   { name: 'vcol', min: 0, max: 255, def: 0, int: true },
@@ -54,13 +55,6 @@ const SPEC = [
   { name: 'vibSync', min: 0, max: 65535, def: 0, int: true },          // sets the vibrato phase now
   { name: 'range', min: 0, max: 65535, def: 65535, int: true },        // play one of the sample's ranges (the sampler's F1): its start to its end, no loops; 65535 off
 ];
-// How a voice reads its sample between frames (the interp parameter). Cubic is a 4-point Hermite curve through the
-// frames either side: it keeps the top end that the linear reading dulls, most of all when a sample is resampled.
-const INTERP_NEAREST = 0, INTERP_LINEAR = 1;
-const cubicHermite = (y0, y1, y2, y3, f) => {
-  const c1 = 0.5 * (y2 - y0), c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3, c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
-  return ((c3 * f + c2) * f + c1) * f + y1;
-};
 const RANGE_FADE = 0.002;   // seconds: a range's end fades out over this, finishing at the end
 const PORT_NAMES = ['portDown', 'portUp', 'portFineDown', 'portFineUp'];
 const P = {};

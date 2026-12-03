@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 855 · 2026-12-03
+
+- **Sampler: cubic sample reading.** The sampler gains `interp`, as the IT channel has: none, linear (the default) or cubic (a 4-point Hermite curve that follows the loops and their crossfades). Resampling a 44.1 kHz sample to 48 kHz, the error at 5 kHz falls from -27 dB with linear to -45 dB with cubic. The Hermite reading now lives in one shared file, `interp.js`, used by both. Existing songs sound exactly as before.
+
 ## 854 · 2026-12-03
 
 - **IT channels: cubic sample reading.** `interp` gains a third setting, cubic: each voice reads its sample through a 4-point Hermite curve instead of a straight line between frames. Linear dulls the top end, most of all when a sample's rate differs from the sound card's (a 44.1 kHz sample on a 48 kHz device is resampled on every note); cubic keeps it crisp. Loops and ping-pong turns read their neighbours as they play. Linear stays the default: existing songs sound exactly as before.

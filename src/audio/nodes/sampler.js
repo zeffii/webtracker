@@ -28,6 +28,7 @@
 // (`flip`); `prob` is the chance that a repeat sounds at all. The jitters (`jOffset`, `jPitch`, `jPan`, `jTime`, `jLevel`) move each
 // sound by a random amount up to the value set, which is what makes a stutter into a texture. `slide` bends the pitch while a sound
 // plays (semitones per tick). All of them are off by default.
+import { INTERP_NEAREST, INTERP_LINEAR, cubicHermite } from './interp.js';
 const VOICES = 16;
 const LEVEL = 0, ROOT = 1, RELEASE = 2, NNA_FADE = 3, OFFSET = 4, REVERSE = 5, RETRIG = 6, REPEATS = 7, SHIFT = 8, RAMP = 9, SAMPLE = 10, SLICE = 11;
 const VS = 24, VS_KINDS = ['lin', 'log', 'down', 'up', 'fineDown', 'fineUp', 'downMs', 'upMs', 'fineDownMs', 'fineUpMs'];   // volume slides: ten parameters, 24 to 33
@@ -38,11 +39,12 @@ const STRETCH = 47, JUMP = 50;   // stretch (subticks, ticks, ticks with the len
 const FTYPE = 58, FCUT = 59, FRES = 60, CSD = 61, CSU = 62, CSTEP = 63, JCUT = 64, JTSUB = 65;   // the voice filter, its cutoff slides and per-repeat step, and the humanizing of cutoff and timing
 const VIBS = 66, VIBD = 67, VIBW = 68, LFOS = 69, LFOD = 70, LFOW = 71, VIBPH = 72, LFOPH = 73, VIBNOW = 74, LFONOW = 75;   // vibrato and cutoff LFO, and their phase syncs
 const NNAALL = 76;   // the `nnaAll` parameter
-const RANGE = 77;    // the `range` parameter, the last one: play one of the sample's ranges (its start to its end)
+const RANGE = 77;    // the `range` parameter: play one of the sample's ranges (its start to its end)
+const INTERP = 78;   // the `interp` parameter, the last one: how the sample is read between its frames
 const SUBDIV = 34;   // the `subdivide` parameter: subticks per tick, for the times of the slides (UnwieldyTracker's Subdivide, default 6)
 const FLOOR = 1e-6;   // a slide to nothing stops at -120 dB, as UnwieldyTracker's does
 const GRAIN = 12, EDGE = 13, ACCEL = 14, STEP = 15, SLIDE = 16, FLIP = 17, PROB = 18, JOFF = 19, JPITCH = 20, JPAN = 21, JTIME = 22, JLEVEL = 23;
-const DEFAULTS = { [STRETCH]: 32768, [STRETCH + 1]: 32768, [STRETCH + 2]: 32768, [FCUT]: 65535, [VIBPH]: 65535, [LFOPH]: 65535, [TSCALE]: 1, [ABS]: 65535, [SUBDIV]: 6, [EDGE]: 0.5, [ACCEL]: 1, [PROB]: 1, [RAMP]: 1 };   // for a node whose parameter list is older than these
+const DEFAULTS = { [STRETCH]: 32768, [STRETCH + 1]: 32768, [STRETCH + 2]: 32768, [FCUT]: 65535, [VIBPH]: 65535, [LFOPH]: 65535, [TSCALE]: 1, [ABS]: 65535, [SUBDIV]: 6, [EDGE]: 0.5, [ACCEL]: 1, [PROB]: 1, [RAMP]: 1, [INTERP]: INTERP_LINEAR };   // for a node whose parameter list is older than these
 const PLAYING = 0, RELEASING = 1, FADING = 2, CUTTING = 3;   // voice modes (cutting: the 2 ms fade of a sound a repeat replaces)
 
 export default {
@@ -134,6 +136,8 @@ export default {
     { name: 'lfoSync', min: 0, max: 65535, def: 0, int: true },
     { name: 'nnaAll', min: 0, max: 1, def: 1, int: true },               // 1 (the default): a new note fades one-shots too, not only looping samples (over nnaFade ms); 0 lets them ring on
     { name: 'range', min: 0, max: 65535, def: 65535, int: true },      // play range number xxyy of the sample (sorted by start, then end): from its start, cut at its end, no loop; past the last: off
+
+    { name: 'interp', min: 0, max: 2, def: 1, int: true },             // how the sample is read between frames: 0 nearest, 1 linear (the default), 2 cubic
   ],
   create({ sampleRate, stereo = false, clock }) {
     // The samples this node can play, by slot (the instrument's sample list); a note picks one by the `sample`
@@ -188,10 +192,15 @@ export default {
     };
 
     // The sample at frame q, interpolated; when wrapAt > 0 the frame after wrapAt - 1 is `to`.
+    // `interpolation` is the interp parameter, read at the start of every block.
+    let interpolation = INTERP_LINEAR;
+    const frameAt = (a, j, wrapAt, to) => (wrapAt > 0 && j >= wrapAt ? a[to + j - wrapAt] : a[Math.max(0, Math.min(j, a.length - 1))]);
     const tap = (a, q, wrapAt, to) => {
       const k = q | 0, f = q - k;
-      const k1 = wrapAt > 0 && k + 1 >= wrapAt ? to : Math.min(k + 1, a.length - 1);
-      return a[k] + (a[k1] - a[k]) * f;
+      if (interpolation === INTERP_NEAREST) return a[k];
+      const s1 = frameAt(a, k + 1, wrapAt, to);
+      if (interpolation === INTERP_LINEAR) return a[k] + (s1 - a[k]) * f;
+      return cubicHermite(frameAt(a, k - 1, 0, 0), a[k], s1, frameAt(a, k + 2, wrapAt, to), f);
     };
 
     return {
@@ -251,6 +260,8 @@ export default {
         outL.fill(0, 0, n);
         if (outR) outR.fill(0, 0, n);
         if (!bank.length) return;
+        const interpParam = params[slots[INTERP]];
+        interpolation = Number.isFinite(interpParam) ? Math.round(interpParam) : INTERP_LINEAR;
         const root = params[slots[ROOT]];
         const relStep = 1 / (Math.max(1, params[slots[RELEASE]]) * 0.001 * sampleRate);
         const fadeMs = params[slots[NNA_FADE]];
