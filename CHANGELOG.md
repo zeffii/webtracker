@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 860 · 2026-12-03
+
+- **Demo: Djembe Kuku to Detroit 6** (`?demo=djembe6`). The bells keep their continuity: they vary only in the last bar of an eight-bar phrase (a fill closing every sixteen, a low-bell flutter or the low figure turned round between), the high bell's beat accents are never touched, and rhythm and sound vary apart: the patterns change only the rhythm, while shape and damping drift on slow lane curves that keep coming home. Versions 1 to 5 stay as they were.
+
 ## 859 · 2026-12-03
 
 - **Demo: Djembe Kuku to Detroit 5** (`?demo=djembe5`). The bells come alive: their first pattern sets all four bell parameters (shape, damping, thump, strike) on its first row, and variations wander from there — fills running up in sixteenths, flutters of one bell repeated every tick for four ticks, the figure played backwards, parameters bent hit by hit — with the first pattern coming back often to reset everything. Versions 1 to 4 stay as they were.
