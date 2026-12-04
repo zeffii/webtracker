@@ -528,10 +528,15 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
         break;
       }
       case 'Delete': case 'Backspace':
-        if (here()) act('remove', editor.remove(li, t), 'Removed. The pattern stays in the list.');
+        if (e.shiftKey) act('pull up', editor.shift(li, rowStart(cur.tick), -1), 'Pulled the patterns from here up 1 tick.');   // Shift: by one tick
+        else if (here()) act('remove', editor.remove(li, t), 'Removed. The pattern stays in the list.');
         else act('pull up', editor.shift(li, rowStart(cur.tick), -16), 'Pulled the patterns below up.');   // an empty spot: close the gap, 16 ticks at most
         break;
-      case 'Insert': act('push down', editor.shift(li, rowStart(cur.tick), 16), 'Pushed the patterns from here down 16 ticks.'); break;
+      case 'Insert': {   // Shift: by one tick
+        const by = e.shiftKey ? 1 : 16;
+        act('push down', editor.shift(li, rowStart(cur.tick), by), `Pushed the patterns from here down ${by} tick${by === 1 ? '' : 's'}.`);
+        break;
+      }
       case 'm': {   // start a mute here; again further down to unmute. (Alt+M, in main.js, silences the whole lane.)
         if (e.shiftKey) { used = false; break; }
         const row = rowStart(cur.tick);

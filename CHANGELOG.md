@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 865 · 2026-12-04
+
+- Sequence: Shift+Insert pushes the patterns from the cursor down one tick, Shift+Delete pulls them up one tick (Insert still pushes 16). On the cursor's first row it moves the whole lane.
+
 ## 864 · 2026-12-04
 
 - Demo djembe7: built on the user's edited djembe6; fills fall instead of climbing, with fewer notes, a sound change halfway and a reset on the next downbeat (two new bell fills, a falling call for the lead djembe).
