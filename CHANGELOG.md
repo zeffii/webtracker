@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 861 · 2026-12-04
+
+- **Osc: clean quality.** The osc node gains `quality`: standard (the default, the waves computed directly as before) or clean, which reads every wave but the sine from band-limited tables. Each wave is kept in 20 copies half an octave apart in brightness (4096 points, up to 1024 harmonics), read with cubic interpolation, and the two copies either side of the pitch are crossfaded so a sweep changes brightness smoothly. The pulse is two band-limited saws, so its width still moves freely; the drawn wave gets its own table, remade when it is redrawn. Measured at 734 to 2934 Hz, aliasing falls from -11 to -53 dB (saw, square, pulse, steps worst) to below -145 dB for every wave. A wave's tables are made the first time it plays clean (a few ms) and shared by every osc node. Existing songs sound exactly as before.
+
 ## 860 · 2026-12-03
 
 - **Demo: Djembe Kuku to Detroit 6** (`?demo=djembe6`). The bells keep their continuity: they vary only in the last bar of an eight-bar phrase (a fill closing every sixteen, a low-bell flutter or the low figure turned round between), the high bell's beat accents are never touched, and rhythm and sound vary apart: the patterns change only the rhythm, while shape and damping drift on slow lane curves that keep coming home. Versions 1 to 5 stay as they were.

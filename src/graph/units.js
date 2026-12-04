@@ -118,7 +118,7 @@ for (let k = 1; k <= 5; k++) TYPE_UNIT.eq = { ...TYPE_UNIT.eq, [`f${k}`]: 'Hz', 
 const ONOFF = ['off', 'on'];
 const WAVES = { osc: ['sine', 'saw', 'square', 'triangle', 'pulse', 'half sine', 'rect sine', 'steps', 'drawn'] };
 const NAMES = {
-  osc: { wave: WAVES.osc, track: ONOFF, reset: ONOFF },
+  osc: { wave: WAVES.osc, track: ONOFF, reset: ONOFF, quality: ['standard', 'clean'] },
   noise: { restart: ONOFF, free: ONOFF, tilt: 'dB/oct' },
   squelch: { wave: ['saw', 'square'], sld: ONOFF },
   tempo: { limit: ONOFF },
