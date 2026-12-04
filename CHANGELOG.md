@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 862 · 2026-12-04
+
+- **Osc clean tables built in the background.** The band-limited tables of the osc node's clean quality are no longer made on the audio thread the first time a wave plays. The main thread builds them as the engine starts (the fixed waves) and when a machine with an osc node loads or a drawn wave is redrawn (a moment after the pen stops), one table per turn of the event loop, and sends them over (`bandtables.js`). Until a wave's table has arrived it plays at standard quality, so the audio thread never stalls. A restarted engine gets the built tables again. The osc's wave shapes moved to `oscshapes.js`, shared by both threads.
+
 ## 861 · 2026-12-04
 
 - **Osc: clean quality.** The osc node gains `quality`: standard (the default, the waves computed directly as before) or clean, which reads every wave but the sine from band-limited tables. Each wave is kept in 20 copies half an octave apart in brightness (4096 points, up to 1024 harmonics), read with cubic interpolation, and the two copies either side of the pitch are crossfaded so a sweep changes brightness smoothly. The pulse is two band-limited saws, so its width still moves freely; the drawn wave gets its own table, remade when it is redrawn. Measured at 734 to 2934 Hz, aliasing falls from -11 to -53 dB (saw, square, pulse, steps worst) to below -145 dB for every wave. A wave's tables are made the first time it plays clean (a few ms) and shared by every osc node. Existing songs sound exactly as before.

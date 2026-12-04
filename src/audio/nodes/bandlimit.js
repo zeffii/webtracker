@@ -6,6 +6,11 @@
 // TABLE points. The copies are half an octave apart in brightness (HARMONICS), and TABLE is four times the most
 // harmonics any copy holds, so a cubic reading between points stays clean.
 //
+// Where tables come from: in the browser the main thread builds them in the background as the engine starts (and a
+// drawn wave's whenever it is drawn) and sends them over with installTable, so the audio thread never stops to make
+// one; until a table has arrived, cachedTable answers null and the node plays its standard waves. Anywhere else (a
+// render outside the browser) cachedTable makes a missing table on the spot.
+//
 // How it is played: at a pitch of `inc` cycles per sample, the highest harmonic allowed is TOP / inc. The two copies
 // either side of that limit are both read and crossfaded, so a pitch sweep changes brightness smoothly instead of in
 // steps. TOP is set low enough that the brighter of the two never reaches half the sample rate.
@@ -48,6 +53,32 @@ export function bandLimitedTable(shape) {
     return copy;
   });
   return { levels };
+}
+
+const tables = new Map();   // key -> table
+const DRAWN_KEEP = 32;      // drawn waves' tables kept at most (the oldest go first); the fixed waves' are always kept
+let buildOnDemand = true;
+
+// The realtime engine turns this off: its tables come from the main thread instead.
+export function setBuildOnDemand(on) { buildOnDemand = on; }
+
+export function installTable(key, levels) {
+  tables.delete(key);
+  tables.set(key, { levels });
+  if (!key.startsWith('drawn:')) return;
+  let drawn = 0;
+  for (const k of tables.keys()) if (k.startsWith('drawn:')) drawn++;
+  for (const k of tables.keys()) {
+    if (drawn <= DRAWN_KEEP) break;
+    if (k.startsWith('drawn:')) { tables.delete(k); drawn--; }
+  }
+}
+
+// The table kept under `key`, made from `shape` if it is missing and tables may be made here; otherwise null.
+export function cachedTable(key, shape) {
+  let table = tables.get(key);
+  if (!table && buildOnDemand) { table = bandLimitedTable(shape); installTable(key, table.levels); }
+  return table ?? null;
 }
 
 // Where between the copies a pitch falls: a whole number picks a copy, the fraction is how far towards the next (darker) one.

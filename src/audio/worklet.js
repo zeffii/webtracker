@@ -1,3 +1,4 @@
+import { installTable, setBuildOnDemand } from './nodes/bandlimit.js';
 import { GraphRuntime } from './runtime.js';
 import { Sequencer } from './sequencer.js';
 import { ringWriter, laneWriter } from './vring.js';
@@ -32,6 +33,7 @@ class TrackerEngine extends AudioWorkletProcessor {
     this.rt.onFault = instrument => this.port.postMessage({ type: 'fault', instrument });
     this.rt.onScope = (instrument, node, l, r) => this.port.postMessage({ type: 'scope', instrument, node, l, r }, [l.buffer, r.buffer]);
     this.rt.onEmit = (instrument, node, msg, transfer) => this.port.postMessage({ type: 'emit', instrument, node, msg }, transfer ?? []);
+    setBuildOnDemand(false);   // band-limited tables come from the main thread (bandtables.js), never built here
     this.port.onmessage = ({ data }) => {
       if (data.type === 'load') this.rt.load(data.graph);
       else if (data.type === 'node') this.rt.message(data.instrument, data.node, data.msg);
@@ -42,6 +44,7 @@ class TrackerEngine extends AudioWorkletProcessor {
       else if (data.type === 'streamwatch') { this.rt.prof = data.on ? new Map() : null; this.streamBlocks = 0; if (data.on) this.postStreams(); }
       else if (data.type === 'streamcut') { for (const id of data.ids) this.rt.setCut(id, data.on); this.postStreams(); }
       else if (data.type === 'streamreset') { for (const id of data.ids) this.rt.rebuild(id); this.postStreams(); }
+      else if (data.type === 'bltable') installTable(data.key, data.levels);   // a band-limited table built on the main thread
       else if (data.type === 'dither') this.dither = data.on;
       else if (data.type === 'delaycomp') this.rt.setDelayComp(data.on);
       else if (data.type === 'sleep') this.rt.setSleep(data.on);

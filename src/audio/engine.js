@@ -1,3 +1,4 @@
+import { BandTableBuilder } from './bandtables.js';
 import { NODE_TYPES } from './nodes/index.js';
 import { ParamRegistry } from './params.js';
 import { compile } from '../graph/compile.js';
@@ -29,6 +30,8 @@ export class Engine {
   delays = new Map();     // instrument -> how many samples late its sound comes out (see latency.js)
   loaded = new Map();     // instrument -> the signature of what the audio thread has, to skip a reload that would change nothing
   transport = new Int32Array(new SharedArrayBuffer(32));   // [tick, playing, fraction of the tick in 1/65536, -, most limiter reduction in 1/100 dB, loudest input peak in 1/100 dB + 200 dB], written by the worklet; the last two are read and cleared by the meters
+
+  bandTables = new BandTableBuilder((key, levels) => this.node?.port.postMessage({ type: 'bltable', key, levels }));
 
   async start() {
     if (!crossOriginIsolated) {
@@ -118,6 +121,7 @@ export class Engine {
     this.delays.clear();
     this.sent.clear();
     this.node.port.postMessage({ type: 'reset', sab: this.registry.sab });
+    this.bandTables.start();   // the osc node's clean tables, built in the background
   }
 
   // Compiles on the main thread and posts the flat result to the worklet.
@@ -129,12 +133,14 @@ export class Engine {
     this.loaded.set(instrument, sig);
     this.sent?.set(`load:${instrument}`, { type: 'load', graph });
     this.node.port.postMessage({ type: 'load', graph });
+    this.bandTables?.wantGraph(graph);
     return true;
   }
 
   sendToNode(instrument, node, msg, transfer = []) {
     this.sent?.set(`node:${instrument}:${node}:${msg.type}:${msg.slot ?? ''}`, { type: 'node', instrument, node, msg: transfer.length ? structuredClone(msg) : msg });
     this.node.port.postMessage({ type: 'node', instrument, node, msg }, transfer);
+    if (msg.type === 'wave' && Array.isArray(msg.points)) this.bandTables?.redrawn(instrument, node, msg.points);
   }
 
   noteCut(instrument) {   // every voice of the instrument stops at once
