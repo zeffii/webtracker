@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 866 · 2026-12-04
+
+- Demo djembe7b: the user's edit of djembe7 (a cross-lane fill at bar 24, octave-scattered djembe hits, a falling bell turn, a saturated piano doubling the stabs).
+
 ## 865 · 2026-12-04
 
 - Sequence: Shift+Insert pushes the patterns from the cursor down one tick, Shift+Delete pulls them up one tick (Insert still pushes 16). On the cursor's first row it moves the whole lane.
