@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 864 · 2026-12-04
+
+- Demo djembe7: built on the user's edited djembe6; fills fall instead of climbing, with fewer notes, a sound change halfway and a reset on the next downbeat (two new bell fills, a falling call for the lead djembe).
+
 ## 863 · 2026-12-04
 
 - Djembe demos: the tempo machine's swing said 56 but the song's swing (which wins on load) is 50, so 50 is what always played; the files now agree with what you hear.
