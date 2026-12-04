@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 863 · 2026-12-04
+
+- Djembe demos: the tempo machine's swing said 56 but the song's swing (which wins on load) is 50, so 50 is what always played; the files now agree with what you hear.
+
 ## 862 · 2026-12-04
 
 - **Osc clean tables built in the background.** The band-limited tables of the osc node's clean quality are no longer made on the audio thread the first time a wave plays. The main thread builds them as the engine starts (the fixed waves) and when a machine with an osc node loads or a drawn wave is redrawn (a moment after the pen stops), one table per turn of the event loop, and sends them over (`bandtables.js`). Until a wave's table has arrived it plays at standard quality, so the audio thread never stalls. A restarted engine gets the built tables again. The osc's wave shapes moved to `oscshapes.js`, shared by both threads.
