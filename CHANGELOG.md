@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 874 · 2026-12-06
+
+- Demo **genline3**: genline2 with new chords (Am9, Fmaj9, Dm9, Em7, a Bbmaj7#11 turn), voiced close so only one or two notes move; toms retuned to match.
+
 ## 873 · 2026-12-06
 
 - Demo **genline2**: 40 bars of pulsating dub techno at 138 bpm, all genline programs. A kit whose hats grow from eighths to sixteenths, open offbeats, 32nd rolls and binary-counted figures; four small percussion sounds whose rhythms are read off a binary counter that shifts every bar; an offbeat sine sub pumping against the kick; Detroit minor-ninth stabs in one parallel shape through a dub delay whose feedback and time are pattern columns, so the throws climb, bend and take flight.
