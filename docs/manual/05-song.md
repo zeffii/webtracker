@@ -19,6 +19,8 @@ Select a block of lanes and rows (Shift+arrows or drag), then copy, cut and past
 
 **G** merges the block: every lane in it gets one new pattern made of what plays inside, cut at the block's edges, so nothing overlaps. One undo step.
 
+**I** on an empty block in one lane inserts a new pattern exactly as long as the block (without a block, I inserts 16 rows).
+
 **Insert silence** (under the grid): type a tick count, or press 16, 32 and so on up to 512, to push everything from the cursor row down. The song grows and the loop follows.
 
 ## Following

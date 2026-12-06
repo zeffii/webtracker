@@ -100,7 +100,7 @@ export function createEditor(lanes, startLength, { limit = 20, onLength = () => 
     setPatternRows: (li, puid, rows) => change('replace pattern', null, () => ops.setPatternRows(at(li), length, puid, rows)),
     addPatternCopy: (li, rows, name) => change('new pattern', null, () => ops.addPatternCopy(at(li), length, rows, name)),
     setCells: (li, items, label = 'edit cells', key = null) => change(label, key, () => ops.setCells(at(li), length, items)),
-    insertPattern: (li, tick, { overlay = false } = {}) => change('insert pattern', null, () => { growTo(snap(tick) + 16 - 1); return ops.insertPattern(at(li), length, snap(tick), 16, overlay); }),
+    insertPattern: (li, tick, { overlay = false, rows = 16 } = {}) => change('insert pattern', null, () => { growTo(snap(tick) + rows - 1); return ops.insertPattern(at(li), length, snap(tick), rows, overlay); }),
     placePattern: (li, tick, puid) => change('place pattern', null, () => { growTo(snap(tick) + (at(li).patterns[puid]?.length ?? 16) - 1); return ops.placePattern(at(li), length, snap(tick), puid); }),
     // A new pattern of `rows` rows at the tick (snapped to a row of the arrangement) with cells written into it: items are
     // { tick, col, token } with the tick counted from the pattern's start. Returns the pattern's puid, or null when one already starts there.

@@ -483,6 +483,16 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
       e.preventDefault();
       return;
     }
+    if (k === 'i' && !e.shiftKey && sel) {   // I on an empty selection in one lane: a new pattern exactly as long as the selection
+      const b = block(), from = b.t0, to = b.t1 + CELL, ln = lanes[b.l0];
+      const plays = ln.placements.some(p => p.start < to && p.start + Math.min(p.length, ln.patterns[p.puid].length) > from);
+      if (b.l1 > b.l0) message = 'Select one lane: I makes a pattern as long as the selection there.';
+      else if (plays) message = 'The selection has patterns in it: G merges them into one.';
+      else if (act('insert a pattern', editor.insertPattern(b.l0, from, { overlay: true, rows: to - from }), `Inserted a pattern of ${to - from} rows.`)) sel = null;
+      draw();
+      e.preventDefault();
+      return;
+    }
     if (!['Shift', 'Control', 'Alt', 'Meta'].includes(k)) sel = null;
     switch (k) {
       case 'ArrowUp': moveTick(-1); break;
