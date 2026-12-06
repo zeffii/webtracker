@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 873 · 2026-12-06
+
+- Demo **genline2**: 40 bars of pulsating dub techno at 138 bpm, all genline programs. A kit whose hats grow from eighths to sixteenths, open offbeats, 32nd rolls and binary-counted figures; four small percussion sounds whose rhythms are read off a binary counter that shifts every bar; an offbeat sine sub pumping against the kick; Detroit minor-ninth stabs in one parallel shape through a dub delay whose feedback and time are pattern columns, so the throws climb, bend and take flight.
+
 ## 872 · 2026-12-06
 
 - Demo **genline1** replaced: experimental hardcore at 190 bpm, every sound a genline program written for it (a gabber kit with drive and crush columns, a swooping folded hoover, a logistic-map lead whose R column walks it from singing into noise).
