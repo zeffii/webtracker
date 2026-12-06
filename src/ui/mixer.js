@@ -21,7 +21,7 @@ const CARVE = { carve: 0, cvamt: 0.5, cvdepth: 6, cvfocus: 0.6 };
 const FOCUS_NAMES = f => { const bpo = 1 + 5 * f; return bpo < 1.25 ? '1 oct' : `1/${Math.round(bpo)} oct`; };
 const dbText = g => (g < 0.001 ? '-inf' : `${(20 * Math.log10(g)).toFixed(1)}`);
 
-export function createMixer({ el, lanes, instruments, setParam, hear, solo, silence, cursorLane = () => -1 }) {
+export function createMixer({ el, lanes, instruments, setParam, hear, solo, silence, cursorLane = () => -1, openInstrument = () => {} }) {
   let strips = [];   // the strips on show: { li, inst, nodeId, show(), meter }
   const testing = new Map();   // instrument -> the test gain it is heard at while "test" is on
   const held = new Map();   // instrument -> the level drawn (it falls back between readings)
@@ -143,7 +143,8 @@ export function createMixer({ el, lanes, instruments, setParam, hear, solo, sile
       mute.classList.toggle('on', !!lane.silenced); solob.classList.toggle('on', !!lane.solo); mix.classList.toggle('on', mixOf(node)); test.classList.toggle('on', testing.has(lane.instrument));
       const lead = button('lead', 'Lead: the carve stage never dips this lane, the other lanes give way to it.', () => { setParam(lane.instrument, node.id, 'lead', leadOf(node) ? 0 : 1); refresh(); });
       lead.classList.toggle('lead', leadOf(node)); lead.classList.toggle('on', leadOf(node));
-      const side = document.createElement('div'); side.className = 'mx-side'; side.append(readout, mute, solob, test, lead, mix);
+      const go = button('goto', `Open ${lane.instrument} in the instrument editor`, () => openInstrument(lane.instrument));
+      const side = document.createElement('div'); side.className = 'mx-side'; side.append(readout, mute, solob, test, lead, mix, go);
       const row = document.createElement('div'); row.className = 'mx-row'; row.append(...tickMarks('hr', 'grid'), fader, side);
       box.append(name, row); el.append(box); strips.push(strip);
       strip.show();

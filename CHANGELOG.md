@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 870 · 2026-12-06
+
+- **Machines list in lane order.** The instrument list follows the lanes (as the mixer does); machines that no lane plays come after a divider, where Move earlier/later still orders them.
+- **Mixer: goto.** Each strip has a goto button that opens its instrument in the instrument editor. The same in native Wax.
+
 ## 869 · 2026-12-06
 
 - Djembe demos: every instrument's nodes laid out left to right along the signal flow (sound unchanged).

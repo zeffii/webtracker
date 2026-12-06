@@ -432,6 +432,7 @@ const mixer = createMixer({
   },
   solo: li => { project.editor.solo(li); seqView.draw?.(); },
   silence: li => { project.editor.silence(li); seqView.draw?.(); view.draw?.(); },
+  openInstrument: inst => { patcher.show(inst); renderInstList(); tabs.show('instruments'); },   // a strip's goto button
 });
 engine.onLevels = peaks => mixer.levels(peaks);
 let mixerDock = null;   // made below, once the meters are (the bottom of the window is laid out by layoutBottom)
@@ -853,7 +854,16 @@ function refreshProjectUi() {
 document.addEventListener('keydown', e => { if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) e.preventDefault(); }, true);
 
 // The instruments the list shows: all but the master lane's.
-const listedInstruments = () => Object.keys(project.instruments).filter(id => id !== MASTER);
+// The instruments in the order of the lanes that play them (as the mixer shows them), then any that no lane plays, in file order
+// (below a divider in the list; Move earlier/later orders those).
+const lanedInstruments = () => {
+  const ids = Object.keys(project.instruments);
+  return [...new Set((project.lanes ?? []).map(l => l.instrument))].filter(id => id !== MASTER && ids.includes(id));
+};
+const listedInstruments = () => {
+  const byLane = lanedInstruments();
+  return [...byLane, ...Object.keys(project.instruments).filter(id => id !== MASTER && !byLane.includes(id))];
+};
 
 // Keys in the instrument list: Up/Down choose, Home/End jump, Enter goes to the graph.
 paramFloats = createParamFloats({ patcher, instrumentIds: () => Object.keys(project?.instruments ?? {}).filter(id => id !== MASTER), say: text => projStatus(text) });
@@ -896,9 +906,15 @@ function renderInstList() {
     b.textContent = `${id === patcher.instrument ? '>' : ' '} ${String(i + 1).padStart(2, '0')} ${id}`;
     b.tabIndex = -1;
     b.classList.toggle('active', id === patcher.instrument);
+    b.dataset.id = id;
     b.addEventListener('click', () => { patcher.show(id); renderInstList(); $('patch').focus(); });
     return b;
   });
+  const laned = lanedInstruments().length;
+  if (laned > 0 && laned < buttons.length) {   // a divider between the machines that lanes play and those no lane plays
+    const rule = document.createElement('hr'); rule.className = 'inst-divider'; rule.title = 'Below: machines that no lane plays';
+    buttons.splice(laned, 0, rule);
+  }
   const master = document.createElement('button');   // the Master's graph: effects on the summed mix, before the master volume and the limiter
   master.textContent = `${patcher.instrument === MASTER ? '>' : ' '} ·· master effects`;
   master.title = 'The Master machine: add a bus-in node (Routing) and effects after it, wired to its Out, to process the whole song before the master volume and the limiter.';
@@ -1409,7 +1425,7 @@ function renameInstrumentBox() {
 $('inst-list').addEventListener('contextmenu', e => {
   const b = e.target.closest?.('button'); if (!b || !project) return;
   e.preventDefault();
-  const id = listedInstruments()[[...$('inst-list').children].indexOf(b)];
+  const id = b.dataset.id;
   if (id && id !== patcher.instrument) { patcher.show(id); renderInstList(); }
   showContextMenu(e, [{ label: 'Rename', hint: 'Ctrl+F2', run: renameInstrumentBox }]);
 });
