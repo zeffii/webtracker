@@ -91,25 +91,33 @@
        "crack": 0.55,
        "human": 0.35,
        "level": 0.55
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.42
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": -0.45
-      }
+      },
+      "x": 324,
+      "y": 108
      }
     ],
     "connections": [
@@ -233,25 +241,33 @@
        "crack": 0.55,
        "human": 0.35,
        "level": 0.55
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.4
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": 0.45
-      }
+      },
+      "x": 324,
+      "y": 108
      }
     ],
     "connections": [
@@ -401,25 +417,33 @@
          }
         ]
        }
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.72
-      }
+      },
+      "x": 624,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": 0.1
-      }
+      },
+      "x": 324,
+      "y": 108
      },
      {
       "id": "fx1",
@@ -428,7 +452,9 @@
        "decay": 1.6,
        "mix": 0.12,
        "predelay": 12
-      }
+      },
+      "x": 474,
+      "y": 108
      }
     ],
     "connections": [
@@ -618,25 +644,33 @@
          }
         ]
        }
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.42
-      }
+      },
+      "x": 774,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": -0.15
-      }
+      },
+      "x": 324,
+      "y": 108
      },
      {
       "id": "fx1",
@@ -645,7 +679,9 @@
        "time": 363,
        "feedback": 0.3,
        "mix": 0.18
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx2",
@@ -653,7 +689,9 @@
       "params": {
        "decay": 2.4,
        "mix": 0.2
-      }
+      },
+      "x": 624,
+      "y": 108
      }
     ],
     "connections": [
@@ -785,25 +823,33 @@
        "crack": 0.15,
        "human": 0.25,
        "level": 0.55
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.38
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": 0.25
-      }
+      },
+      "x": 324,
+      "y": 108
      }
     ],
     "connections": [
@@ -927,25 +973,33 @@
        "crack": 0.15,
        "human": 0.25,
        "level": 0.55
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.42
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": -0.2
-      }
+      },
+      "x": 324,
+      "y": 108
      }
     ],
     "connections": [
@@ -1095,18 +1149,24 @@
          }
         ]
        }
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.95
-      }
+      },
+      "x": 324,
+      "y": 108
      }
     ],
     "connections": [
@@ -1214,25 +1274,33 @@
     "nodes": [
      {
       "id": "synth",
-      "type": "clang"
+      "type": "clang",
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.16
-      }
+      },
+      "x": 624,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": 0.05
-      }
+      },
+      "x": 324,
+      "y": 108
      },
      {
       "id": "fx1",
@@ -1240,7 +1308,9 @@
       "params": {
        "decay": 0.9,
        "mix": 0.08
-      }
+      },
+      "x": 474,
+      "y": 108
      }
     ],
     "connections": [
@@ -1334,18 +1404,24 @@
     "nodes": [
      {
       "id": "synth",
-      "type": "padsynth"
+      "type": "padsynth",
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.3
-      }
+      },
+      "x": 924,
+      "y": 108
      },
      {
       "id": "fx0",
@@ -1353,7 +1429,9 @@
       "params": {
        "cutoff": 2600,
        "resonance": 0.1
-      }
+      },
+      "x": 324,
+      "y": 108
      },
      {
       "id": "fx1",
@@ -1362,7 +1440,9 @@
        "rate": 0.4,
        "depth": 5,
        "mix": 0.45
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx2",
@@ -1371,7 +1451,9 @@
        "time": 363,
        "feedback": 0.32,
        "mix": 0.16
-      }
+      },
+      "x": 624,
+      "y": 108
      },
      {
       "id": "fx3",
@@ -1380,7 +1462,9 @@
        "decay": 3.2,
        "mix": 0.28,
        "predelay": 20
-      }
+      },
+      "x": 774,
+      "y": 108
      }
     ],
     "connections": [
@@ -1493,18 +1577,24 @@
        "rel": 110,
        "vel": 0.6,
        "level": 0.4
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.62
-      }
+      },
+      "x": 774,
+      "y": 108
      },
      {
       "id": "fx0",
@@ -1513,7 +1603,9 @@
        "rate": 0.5,
        "depth": 3,
        "mix": 0.25
-      }
+      },
+      "x": 324,
+      "y": 108
      },
      {
       "id": "fx1",
@@ -1522,7 +1614,9 @@
        "time": 363,
        "feedback": 0.4,
        "mix": 0.24
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx2",
@@ -1531,7 +1625,9 @@
        "decay": 2.2,
        "mix": 0.2,
        "predelay": 10
-      }
+      },
+      "x": 624,
+      "y": 108
      }
     ],
     "connections": [
@@ -1653,18 +1749,24 @@
        "tilt": 2.5,
        "bandwidth": 28,
        "vel": 0.7
-      }
+      },
+      "x": 24,
+      "y": 108
      },
      {
       "id": "poly",
-      "type": "voices"
+      "type": "voices",
+      "x": 174,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.28
-      }
+      },
+      "x": 774,
+      "y": 108
      },
      {
       "id": "fx0",
@@ -1672,7 +1774,9 @@
       "params": {
        "cutoff": 3400,
        "resonance": 0.15
-      }
+      },
+      "x": 324,
+      "y": 108
      },
      {
       "id": "fx1",
@@ -1681,7 +1785,9 @@
        "rate": 0.5,
        "depth": 4,
        "mix": 0.35
-      }
+      },
+      "x": 474,
+      "y": 108
      },
      {
       "id": "fx2",
@@ -1690,7 +1796,9 @@
        "decay": 2.2,
        "mix": 0.22,
        "predelay": 10
-      }
+      },
+      "x": 624,
+      "y": 108
      }
     ],
     "connections": [
@@ -2031,21 +2139,27 @@
     "nodes": [
      {
       "id": "hat",
-      "type": "hat2"
+      "type": "hat2",
+      "x": 24,
+      "y": 108
      },
      {
       "id": "out",
       "type": "out",
       "params": {
        "gain": 0.9
-      }
+      },
+      "x": 324,
+      "y": 108
      },
      {
       "id": "fx0",
       "type": "pan",
       "params": {
        "pan": 0.3
-      }
+      },
+      "x": 174,
+      "y": 108
      }
     ],
     "connections": [
