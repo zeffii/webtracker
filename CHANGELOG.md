@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 869 · 2026-12-06
+
+- Djembe demos: every instrument's nodes laid out left to right along the signal flow (sound unchanged).
+
 ## 868 · 2026-12-06
 
 - The printable manual booklet is rebuilt with the I key's new line (867's deploy stopped on the out-of-date booklet).
@@ -9,10 +13,6 @@ Full history, newest first. The About page shows only the latest 10 builds.
 ## 867 · 2026-12-06
 
 - **Sequence: I fills an empty selection.** With a block selected in one lane and no pattern playing in it, I inserts a new pattern exactly as long as the block. A block over several lanes, or one with patterns in it, says so instead (G merges those). Without a block, I inserts 16 rows as before. The same in native Wax.
-
-## 867 · 2026-12-06
-
-- Djembe demos: every instrument's nodes laid out left to right along the signal flow (sound unchanged).
 
 ## 866 · 2026-12-04
 
