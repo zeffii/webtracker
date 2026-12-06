@@ -32,6 +32,8 @@ export const DOCS = {
   vel: ['vel', 'the velocity of the latest note, 0 to 1'],
   note: ['note', 'the note number of the latest note (60 is middle C, 69 is A 440)'],
   trig: ['trig', '1 for the first sample after a note starts, else 0: restart an envelope or fill a delay with it'],
+  track: ['track', 'genline only: which track (note column) this copy of the code plays, from 0'],
+  voice: ['voice', 'genline only: which of its track\'s voices this copy is, from 0'],
   Param: ['Param name(default, min=0, max=1)', 'a knob on the node, p1 to p8 in the order they are declared'], History: ['History name(start)', 'a value that is kept from one sample to the next'],
   Data: ['Data name(size)', 'a buffer of size samples to read and write by index'], Delay: ['Delay name(size)', 'a delay line of size samples: name.write(x), name.read(time)'],
   if: ['if (cond) { ... } else { ... }', 'runs the first block while cond is not 0, the second otherwise'], else: ['else', 'the block that runs when the if was false'],

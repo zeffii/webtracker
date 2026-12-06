@@ -24,7 +24,7 @@ const GROUPS = {
     ['Spectral', ['blur', 'specpan', 'kaleidoscope', 'hpss', 'bodyblur', 'specdyn', 'islands', 'xsynth', 'mosh']],
     ['Distortion', ['amp', 'distortion', 'saturator', 'mbsat', 'waveshaper', 'wavefolder', 'pluckgate', 'crusher', 'tape', 'circuit', 'groove']],
     ['Routing', ['route', 'split', 'tap']],
-    ['Code', ['genexpr']],
+    ['Code', ['genexpr', 'genline']],
   ],
 };
 GROUPS.Control = [

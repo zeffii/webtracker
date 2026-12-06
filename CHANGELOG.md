@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 871 · 2026-12-06
+
+- **genline: a code machine with tracks.** A GenExpr program (same language as the code node) played from the lane's note columns: every column is a track with its own copies of the code (voices 1 to 4 per track), each hearing its note as freq in Hz, gate, vel, note and trig, plus `track` and `voice`. Twelve group Params (p1 to p12) shared by every track. Templates: a drum kit by track, snare, clap, resonant bass, chip lead, and the code node's instruments. It keeps its own voices: wire it straight to out.
+- Demo **genline1**: 256 ticks made only of genline machines (kit, clap, bass, pad, lead).
+
 ## 870 · 2026-12-06
 
 - **Machines list in lane order.** The instrument list follows the lanes (as the mixer does); machines that no lane plays come after a divider, where Move earlier/later still orders them.

@@ -110,7 +110,7 @@ export class Sequencer {
       colKeys: cols.filter(c => c.kind === 'note').map((_, k) => `${id}:${k}`),   // which note column a note came from, for machines that keep a column on one voice
       trigCols: cols.filter(c => c.kind === 'trig'),
       trigs: new Float32Array(cols.reduce((n, c) => (c.kind === 'trig' ? n + 1 : n), 0)),
-      on: { type: 'noteOn', note: 0, vel: 1, from: -1 },   // from: the note this column was playing, for a slide
+      on: { type: 'noteOn', note: 0, vel: 1, from: -1, track: undefined },   // from: the note this column was playing, for a slide
       off: { type: 'noteOff', note: 0, implied: false },
       cut: { type: 'noteCut' },
       all: { type: 'allOff' },
@@ -279,6 +279,7 @@ export class Sequencer {
       if (lane.trigs[k] === EMPTY || vel <= 0) continue;
       lane.on.from = -1;
       lane.on.col = undefined;
+      lane.on.track = undefined;
       lane.on.note = lane.trigCols[k].note;
       lane.on.vel = vel;
       this.runtime.note(lane.trigCols[k].target ?? lane.instrument, lane.on);
@@ -301,6 +302,7 @@ export class Sequencer {
       this.release(lane, k, true);
       lane.on.from = from;
       lane.on.col = lane.colKeys[k];
+      lane.on.track = k;   // the note column, for machines with tracks (genline)
       lane.on.note = decodeNote(note);
       lane.on.vel = lane.vels[k];
       this.runtime.note(lane.noteTargets[k], lane.on);

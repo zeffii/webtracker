@@ -32,18 +32,21 @@ function paint(text, info, marks, extra = {}) {
   return `${out}\n`;   // the trailing newline keeps the last empty line the same height as the textarea's
 }
 
-export function createGenexprEditor({ doc = document, code, onChange = () => {}, setKnob = () => {} }) {
+// options: what the code is compiled with (the genline node's are { tracks: true }); templates: the list to offer; fallback: the
+// code for a node that has none yet.
+export function createGenexprEditor({ doc = document, code, onChange = () => {}, setKnob = () => {}, options = {}, templates = TEMPLATES, fallback = DEFAULT_CODE }) {
   const el = (tag, props = {}, ...kids) => { const e = doc.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; };
-  let text = typeof code === 'string' ? code : DEFAULT_CODE;
+  let text = typeof code === 'string' ? code : fallback;
   const gutter = el('div', { className: 'ge-gutter' }), mirror = el('pre', { className: 'ge-mirror' }), area = el('textarea', { className: 'ge-text', spellcheck: false, wrap: 'off', value: text });
   area.setAttribute('autocapitalize', 'off'); area.setAttribute('autocomplete', 'off'); area.setAttribute('aria-label', 'GenExpr code');
   const wrap = el('div', { className: 'ge-wrap' }, mirror, area);
   const status = el('div', { className: 'ge-status' }), list = el('div', { className: 'ge-errors' }), knobs = el('div', { className: 'ge-knobs' });
   // Templates: working programs to start from. Choosing one replaces the code; the code you had is kept one step back.
   const picker = el('select', { className: 'ge-templates', ariaLabel: 'Load a template' }, el('option', { value: '', textContent: 'Templates…' }));
-  for (const [kind, label] of [['instrument', 'Instruments (in front of Voices)'], ['effect', 'Effects']]) {
+  const groups = options.tracks ? [['drum', 'Drums'], ['synth', 'Synths']] : [['instrument', 'Instruments (in front of Voices)'], ['effect', 'Effects']];
+  for (const [kind, label] of groups) {
     const group = el('optgroup', { label });
-    TEMPLATES.forEach((t, i) => { if (t.kind === kind) group.append(el('option', { value: String(i), textContent: t.name })); });
+    templates.forEach((t, i) => { if (t.kind === kind) group.append(el('option', { value: String(i), textContent: t.name })); });
     picker.append(group);
   }
   const backOption = el('option', { value: 'back', textContent: '↩ the code I had before', hidden: true });
@@ -54,11 +57,11 @@ export function createGenexprEditor({ doc = document, code, onChange = () => {},
     if (v === '') return;
     if (v === 'back') { if (before !== null) { const now = text; api.setText(before); before = now; } return; }
     before = text; backOption.hidden = false;
-    api.setText(TEMPLATES[Number(v)].code);
+    api.setText(templates[Number(v)].code);
   });
   const root = el('div', { className: 'ge' }, picker, el('div', { className: 'ge-code code' }, gutter, wrap), status, list, knobs);
 
-  let prev = compile(text).params, timer = 0, last = null, info = classify(text);
+  let prev = compile(text, options).params, timer = 0, last = null, info = classify(text);
   // At the caret: the bracket that pairs with the one beside it, and the other places the word under it is used.
   const caretExtra = () => {
     if (doc.activeElement !== area || area.selectionStart !== area.selectionEnd) return {};
@@ -93,7 +96,7 @@ export function createGenexprEditor({ doc = document, code, onChange = () => {},
 
   const run = () => {
     timer = 0;
-    const r = compile(text);
+    const r = compile(text, options);
     draw(r);
     onChange(text, r);
     if (r.ok) {   // a knob whose Param is new, or whose default or range changed, moves to the new default
@@ -102,7 +105,7 @@ export function createGenexprEditor({ doc = document, code, onChange = () => {},
     }
   };
   area.addEventListener('input', () => {
-    text = area.value; draw(last ?? compile(text));   // keep the lines and the highlight in step while typing; the compile follows
+    text = area.value; draw(last ?? compile(text, options));   // keep the lines and the highlight in step while typing; the compile follows
     if (cap) { clearTimeout(timer); timer = setTimeout(run, 280); } else run();
   });
   // Rest the pointer on a word for its help: what an operator does, or what a name in the code is.
@@ -150,7 +153,7 @@ export function createGenexprEditor({ doc = document, code, onChange = () => {},
       area.setRangeText(`\n${indent}${open ? '  ' : ''}`, a, area.selectionEnd, 'end'); area.dispatchEvent(new Event('input'));
     }
   });
-  draw(compile(text));
+  draw(compile(text, options));
   const api = {
     el: root,
     refresh() { if (area.value !== text) area.value = text; },

@@ -867,7 +867,7 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
     }
     if (type.editor === 'genexpr') {   // the code of a GenExpr node, kept on the node and sent live; its Params move the knobs
       const code = createGenexprEditor({
-        doc, code: node.data?.code,
+        doc, code: node.data?.code, ...(type.code ? { options: { tracks: type.code.tracks }, templates: type.code.templates, fallback: type.code.templates[0].code } : {}),
         setKnob: (i, value) => { const name = `p${i + 1}`; setParam(desc(), node.id, name, value); onParam(instId, node.id, name, value); paramView?.refresh(); },
         onChange: text => { node.data = { ...node.data, code: text }; onData(instId, node.id, { type: 'code', text }); },
       });

@@ -8129,6 +8129,43 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   console.log('ok: genexpr');
 }
 
+// genline: every template compiles with tracks and sounds on every track; a column's note reaches its own track; let-go voices are freed
+{
+  const { compile } = await import('../src/genexpr/compile.js');
+  const { LINE_TEMPLATES } = await import('../src/genexpr/linetemplates.js');
+  const gl = NODE_TYPES.genline, slots = gl.params.map((_, i) => i);
+  assert.equal(gl.params.length, 13, '12 group parameters and voices');
+  assert.ok(!compile('Param t(0); out1 = track + voice;').ok, 'the code node has no track or voice');
+  assert.ok(!compile(Array.from({ length: 9 }, (_, i) => `Param a${i}(0);`).join('') + 'out1 = 0;').ok, 'the code node keeps 8 Params');
+  assert.ok(compile(Array.from({ length: 12 }, (_, i) => `Param a${i}(0);`).join('') + 'out1 = track + voice;', { tracks: true }).ok, 'genline takes 12 Params and reads track and voice');
+  const run = (code, notes, blocks = 30) => {
+    const nd = gl.create({ sampleRate: 48000, data: { code } }), o = [[new Float32Array(128), new Float32Array(128)]], ps = gl.params.map(p => p.name === 'voices' ? 2 : 0.5);
+    for (const m of notes) nd.note(m);
+    let peak = 0, bad = false;
+    for (let b = 0; b < blocks; b++) { nd.process([], o, 128, ps, slots); for (const ch of o[0]) for (const v of ch) { if (!Number.isFinite(v)) bad = true; peak = Math.max(peak, Math.abs(v)); } }
+    return { nd, peak, bad, o, ps };
+  };
+  for (const tp of LINE_TEMPLATES) {
+    assert.ok(compile(tp.code, { tracks: true }).ok, `genline template ${tp.name} compiles`);
+    for (let t = 0; t < 4; t++) {
+      const r = run(tp.code, [{ type: 'noteOn', note: 45, vel: 1, track: t }]);
+      assert.ok(!r.bad && r.peak > 0.01 && r.peak < 4, `genline template ${tp.name} sounds on track ${t + 1} (peak ${r.peak})`);
+    }
+  }
+  // only track 2 plays: a program that is silent everywhere else is heard
+  assert.ok(run('out1 = track == 2 ? gate * 0.5 : 0; out2 = out1;', [{ type: 'noteOn', note: 60, vel: 1, track: 2 }]).peak > 0.4, 'a note reaches its own track');
+  assert.ok(run('out1 = track == 2 ? gate * 0.5 : 0; out2 = out1;', [{ type: 'noteOn', note: 60, vel: 1, track: 1 }]).peak < 1e-6, 'and not another');
+  // two notes in one track with two voices both sound; a let-go voice falls silent and is freed
+  assert.ok(run('out1 = gate * 0.25; out2 = out1;', [{ type: 'noteOn', note: 60, vel: 1, track: 0 }, { type: 'noteOn', note: 64, vel: 1, track: 0 }]).peak > 0.45, 'two voices in a track');
+  {
+    const r = run('out1 = gate * 0.25; out2 = out1;', [{ type: 'noteOn', note: 60, vel: 1, track: 0 }], 2);
+    r.nd.note({ type: 'noteOff', note: 60 });
+    for (let b = 0; b < 5; b++) r.nd.process([], r.o, 128, r.ps, slots);
+    assert.ok(r.o[0][0].every(v => v === 0), 'let go, it is silent');
+  }
+  console.log('ok: genline');
+}
+
 // sweep: untouched at 0, closes a lowpass below 0, opens a highpass above 0, no seam near the middle
 {
   const sw = NODE_TYPES.sweep, sr = 48000, N = 24064;

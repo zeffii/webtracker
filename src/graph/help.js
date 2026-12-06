@@ -438,6 +438,22 @@ export const PAGES = {
     best: ['Start with the defaults (gentler on the lows) on a full mix or a drum bus, and turn the highs up for air and bite.', 'Solo a band to hear what it adds; the bands add back to the original, so with every drive at 0 and gain at 0 the sound is nearly unchanged.', 'Type, bias and quality are shared by all four bands; the crossovers work like the split node.'],
     limits: ['Four curves run at once, so it costs about four saturators; the quality switch (eco is 1x, standard 2x, hq 4x) is the way to save CPU.'],
   },
+  genline: {
+    summary: 'A code machine with tracks: its sound is a GenExpr program, and every note column of the lane is a track that plays its own copies of it. Each copy hears its own note (freq in Hz, gate, vel, note, trig) and which track and voice it is, so one program can be a whole drum kit, one drum per column, or a synth whose columns play a chord. The Params are the group parameters, p1 to p12, shared by every track.',
+    best: [
+      'It keeps its own voices: wire it straight to the out node (or through effects), not in front of a Voices node. voices sets how many each track has (1 to 4), so a note can ring on while the next one in the same column starts.',
+      'Use track to give each column its own sound: x = track == 0 ? kick : track == 1 ? snare : hat; The Drum kit by track template does exactly this.',
+      'trig restarts envelopes (amp = trig ? 1 : amp * 0.999), gate holds a sustained sound (slide(gate, attack, release)); a drum needs no note off, the next note in its column lets it go.',
+      'Expose the Params as pattern columns for moves the whole machine makes together: a filter sweep, a decay that opens up for a fill.',
+      'The Templates list holds drums (kit, snare, clap) and synths (bass, lead, and the code node\'s instruments).',
+    ],
+    limits: [
+      'The Params are shared by every track; per-track parameters may come later.',
+      'Notes are heard at the start of an audio block, as in the code node: freq, gate and vel hold still for the block and trig is 1 for its first sample.',
+      'A let-go voice is freed once it has been quiet for three blocks: a sound that never fades to 0 keeps its voice until a new note takes it.',
+      'Every voice of every track is a full copy of the code with its own delay lines: 8 tracks of 4 voices is 32 copies, so keep Delay sizes modest.',
+    ],
+  },
   genexpr: {
     summary: "A node whose sound is code: a program in a small language modelled on GenExpr (the code part of Max's gen~), compiled once when you stop typing and run once per sample. It can be an effect (the sound arrives at in1 and in2) or an instrument (the notes arrive as freq, gate, vel, note and trig), and it can be both. There is no preset: the Templates list above the code box loads working examples to start from (sine voice, detuned pad, FM bell, plucked string, kick, hi-hat, echo, bitcrusher, ring modulator, soft clipper).",
     best: [

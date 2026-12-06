@@ -45,10 +45,12 @@ const FUNCS = {
 const BUFFER_FUNCS = new Set(['peek', 'poke', 'dim']);
 // What the notes played on the instrument give the code, in the order of the N array the node passes in.
 export const NOTE_NAMES = ['freq', 'gate', 'vel', 'note', 'trig'];
+// The genline node's code also hears which track (note column, from 0) and which of that track's voices it is.
+export const TRACK_NAMES = [...NOTE_NAMES, 'track', 'voice'];
 export const NOTE_DEFAULTS = [440, 0, 1, 69, 0];   // before any note: A4, not held, full velocity, no trigger
 const WORDS = new Set(['if', 'else', 'History', 'Param', 'Data', 'Delay']);
 // What the language is made of, for the editor's highlighting and hover help: every operator, constant and word the compiler knows.
-export const BUILTINS = { funcs: Object.keys(FUNCS), bufferFuncs: [...BUFFER_FUNCS], consts: [...Object.keys(CONSTS), 'samplerate'], declarations: ['History', 'Param', 'Data', 'Delay'], control: ['if', 'else'], methods: ['read', 'write'], inputs: ['in1', 'in2', ...NOTE_NAMES], outputs: ['out1', 'out2'] };
+export const BUILTINS = { funcs: Object.keys(FUNCS), bufferFuncs: [...BUFFER_FUNCS], consts: [...Object.keys(CONSTS), 'samplerate'], declarations: ['History', 'Param', 'Data', 'Delay'], control: ['if', 'else'], methods: ['read', 'write'], inputs: ['in1', 'in2', ...TRACK_NAMES], outputs: ['out1', 'out2'] };
 
 const PRELUDE = `
 const TAU = Math.PI * 2;
@@ -88,7 +90,9 @@ function closest(name, names) {
   return name.length >= 3 && best && score <= Math.max(1, Math.floor(name.length / 3)) ? best : null;
 }
 
-export function compile(text, { sampleRate = 48000 } = {}) {
+// tracks: the genline node's code (12 Params, and track and voice to read). maxParams: how many knobs a program may declare.
+export function compile(text, { sampleRate = 48000, tracks = false, maxParams = tracks ? 12 : MAX_PARAMS } = {}) {
+  const noteNames = tracks ? TRACK_NAMES : NOTE_NAMES;
   const { body, errors } = parse(text), warnings = [];
   const err = (at, message, hint) => errors.push({ line: at.line, col: at.col, end: at.end, message, ...(hint ? { hint } : {}) });
   const warn = (at, message) => warnings.push({ line: at.line, col: at.col, end: at.end, message });
@@ -96,7 +100,7 @@ export function compile(text, { sampleRate = 48000 } = {}) {
   const syms = new Map();   // name -> { kind, ... }
   syms.set('in1', { kind: 'in', n: 0 }); syms.set('in2', { kind: 'in', n: 1 });
   syms.set('out1', { kind: 'out', n: 0 }); syms.set('out2', { kind: 'out', n: 1 });
-  NOTE_NAMES.forEach((name, n) => syms.set(name, { kind: 'note', n }));
+  noteNames.forEach((name, n) => syms.set(name, { kind: 'note', n }));
   for (const [k, v] of Object.entries(CONSTS)) syms.set(k, { kind: 'const', v });
   syms.set('samplerate', { kind: 'const', v: sampleRate });
   const reserved = () => [...syms.keys(), ...Object.keys(FUNCS), ...BUFFER_FUNCS, ...WORDS];
@@ -135,7 +139,7 @@ export function compile(text, { sampleRate = 48000 } = {}) {
       let min = named.min ? constant(named.min.value) : pos[1] ? constant(pos[1].value) : Math.min(0, def), max = named.max ? constant(named.max.value) : pos[2] ? constant(pos[2].value) : Math.max(1, def);
       if (!(min < max)) err(named.max?.value ?? named.min?.value ?? s, `min (${min}) has to be below max (${max})`);
       else if (def < min || def > max) err(pos[0].value, `the default ${def} is outside the range ${min} to ${max}`);
-      if (params.length >= MAX_PARAMS) { err(s.nameAt, `this version has ${MAX_PARAMS} Param knobs, p1 to p${MAX_PARAMS}; remove one or use a History`); return; }
+      if (params.length >= maxParams) { err(s.nameAt, `this node has ${maxParams} Param knobs, p1 to p${maxParams}; remove one or use a History`); return; }
       const idx = params.length; params.push({ name: s.name, def, min, max, at: s.nameAt });
       syms.set(s.name, { kind: 'param', idx });
     } else {   // Data and Delay
@@ -265,8 +269,8 @@ let ZERO = new Float32Array(256);
 return function (I1, I2, O1, O2, n, P, N) {
   if (ZERO.length < n) ZERO = new Float32Array(n);
   const A1 = I1 || ZERO, A2 = I2 || ZERO;
-  N = N || ${JSON.stringify(NOTE_DEFAULTS)};
-  const nt0 = N[0], nt1 = N[1], nt2 = N[2], nt3 = N[3];
+  N = N || ${JSON.stringify(tracks ? [...NOTE_DEFAULTS, 0, 0] : NOTE_DEFAULTS)};
+  const nt0 = N[0], nt1 = N[1], nt2 = N[2], nt3 = N[3]${tracks ? ', nt5 = N[5], nt6 = N[6]' : ''};
 ${params.map((_, i) => `  const p${i} = P[${i}];`).join('\n')}
   for (let i = 0; i < n; i++) {
     const i1 = A1[i], i2 = A2[i];
