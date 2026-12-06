@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 872 · 2026-12-06
+
+- Demo **genline1** replaced: experimental hardcore at 190 bpm, every sound a genline program written for it (a gabber kit with drive and crush columns, a swooping folded hoover, a logistic-map lead whose R column walks it from singing into noise).
+
 ## 871 · 2026-12-06
 
 - **genline: a code machine with tracks.** A GenExpr program (same language as the code node) played from the lane's note columns: every column is a track with its own copies of the code (voices 1 to 4 per track), each hearing its note as freq in Hz, gate, vel, note and trig, plus `track` and `voice`. Twelve group Params (p1 to p12) shared by every track. Templates: a drum kit by track, snare, clap, resonant bass, chip lead, and the code node's instruments. It keeps its own voices: wire it straight to out.
