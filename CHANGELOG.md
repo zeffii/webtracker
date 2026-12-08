@@ -2,6 +2,13 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 875 · 2026-12-08
+
+- **Code lanes**: a new machine kind, *Code lane* (Tools), whose patterns are clips of code instead of rows. A clip is placed and reused in the arrangement like a pattern and plays the other machines while it is placed. One cycle is one bar. Each `const` that holds a pattern with a machine is a track: `s("kick*4")` plays the machine kick, `note("c2 ~ eb2").sound("bass")` notes on bass, `chord("<C3:m9 Ab2:maj7>")` chords. Strings in the pattern language: `~` rest, `[a b]` one step, `<a b>` one per cycle, `*2` `/2`, `(3,8)` Euclidean, `?` sometimes, `@2` wider, `!2` twice, `,` layers. Then `.gain .velocity .gate .transpose .fast .slow .rev .every .during("4-12") .swing .humanize .arp(16, "updown")`, signals `sine saw tri square rand` with `.range(lo, hi)`, and any parameter of the machine by its name (`.cutoff(800)`, `.p("filt1.cutoff", saw.range(200, 2000).slow(8))`). A name starting with `_` mutes a track. Events land between ticks on their own sample.
+- In the Pattern screen, the cursor in a code lane shows the clip under it in a code panel beside the grid: each track in its own colour, and while the song plays the steps sounding now are lit. Enter edits the clip (or puts one there), Ctrl+Enter applies it, Esc goes back to the grid. A mistake marks its line and the last code that worked keeps playing.
+- Demo **codelane1**: three clips (intro, groove, break) play kick, hats, clap, bass, pad and an arpeggio that have no patterns of their own.
+- The offline Wax tools (render, analyse) play code lanes too.
+
 ## 874 · 2026-12-06
 
 - Demo **genline3**: genline2 with new chords (Am9, Fmaj9, Dm9, Em7, a Bbmaj7#11 turn), voiced close so only one or two notes move; toms retuned to match.

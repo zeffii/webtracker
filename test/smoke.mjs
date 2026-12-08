@@ -1,5 +1,9 @@
 // Offline checks: build the preset, drive the runtime without a browser.
 import { parseChordList } from '../src/nodeseq/nodes.js';
+import * as LP from '../src/live/pattern.js';
+import { compileClip, tagStrings } from '../src/live/compile.js';
+import { livePayload, paramResolver } from '../src/live/lanes.js';
+import { highlightLive } from '../src/live/highlight.js';
 import assert from 'node:assert/strict';
 import { ParamRegistry } from '../src/audio/params.js';
 import { NODE_TYPES } from '../src/audio/nodes/index.js';
@@ -12749,6 +12753,73 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   const old = parseProject(serializeProject({ song: { name: 't', bpm: 120, ticksPerBeat: 4, length: 16 }, instruments: { a: { graph: { nodes: [{ id: 'n', type: 'note', x: 1, y: 2, data: { text: 'hi' } }, { id: 'out', type: 'out' }], connections: [] } } }, samples: {}, lanes: [] }));
   assert.equal(old.instruments.a.graph.nodes[0].type, 'msg', 'a message saved under its first name, note, loads as msg');
   console.log('ok: messages on the graph');
+}
+
+// Code lanes (src/live/): the pattern language, a clip compiled to events, the events laid along the song, played between the
+// ticks by the sequencer, and saved with the project.
+{
+  const onsets = (p, cycles = 1) => p.onsets(0, cycles).map(h => [Math.round(h.whole[0] * 1000) / 1000, h.value]);
+  assert.deepEqual(onsets(LP.mini('a b [c d] ~')), [[0, 'a'], [0.25, 'b'], [0.5, 'c'], [0.625, 'd']], 'steps share a cycle, [] shares a step, ~ rests');
+  assert.deepEqual(onsets(LP.mini('<a b> c'), 2), [[0, 'a'], [0.5, 'c'], [1, 'b'], [1.5, 'c']], '<> plays one a cycle');
+  assert.deepEqual(onsets(LP.mini('x(3,8)')).map(([t]) => t), [0, 0.375, 0.625], '(3,8) spreads 3 hits over 8 steps');
+  assert.deepEqual(onsets(LP.mini('a@3 b')), [[0, 'a'], [0.75, 'b']], '@ widens a step');
+  assert.deepEqual(onsets(LP.mini('a!2 b*2')).map(([t]) => t), [0, 1 / 3, 2 / 3, 5 / 6].map(t => Math.round(t * 1000) / 1000), '! repeats, * speeds up');
+  assert.deepEqual(onsets(LP.mini('a b').rev()), [[0, 'b'], [0.5, 'a']], 'rev plays a cycle backwards');
+  assert.deepEqual(onsets(LP.mini('a b').slow(2), 2), [[0, 'a'], [1, 'b']], 'slow stretches over cycles');
+  assert.equal(LP.mini('a').during('1-2').onsets(0, 3).length, 1, 'during keeps the bars given');
+  assert.equal(LP.toNote('c2'), 36); assert.equal(LP.toNote('F#1'), 30); assert.equal(LP.toNote('C-4'), 60);
+  assert.throws(() => LP.mini('a [b'), /\] is missing/, 'a mistake says what is missing');
+  const code = 'const groove = "1-2";\nconst kick = s("kick*4").gain(0.5);\nconst bass = note("c2 ~ eb2 ~").sound("bass").gate(0.5).cutoff(800);\nconst _off = s("kick");\nconst pad = chord("C3:m7").sound("bass").during(groove);\n';
+  const machines = new Set(['kick', 'bass']);
+  const resolve = (m, n) => { if (n !== 'cutoff') throw new Error(`no ${n}`); return { slot: 7, min: 20, max: 20000 }; };
+  const r = compileClip(code, { ticks: 64, barTicks: 32, machines, resolve });
+  assert.equal(r.error, null);
+  assert.deepEqual(r.tracks.map(t => t.name), ['kick', 'bass', '_off', 'pad'], 'each const holding a pattern is a track');
+  const ons = r.events.filter(e => e.type === 'on');
+  assert.equal(ons.filter(e => e.machine === 'kick').length, 8, 'kick*4 over two bars');
+  assert.ok(ons.filter(e => e.machine === 'kick').every(e => e.vel === 0.5), 'gain sets the velocity');
+  assert.equal(ons.filter(e => e.machine === 'bass' && e.note === 36).length, 2, 'notes by name');
+  const offBass = r.events.find(e => e.type === 'off' && e.note === 36);
+  assert.ok(Math.abs(offBass.at - 4) < 1e-9, 'gate 0.5 lets a step of 8 ticks go after 4');
+  assert.ok(r.events.some(e => e.type === 'param' && e.slot === 7 && e.value === 800), 'an unknown method sets the machine parameter of that name');
+  assert.equal(ons.filter(e => e.note === 48 + 3).length, 1, 'chord C3:m7 in the second bar only (during)');
+  assert.ok(compileClip('const x = s("nope");', { ticks: 32, barTicks: 32, machines, resolve }).problems[0].message.includes('not a machine'), 'an unknown machine is reported');
+  const bad = compileClip('const a = 1;\nconst b = s("kick").fast(;', { ticks: 32, barTicks: 32, machines, resolve });
+  assert.ok(bad.error, 'a syntax error is reported');
+  const thrown = compileClip('const a = 1;\nconst b = s("kick [x");\n', { ticks: 32, barTicks: 32, machines, resolve });
+  assert.equal(thrown.error.line, 2, 'an error in a string names its line');
+  assert.ok(tagStrings('s("a") // "b"\n').includes('__s(3,"a")') && tagStrings('s("a") // "b"\n').includes('// "b"'), 'strings are tagged with where they are, comments are not');
+  assert.ok(r.steps.every(st => st.locs.every(([a, b]) => code.slice(a, b).length > 0)), 'every step knows where it is in the code');
+  assert.ok(highlightLive(code, { tracks: r.tracks, active: [[r.steps[0].locs[0][0], r.steps[0].locs[0][1], 0]] }).includes('lv-on'), 'a sounding step is lit');
+
+  // laid along the song: a placement plays its clip; a later placement covers it
+  const lane = { id: 'code', placements: [{ puid: 'a', start: 0, length: 64 }, { puid: 'b', start: 32, length: 32 }], patterns: { a: { code: 'const k = s("kick*4");', rows: Array(64).fill([]) }, b: { code: 'const b = note("c2").sound("bass");', rows: Array(32).fill([]) } } };
+  const instruments = { kick: { graph: { nodes: [] } }, bass: { graph: { nodes: [] } }, code: { live: true } };
+  const pay = livePayload(lane, { songLength: 128, barTicks: 32, instruments, resolve: paramResolver(instruments, new Map(), []) });
+  const kicks = [...pay.at].filter((t, i) => pay.type[i] === 0 && pay.targets[pay.target[i]] === 'kick');
+  assert.deepEqual(kicks, [0, 8, 16, 24], 'the kick plays until the later placement covers it');
+  assert.ok([...pay.at].some((t, i) => pay.type[i] === 0 && pay.targets[pay.target[i]] === 'bass' && t === 32), 'the second clip starts where it is placed');
+  assert.equal(pay.start[32], [...pay.at].findIndex(t => t >= 32), 'start[] finds each tick in the events');
+
+  // the sequencer plays an event inside a tick on its sample
+  const sr = 48000, notes = [];
+  const runtime = { note: (inst, msg) => { if (msg.type === 'noteOn') notes.push({ inst, at: done }); }, kill() {}, process() {}, clock: null };
+  let done = 0;
+  const seq = new Sequencer({ sampleRate: sr, runtime, params: new Float32Array(16), transport: new Int32Array(8) });
+  seq.setSong({ bpm: 120, ticksPerBeat: 4, length: 16, swing: 0.5 });
+  const L = { targets: ['kick'], colKeys: ['code:0'], at: Float64Array.of(0, 1.5), type: Uint8Array.of(0, 0), target: Int16Array.of(0, 0), note: Uint8Array.of(60, 60), vel: Float32Array.of(1, 1), track: Int16Array.of(0, 0), slot: Int32Array.of(-1, -1), value: Float64Array.of(0, 0), start: Int32Array.from({ length: 17 }, (_, t) => (t <= 0 ? 0 : t <= 1 ? 1 : 2)) };
+  seq.setLane({ id: 'code', instrument: 'code', columns: [], pages: [new Float32Array(0)], live: L });
+  seq.play(0);
+  const outL = new Float32Array(128), outR = new Float32Array(128);
+  for (; done < sr / 2; done += 128) seq.process(outL, outR, 128);
+  const tick = sr * 60 / (120 * 4);
+  assert.equal(notes.length, 2, 'both events played');
+  assert.ok(Math.abs(notes[1].at - 1.5 * tick) <= 128, 'the event half way through tick 1 lands half way through it');
+
+  // saved and opened again
+  const saved = parseProject(serializeProject({ song: { name: 't', bpm: 120, ticksPerBeat: 4, length: 64 }, instruments: { code: { live: true, graph: { nodes: [], connections: [] }, noteColumns: 0, exposed: [] } }, samples: {}, lanes: [{ id: 'code', instrument: 'code', patterns: { a: { name: 'one', index: 0, code: 'const k = s("kick");', rows: Array(48).fill([]) } }, placements: [{ puid: 'a', start: 0, length: 48 }] }] }));
+  assert.deepEqual(saved.song.lanes[0].patterns.a, { name: 'one', index: 0, code: 'const k = s("kick");', length: 48 }, 'a clip saves its code and length');
+  console.log('ok: code lanes');
 }
 
 console.log('smoke test passed');

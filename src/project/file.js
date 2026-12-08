@@ -13,7 +13,7 @@ import { IT_PITCH_COMMANDS } from '../instruments.js';
 //   samples: { id: { rate, encoding: 'pcm16' | 'float32', data: base64 of little-endian samples,
 //                    loopStart?, loopEnd?, loopOn?, loopXfade?, susStart?, susEnd?, susOn?, susXfade?,
 //                    volume?, globalVolume?, pan? } },   (loops in frames, crossfades in frames, volume 0..1, pan -1..1; no encoding means float32)
-//   lanes: [{ id, instrument, patterns: { puid: { name, index, rows: ['C-4 .. 70', ...] } },
+//   lanes: [{ id, instrument, patterns: { puid: { name, index, rows: ['C-4 .. 70', ...] } },   (a code lane's clips: { name, index, code, length })
 //             placements: [{ puid, start, length }],
 //             mutes?: [tick, ...],
 //             curves?: [{ target, on, pts: [{ t, v, pin? }], kinds: ['c' | 'l', ...] }],   lane curves (see seq/automation.js)
@@ -78,7 +78,7 @@ export function serializeProject({ song, instruments, samples, lanes }, { sample
       id: l.id,
       instrument: l.instrument,
       patterns: Object.fromEntries(Object.entries(l.patterns)
-        .map(([puid, p]) => [puid, { name: p.name, index: p.index, ...(p.color !== undefined ? { color: p.color } : {}), rows: p.rows.map(row => row.join(' ')) }])),
+        .map(([puid, p]) => [puid, { name: p.name, index: p.index, ...(p.color !== undefined ? { color: p.color } : {}), ...(instruments[l.instrument]?.live ? { code: p.code ?? '', length: p.rows.length } : { rows: p.rows.map(row => row.join(' ')) }) }])),   // a code lane keeps each clip's code and length
       placements: l.placements,
       ...(l.mutes?.length ? { mutes: l.mutes } : {}),
       ...(l.offs?.length ? { offs: l.offs } : {}),
@@ -205,7 +205,7 @@ export function parseProject(text) {
       id: l.id,
       instrument: l.instrument,
       patterns: Object.fromEntries(Object.entries(l.patterns)
-        .map(([puid, p]) => [puid, { name: p.name, index: p.index, ...(p.color !== undefined ? { color: p.color } : {}), text: p.rows.join('\n') }])),
+        .map(([puid, p]) => [puid, { name: p.name, index: p.index, ...(p.color !== undefined ? { color: p.color } : {}), ...(p.code !== undefined ? { code: String(p.code), length: Math.max(1, Math.round(Number(p.length) || 64)) } : { text: p.rows.join('\n') }) }])),   // a code lane's clip: its code and length
       placements: l.placements,
       ...(l.mutes?.length ? { mutes: l.mutes } : {}),
       ...(l.offs?.length ? { offs: l.offs } : {}),

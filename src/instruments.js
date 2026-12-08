@@ -257,7 +257,7 @@ export const MACHINE_TREE = [
     { name: 'machines', items: [['kick', 'Kick'], ['drumsynth', 'Drum synth'], ['drumsynth2', 'Drum synth 2'], ['hat808', '808 hi-hat'], ['hat2', 'Hi-hat 2'], ['bongo', 'Bongo'], ['djembe', 'Djembe'], ['clap', 'Clap'], ['combperc', 'Comb perc'], ['combtom', 'Comb tom']] },
     { name: 'struck', items: [['woodblock', 'Woodblock'], ['clang', 'Clang'], ['membrane', 'Membrane']] },
   ] },
-  { name: 'tools', items: [['chords', 'Chords'], ['meta', 'Meta machine'], ['code', 'Code'], ['osc', 'OSC out'], ['empty', 'Empty']] },
+  { name: 'tools', items: [['chords', 'Chords'], ['meta', 'Meta machine'], ['live', 'Code lane'], ['code', 'Code'], ['osc', 'OSC out'], ['empty', 'Empty']] },
 ];
 
 // A new piano instrument starts with the realistic hammer, the soundboard and the damper's tick on, a softer body (the three body
@@ -293,6 +293,16 @@ export const synthKinds = {
       exposed: [],
       commands: [],
       meta: { columns: [] },   // see seq/metacolumns.js
+    }),
+  },
+  live: {
+    label: 'Code lane (plays the other machines from code you write)',
+    make: () => ({
+      graph: { nodes: [{ id: 'out', type: 'out', x: 200, y: 80, params: { gain: 0.5 } }], connections: [] },
+      noteColumns: 0,
+      exposed: [],
+      commands: [],
+      live: true,   // see src/live/: its patterns are clips of code
     }),
   },
   empty: {

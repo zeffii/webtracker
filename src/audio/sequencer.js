@@ -89,7 +89,7 @@ export class Sequencer {
 
   // lane = { id, instrument, columns, pages }. Messages are preallocated per lane
   // so that playing a row does not allocate.
-  setLane({ id, instrument, columns, pages, mask, auto }) {
+  setLane({ id, instrument, columns, pages, mask, auto, live }) {
     const cols = columns.map(c => ({ ...c, table: c.commands ? buildCommandTable(c.commands, c.presets, c.groups) : null }));
     const before = this.lanes.get(id);
     if (before) this.restoreAmp(before);
@@ -114,7 +114,10 @@ export class Sequencer {
       off: { type: 'noteOff', note: 0, implied: false },
       cut: { type: 'noteCut' },
       all: { type: 'allOff' },
+      live: live ?? null,   // a code lane: its clips as events (see live/lanes.js), played between the ticks too
+      cursor: 0,
     };
+    if (live) { fresh.targets = live.targets; fresh.on.from = -1; fresh.cursor = live.start[Math.min(this.sounding, live.start.length - 1)] ?? 0; }   // (sent again while playing: carries on from the tick sounding)
     // A lane that is replaced while it plays (its machine was rewired, a column changed) keeps what it was sounding, so the
     // note-offs still find their notes; with a different set of note columns everything of that machine is let go instead.
     if (before && before.instrument === instrument) {   // (a meta machine's columns are matched by key when they change, not here)
@@ -122,6 +125,7 @@ export class Sequencer {
       else if (before.prev.some(n => n >= 0)) this.allOff(before);
     }
     this.lanes.set(id, fresh);
+    this.liveLanes = [...this.lanes.values()].filter(l => l.live);
   }
 
   // Drops every lane, stops, and switches to a new parameter block.
@@ -337,10 +341,43 @@ export class Sequencer {
     }
   }
 
+  // ---- code lanes: events at any point in a tick ----
+  liveLanes = [];
+  sounding = 0;   // the tick now sounding (fireTick has moved this.tick on to the next one)
+
+  // Plays a code lane's events up to `upTo` (in ticks); a muted tick plays its parameters but not its notes.
+  playLive(lane, upTo) {
+    const L = lane.live, n = L.at.length;
+    while (lane.cursor < n && L.at[lane.cursor] < this.sounding - 1e-9) lane.cursor++;   // (never what is already past)
+    while (lane.cursor < n && L.at[lane.cursor] <= upTo + 1e-9) {
+      const k = lane.cursor++, target = L.targets[L.target[k]];
+      const type = L.type[k];
+      if (type === 2) { this.params[L.slot[k]] = L.value[k]; this.touch(L.slot[k]); continue; }
+      if (lane.muted && type === 0) continue;
+      if (type === 0) {
+        lane.on.note = L.note[k]; lane.on.vel = L.vel[k]; lane.on.track = L.track[k]; lane.on.col = L.colKeys[L.track[k]];
+        this.runtime.note(target, lane.on);
+      } else { lane.off.note = L.note[k]; lane.off.implied = false; this.runtime.note(target, lane.off); }
+    }
+  }
+  // After a tick has started: what is due now is played, and the samples until the next event in the tick are returned (Infinity: none).
+  liveSpan() {
+    const elapsed = this.tickLen > 0 ? Math.max(0, (this.tickLen - this.countdown) / this.tickLen) : 0;
+    let next = Infinity;
+    for (const lane of this.liveLanes) {
+      this.playLive(lane, this.sounding + elapsed);
+      const L = lane.live;
+      if (lane.cursor < L.at.length && L.at[lane.cursor] < this.sounding + 1) next = Math.min(next, (L.at[lane.cursor] - this.sounding - elapsed) * this.tickLen);
+    }
+    return next;
+  }
+
   fireTick() {
     const clock = this.runtime.clock;
     if (clock) clock.tickId = (clock.tickId | 0) + 1;   // nodes that count song ticks (the MOD channel) watch this
     for (const lane of this.lanes.values()) this.playRow(lane);
+    this.sounding = this.tick;
+    for (const lane of this.liveLanes) lane.cursor = lane.live.start[Math.min(this.tick, lane.live.start.length - 1)];   // (a jump or a loop: from this tick on)
     if (this.ns.list.length) {   // the Node Sequencer's tick, after the patterns have written their parameters (a cell can start or stop a group)
       const { bpm, tpb } = this.tempo();
       this.ns.onTick(this.tick, { tpb, barTicks: Math.max(1, Math.round(this.song.beatsPerBar ?? 4)) * tpb, tickSamples: this.sampleRate * 60 / (bpm * tpb), bpm });
@@ -376,6 +413,7 @@ export class Sequencer {
           this.subIdx = 0; this.subLen = this.tickLen / this.ns.subs; this.subCountdown = this.subLen;
         }
         span = Math.min(span, Math.max(1, Math.ceil(this.countdown)));
+        if (this.liveLanes.length) span = Math.min(span, Math.max(1, Math.ceil(this.liveSpan())));   // a code lane's next event inside the tick
         if (this.ns.subs > 1 && this.ns.list.length) span = Math.min(span, Math.max(1, Math.ceil(this.subCountdown)));   // the next subtick
       }
       const clock = this.runtime.clock;

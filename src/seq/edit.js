@@ -36,7 +36,7 @@ function addPattern(lane, rows, name, color) {
   const index = nextIndex(lane);
   if (index === null) return null;
   const puid = makePuid();
-  lane.patterns[puid] = { name: name ?? `pat${hex2(index)}`, index, length: rows.length, rows, ...(color !== undefined ? { color } : {}) };
+  lane.patterns[puid] = { name: name ?? `pat${hex2(index)}`, index, length: rows.length, rows, ...(color !== undefined ? { color } : {}), ...(lane.liveLane ? { code: '' } : {}) };   // a code lane's pattern is a clip of code
   return puid;
 }
 
@@ -152,6 +152,7 @@ export function clonePlacement(lane, length, tick) {
   // the copy has to look different at once: an explicit colour moves to the next preset, and an automatic one (the
   // index's, one of six) that comes out the same as the original's gets a preset of its own
   const copy = lane.patterns[puid];
+  if (pat.code !== undefined) copy.code = pat.code;
   if (Number.isInteger(pat.color)) copy.color = (pat.color + 1) % COLOR_PRESETS;
   else if (pat.color !== undefined) copy.color = pat.index % COLOR_PRESETS;
   else if (copy.index % 6 === pat.index % 6) copy.color = (pat.index + 8) % COLOR_PRESETS;
@@ -300,7 +301,7 @@ export function addPatternCopy(lane, length, rows, name) {
 
 // Copies a pattern (a { name, rows, color } as saved with a copied block) into this lane's pool. Returns its puid, or
 // null if all 256 indices are taken.
-export const adoptPattern = (lane, pattern) => addPattern(lane, copyRows(pattern.rows), pattern.name, pattern.color);
+export const adoptPattern = (lane, pattern) => { const puid = addPattern(lane, copyRows(pattern.rows), pattern.name, pattern.color); if (puid !== null && pattern.code !== undefined && lane.liveLane) lane.patterns[puid].code = pattern.code; return puid; };
 
 // Puts a block of placements into a lane over a span of its time: the placements that start in [from, to) go first, then
 // each of `placements` ({ puid, start, length }) is placed, clipped to the song; one that starts past the end is dropped.

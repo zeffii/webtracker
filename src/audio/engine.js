@@ -195,6 +195,8 @@ export class Engine {
 
   // lane = { id, instrument, columns, pages }. The pages are shared memory.
   setLane(lane) {
+    const live = this.liveOf?.(lane.id);   // a code lane: its clips as events (the page compiles them; see src/live/)
+    if (live) lane = { ...lane, live };
     this.sent?.set(`lane:${lane.id}`, { type: 'lane', lane });
     this.node.port.postMessage({ type: 'lane', lane });
   }

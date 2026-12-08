@@ -1,0 +1,821 @@
+{
+ "format": "webtracker",
+ "version": 1,
+ "song": {
+  "name": "codelane1",
+  "bpm": 122,
+  "ticksPerBeat": 8,
+  "length": 512,
+  "loop": {
+   "start": 0,
+   "end": 512
+  },
+  "info": "A code lane: three clips of code (intro, groove, break) play the other machines, which have no patterns of their own. Open the Pattern screen, move the cursor into the code lane and press Enter to edit a clip; Ctrl+Enter applies it."
+ },
+ "instruments": {
+  "master": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "m",
+      "type": "tempo",
+      "x": 40,
+      "y": 108,
+      "params": {
+       "bpm": 122,
+       "swing": 50,
+       "tpb": 8,
+       "volume": 1,
+       "limit": 0
+      }
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "x": 240,
+      "y": 226,
+      "params": {
+       "gain": 1
+      }
+     },
+     {
+      "id": "bus",
+      "type": "bus-in",
+      "x": 24,
+      "y": 158
+     }
+    ],
+    "connections": []
+   },
+   "noteColumns": 0,
+   "exposed": [
+    {
+     "node": "m",
+     "param": "bpm",
+     "label": "BPM",
+     "bits": 16
+    },
+    {
+     "node": "m",
+     "param": "swing",
+     "label": "Swg"
+    },
+    {
+     "node": "m",
+     "param": "tpb",
+     "label": "TPB"
+    },
+    {
+     "node": "m",
+     "param": "volume",
+     "label": "Vol"
+    }
+   ],
+   "commands": []
+  },
+  "code": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "out",
+      "type": "out",
+      "x": 200,
+      "y": 80,
+      "params": {
+       "gain": 0.5
+      }
+     }
+    ],
+    "connections": []
+   },
+   "noteColumns": 0,
+   "exposed": [],
+   "commands": [],
+   "live": true
+  },
+  "kick": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "pitchEnv",
+      "type": "env",
+      "params": {
+       "attack": 0.2,
+       "decay": 70,
+       "sustain": 0,
+       "release": 50,
+       "amount": 2.5
+      },
+      "x": 40,
+      "y": 60
+     },
+     {
+      "id": "osc",
+      "type": "osc",
+      "params": {
+       "wave": 0,
+       "reset": 1,
+       "phase": 0.25
+      },
+      "x": 210,
+      "y": 60
+     },
+     {
+      "id": "ampEnv",
+      "type": "env",
+      "params": {
+       "attack": 0.5,
+       "decay": 300,
+       "sustain": 0,
+       "release": 40
+      },
+      "x": 40,
+      "y": 160
+     },
+     {
+      "id": "vca",
+      "type": "gain",
+      "x": 380,
+      "y": 60
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.6
+      },
+      "x": 550,
+      "y": 60
+     }
+    ],
+    "connections": [
+     [
+      "pitchEnv.out",
+      "osc.fm"
+     ],
+     [
+      "osc.out",
+      "vca.in"
+     ],
+     [
+      "ampEnv.out",
+      "vca.cv"
+     ],
+     [
+      "vca.out",
+      "out.in"
+     ]
+    ]
+   },
+   "exposed": [
+    {
+     "node": "pitchEnv",
+     "param": "amount",
+     "label": "Pit"
+    },
+    {
+     "node": "pitchEnv",
+     "param": "decay",
+     "label": "PDc",
+     "scale": "log"
+    },
+    {
+     "node": "ampEnv",
+     "param": "decay",
+     "label": "Dec",
+     "scale": "log"
+    },
+    {
+     "node": "osc",
+     "param": "tune",
+     "label": "Tun"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "pitchEnv",
+     "param": "amount"
+    },
+    {
+     "id": 2,
+     "node": "pitchEnv",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 3,
+     "node": "ampEnv",
+     "param": "decay",
+     "scale": "log"
+    },
+    {
+     "id": 4,
+     "node": "osc",
+     "param": "tune"
+    },
+    {
+     "id": 5,
+     "node": "out",
+     "param": "gain"
+    }
+   ]
+  },
+  "hat": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "hat",
+      "type": "hat808",
+      "x": 40,
+      "y": 60
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.4
+      },
+      "x": 210,
+      "y": 60
+     }
+    ],
+    "connections": [
+     [
+      "hat.out",
+      "out.in"
+     ]
+    ]
+   },
+   "noteColumns": 0,
+   "triggers": [
+    {
+     "label": "Cl",
+     "note": 0
+    },
+    {
+     "label": "Op",
+     "note": 1
+    }
+   ],
+   "exposed": [
+    {
+     "node": "hat",
+     "param": "cdec",
+     "label": "CDc",
+     "scale": "log"
+    },
+    {
+     "node": "hat",
+     "param": "odec",
+     "label": "ODc",
+     "scale": "log"
+    },
+    {
+     "node": "hat",
+     "param": "tone",
+     "label": "Ton"
+    },
+    {
+     "node": "hat",
+     "param": "tune",
+     "label": "Tun"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "hat",
+     "param": "tune"
+    },
+    {
+     "id": 2,
+     "node": "hat",
+     "param": "tone"
+    },
+    {
+     "id": 3,
+     "node": "hat",
+     "param": "snap"
+    },
+    {
+     "id": 4,
+     "node": "hat",
+     "param": "level"
+    },
+    {
+     "id": 5,
+     "node": "hat",
+     "param": "cdec",
+     "scale": "log"
+    },
+    {
+     "id": 6,
+     "node": "hat",
+     "param": "odec",
+     "scale": "log"
+    },
+    {
+     "id": 7,
+     "node": "hat",
+     "param": "clvl"
+    },
+    {
+     "id": 8,
+     "node": "hat",
+     "param": "olvl"
+    },
+    {
+     "id": 9,
+     "node": "hat",
+     "param": "choke"
+    }
+   ]
+  },
+  "clap": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "clap",
+      "type": "clap",
+      "x": 40,
+      "y": 60
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.45
+      },
+      "x": 210,
+      "y": 60
+     }
+    ],
+    "connections": [
+     [
+      "clap.out",
+      "out.in"
+     ]
+    ]
+   },
+   "noteColumns": 0,
+   "triggers": [
+    {
+     "label": "Cl",
+     "note": 0
+    }
+   ],
+   "exposed": [
+    {
+     "node": "clap",
+     "param": "tone",
+     "label": "Ton",
+     "scale": "log"
+    },
+    {
+     "node": "clap",
+     "param": "tailDecay",
+     "label": "Tai",
+     "scale": "log"
+    },
+    {
+     "node": "clap",
+     "param": "bursts",
+     "label": "Bur"
+    },
+    {
+     "node": "clap",
+     "param": "spacing",
+     "label": "Spc"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "clap",
+     "param": "tone",
+     "scale": "log"
+    },
+    {
+     "id": 2,
+     "node": "clap",
+     "param": "q"
+    },
+    {
+     "id": 3,
+     "node": "clap",
+     "param": "bursts"
+    },
+    {
+     "id": 4,
+     "node": "clap",
+     "param": "spacing"
+    },
+    {
+     "id": 5,
+     "node": "clap",
+     "param": "burstDecay"
+    },
+    {
+     "id": 6,
+     "node": "clap",
+     "param": "tailDecay",
+     "scale": "log"
+    },
+    {
+     "id": 7,
+     "node": "clap",
+     "param": "tailLevel"
+    },
+    {
+     "id": 8,
+     "node": "clap",
+     "param": "spread"
+    },
+    {
+     "id": 9,
+     "node": "clap",
+     "param": "drive"
+    },
+    {
+     "id": 10,
+     "node": "clap",
+     "param": "level"
+    }
+   ]
+  },
+  "bass": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "subsynth",
+      "params": {
+       "cutoff": 600,
+       "res": 0.35
+      },
+      "x": 40,
+      "y": 60
+     },
+     {
+      "id": "poly",
+      "type": "voices",
+      "x": 210,
+      "y": 60
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.42
+      },
+      "x": 380,
+      "y": 60
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "out.in"
+     ]
+    ],
+    "voices": 6
+   },
+   "noteColumns": 3,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "cutoff",
+     "label": "Cut",
+     "scale": "log"
+    },
+    {
+     "node": "synth",
+     "param": "res",
+     "label": "Res"
+    },
+    {
+     "node": "synth",
+     "param": "fenv",
+     "label": "Env"
+    },
+    {
+     "node": "synth",
+     "param": "detune",
+     "label": "Det"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "cutoff",
+     "scale": "log"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "res"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "fenv"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "drive"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "glide"
+    }
+   ]
+  },
+  "pad": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "padsynth",
+      "x": 40,
+      "y": 60
+     },
+     {
+      "id": "poly",
+      "type": "voices",
+      "x": 210,
+      "y": 60
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.07
+      },
+      "x": 380,
+      "y": 60
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "out.in"
+     ]
+    ],
+    "voices": 6
+   },
+   "noteColumns": 3,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "bandwidth",
+     "label": "Bnd",
+     "scale": "log"
+    },
+    {
+     "node": "synth",
+     "param": "tilt",
+     "label": "Tlt"
+    },
+    {
+     "node": "synth",
+     "param": "width",
+     "label": "Wid"
+    },
+    {
+     "node": "synth",
+     "param": "motion",
+     "label": "Mot"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "bandwidth",
+     "scale": "log"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "spread"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "tilt"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "evenodd"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "width"
+    },
+    {
+     "id": 6,
+     "node": "synth",
+     "param": "motion"
+    },
+    {
+     "id": 7,
+     "node": "synth",
+     "param": "glide"
+    }
+   ]
+  },
+  "arp": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "subsynth",
+      "params": {
+       "cutoff": 2400
+      },
+      "x": 40,
+      "y": 60
+     },
+     {
+      "id": "poly",
+      "type": "voices",
+      "x": 210,
+      "y": 60
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "params": {
+       "gain": 0.26
+      },
+      "x": 380,
+      "y": 60
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "out.in"
+     ]
+    ],
+    "voices": 6
+   },
+   "noteColumns": 3,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "cutoff",
+     "label": "Cut",
+     "scale": "log"
+    },
+    {
+     "node": "synth",
+     "param": "res",
+     "label": "Res"
+    },
+    {
+     "node": "synth",
+     "param": "fenv",
+     "label": "Env"
+    },
+    {
+     "node": "synth",
+     "param": "detune",
+     "label": "Det"
+    }
+   ],
+   "commands": [
+    {
+     "id": 1,
+     "node": "synth",
+     "param": "cutoff",
+     "scale": "log"
+    },
+    {
+     "id": 2,
+     "node": "synth",
+     "param": "res"
+    },
+    {
+     "id": 3,
+     "node": "synth",
+     "param": "fenv"
+    },
+    {
+     "id": 4,
+     "node": "synth",
+     "param": "drive"
+    },
+    {
+     "id": 5,
+     "node": "synth",
+     "param": "glide"
+    }
+   ]
+  }
+ },
+ "samples": {},
+ "lanes": [
+  {
+   "id": "master",
+   "instrument": "master",
+   "patterns": {},
+   "placements": []
+  },
+  {
+   "id": "code",
+   "instrument": "code",
+   "patterns": {
+    "intro": {
+     "name": "intro",
+     "index": 0,
+     "code": "// intro: the pad alone, the hats coming in\nconst harmony = \"<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>\";\n\nconst pad = chord(harmony).sound(\"pad\").gain(0.7);\n\nconst hats = s(\"~ hat ~ hat ~ hat ~ [hat hat]\")\n  .velocity(\"0.3 0.5\").during(\"2-4\");\n",
+     "length": 128
+    },
+    "groove": {
+     "name": "groove",
+     "index": 1,
+     "code": "// the groove. Each const with a machine is a track:\n// s(\"...\") plays a machine, note(\"...\") plays notes on one.\nconst harmony = \"<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>\";\nconst full = \"2-8\";\n\nconst kick = s(\"kick*4\").gain(0.9);\n\nconst clap = s(\"~ clap ~ clap\").gain(0.7)\n  .during(full);\n\nconst hats = s(\"hat*8\").velocity(\"0.35 0.8 0.5 0.9\")\n  .swing(0.12).humanize(0.2);\n\nconst bass = note(\"<[c2 ~ c2 eb2] [ab1 ~ ab1 c2] [eb2 ~ g2 eb2] [bb1 ~ d2 f2]>*2\")\n  .sound(\"bass\").gate(0.6)\n  .cutoff(sine.range(300, 1600).slow(4));\n\nconst pad = chord(harmony).sound(\"pad\").gain(0.6);\n\nconst arp = chord(harmony).arp(16, \"updown\").transpose(12)\n  .sound(\"arp\").gate(0.4).velocity(\"0.6 0.9\")\n  .during(full);\n",
+     "length": 256
+    },
+    "brk": {
+     "name": "break",
+     "index": 2,
+     "code": "// the break: no kick, the arpeggio opens up\nconst harmony = \"<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>\";\n\nconst pad = chord(harmony).sound(\"pad\").gain(0.7);\n\nconst arp = chord(harmony).arp(16, \"up\").transpose(12)\n  .sound(\"arp\").gate(0.3)\n  .cutoff(saw.range(600, 5000).slow(4));\n\nconst bass = note(\"<c2 ab1 eb2 bb1>\").sound(\"bass\").gate(0.9);\n\nconst _hats = s(\"hat*16\");   // (a name starting with _ is muted)\n",
+     "length": 128
+    }
+   },
+   "placements": [
+    {
+     "puid": "intro",
+     "start": 0,
+     "length": 128
+    },
+    {
+     "puid": "groove",
+     "start": 128,
+     "length": 256
+    },
+    {
+     "puid": "brk",
+     "start": 384,
+     "length": 128
+    }
+   ]
+  },
+  {
+   "id": "kick",
+   "instrument": "kick",
+   "patterns": {},
+   "placements": []
+  },
+  {
+   "id": "hat",
+   "instrument": "hat",
+   "patterns": {},
+   "placements": []
+  },
+  {
+   "id": "clap",
+   "instrument": "clap",
+   "patterns": {},
+   "placements": []
+  },
+  {
+   "id": "bass",
+   "instrument": "bass",
+   "patterns": {},
+   "placements": []
+  },
+  {
+   "id": "pad",
+   "instrument": "pad",
+   "patterns": {},
+   "placements": []
+  },
+  {
+   "id": "arp",
+   "instrument": "arp",
+   "patterns": {},
+   "placements": []
+  }
+ ]
+}

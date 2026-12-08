@@ -6,6 +6,7 @@ import { renderSong, encodeWav } from '../../src/audio/export.js';
 import { parseProject } from '../../src/project/file.js';
 import { ensureMaster } from '../../src/instruments.js';
 import { prepareSong } from '../../src/seq/lane.js';
+import { livePayload, paramResolver } from '../../src/live/lanes.js';
 import { ensureGraph, cleanGraph } from '../../src/nodeseq/graphops.js';
 import { resolveNodeseq, metaSourcesOf, nodeseqMessage } from '../../src/nodeseq/resolve.js';
 import { ensurePool, slotsOf, sampleMessage, syncSamplerStereo } from '../../src/project/ops.js';
@@ -41,6 +42,10 @@ export function buildEngine(project, { solo = [], mute = [] } = {}) {
   engine.setMetaSources(metaSourcesOf(project));
   engine.setNodeseq(nodeseqMessage(project), resolveNodeseq(project, engine.registry));
   const keep = l => l.instrument === 'master' || (solo.length ? solo.includes(l.id) : !mute.includes(l.id));
+  // code lanes: their clips compiled into events, as the page does (src/live/)
+  const barTicks = Math.max(1, Math.round(project.song.beatsPerBar ?? 4)) * project.song.ticksPerBeat;
+  const resolve = paramResolver(project.instruments, engine.registry.slots, engine.registry.meta);
+  engine.liveOf = id => { const l = lanes.find(x => x.id === id); return l?.liveLane ? livePayload(l, { songLength: project.song.length, barTicks, instruments: project.instruments, resolve }) : null; };
   for (const { id, instrument, columns, pages, mask, auto } of lanes.filter(keep)) engine.setLane({ id, instrument, columns, pages, mask, auto });
   return { engine, lanes };
 }

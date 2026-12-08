@@ -10,6 +10,7 @@ import { metaColumns } from './metacolumns.js';
 // they follow whatever the graph exposes. Each column knows its first channel (ch).
 export function buildColumns(instrument, def, registry, instruments = {}) {
   if (def.meta) return finishColumns(metaColumns(instrument, def, registry, instruments));   // a meta machine: proxies of other instruments
+  if (def.live) return finishColumns([{ kind: 'spacer', token: 'spacer', key: 'live', label: 'code', short: 'code', long: 'code lane: Enter edits the clip' }]);   // a code lane: one column that holds nothing (its clips are code)
   const target = (node, param) => {
     const slot = registry.slots.get(`${instrument}.${node}.${param}`);
     if (slot === undefined) throw new Error(`"${instrument}" does not expose ${node}.${param}`);
@@ -190,6 +191,7 @@ export function prepareSong(song, instruments, registry) {
           while (taken.has(index)) index++;
           taken.add(index);
         }
+        if (instruments[src.instrument]?.live) return [puid, liveClip(p, index, puid)];   // a code lane: a clip of code
         return [puid, { name: p.name ?? puid, index, ...(p.color !== undefined ? { color: p.color } : {}), ...parsePattern(p.text, columns) }];
       })),
       placements: uniqueStarts(src.placements.map(p => ({ ...p }))),
@@ -197,6 +199,7 @@ export function prepareSong(song, instruments, registry) {
       offs: [...(src.offs ?? [])].filter(t => t < song.length).sort((a, b) => a - b),
       silenced: src.silenced === true,
       curves: structuredClone(src.curves ?? []),
+      ...(instruments[src.instrument]?.live ? { liveLane: true } : {}),   // a code lane (src/live/)
     };
     lane.rows = flattenLane(lane, columns, song.length);
     lane.pages = buildPages(lane.rows, columns);
@@ -204,6 +207,13 @@ export function prepareSong(song, instruments, registry) {
     buildAutomation(lane, registry, song.length);
     return lane;
   });
+}
+
+// A code lane's clip as the editor keeps it: its code, and one row per tick holding only the lane's spacer (so the arrangement and the
+// grid can treat it as a pattern).
+export function liveClip(p, index, puid) {
+  const length = Math.max(1, Math.round(Number(p.length ?? p.rows?.length) || 64));
+  return { name: p.name ?? puid, index, ...(p.color !== undefined ? { color: p.color } : {}), code: String(p.code ?? ''), length, rows: Array.from({ length }, () => ['|']) };
 }
 
 // A cell moved to a column of another width for the same parameter keeps its meaning:
@@ -250,7 +260,7 @@ export function rebuildInstrumentLanes(lanes, song, instruments, registry, instr
 // A new empty lane for an instrument (which must already be compiled).
 export function createLane(id, instrumentId, instruments, registry, length) {
   const columns = buildColumns(instrumentId, instruments[instrumentId], registry, instruments);
-  const lane = { id, instrument: instrumentId, columns, patterns: {}, placements: [], mutes: [], offs: [], curves: [] };
+  const lane = { id, instrument: instrumentId, columns, patterns: {}, placements: [], mutes: [], offs: [], curves: [], ...(instruments[instrumentId]?.live ? { liveLane: true } : {}) };
   lane.rows = flattenLane(lane, columns, length);
   lane.pages = buildPages(lane.rows, columns);
   writeMask(lane, length);

@@ -387,6 +387,31 @@
     #keys-float-body h3 { display: none; }
     #dock-grip { display: none; }
     body.sdock #pane-script:not([hidden]) #dock-grip { display: block; position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; }
+    /* the code lane editor beside the pattern grid (src/live/panel.js) */
+    #pane-patterns .pane-main:has(> #live-panel:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(26rem, 46%); grid-template-rows: auto auto 1fr; column-gap: .6rem; align-items: start; }
+    #pane-patterns .pane-main:has(> #live-panel:not([hidden])) > :not(#live-panel) { grid-column: 1; }
+    #live-panel { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; min-width: 0; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+    #live-panel[hidden] { display: none; }
+    #live-panel .lv-head { display: flex; gap: 1rem; justify-content: space-between; padding: .1rem .2rem; opacity: .75; }
+    #live-panel .lv-dirty { color: var(--accent); }
+    #live-panel .lv-box { position: relative; height: var(--view-h, 60vh); min-height: 14rem; background: var(--panel); border: 1px solid var(--line); }
+    #live-panel .lv-box:focus-within { outline: 1px solid var(--accent); }
+    #live-panel .lv-hl, #live-panel .lv-ta { position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: .5rem .6rem; font: inherit; tab-size: 2; white-space: pre; overflow: auto; border: 0; letter-spacing: 0; word-spacing: 0; }
+    #live-panel .lv-hl { pointer-events: none; overflow: hidden; color: color-mix(in srgb, var(--fg) 70%, var(--panel)); }
+    #live-panel .lv-ta { background: transparent; color: transparent; caret-color: var(--fg); resize: none; outline: none; z-index: 1; }
+    #live-panel .lv-ta::selection { background: color-mix(in srgb, var(--hi) 55%, transparent); }
+    #live-panel .lv-ta:disabled { cursor: default; }
+    #live-panel .lv-msg { min-height: 1.4em; padding: .2rem; opacity: .75; white-space: pre-wrap; }
+    #live-panel .lv-msg.lv-bad { color: var(--rec); opacity: 1; }
+    #live-panel .lv-keys { padding: .2rem; opacity: .6; font-size: 11px; }
+    #live-panel .lv-keys kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 .3em; font: inherit; }
+    #live-panel .lv-help { cursor: help; }
+    .lv-c { opacity: .5; font-style: italic; } .lv-k { opacity: .8; } .lv-f { font-weight: 700; } .lv-m { opacity: .8; } .lv-s { font-weight: 600; }
+    .lv-t0 { --t: #e8c547; } .lv-t1 { --t: #8fd14f; } .lv-t2 { --t: #3fc9b0; } .lv-t3 { --t: #4aa8f0; } .lv-t4 { --t: #9b8cf2; } .lv-t5 { --t: #e070c8; } .lv-t6 { --t: #f06a6a; } .lv-t7 { --t: #f0a050; }
+    .lv-b0 { --b: #e8c547; } .lv-b1 { --b: #8fd14f; } .lv-b2 { --b: #3fc9b0; } .lv-b3 { --b: #4aa8f0; } .lv-b4 { --b: #9b8cf2; } .lv-b5 { --b: #e070c8; } .lv-b6 { --b: #f06a6a; } .lv-b7 { --b: #f0a050; }
+    [class*="lv-t"] { color: color-mix(in srgb, var(--t) 80%, var(--fg)); }
+    .lv-on { background: color-mix(in srgb, var(--b) 70%, transparent); color: var(--panel); border-radius: 2px; }
+    .lv-err { text-decoration: underline wavy var(--rec); }
     #script-box { position: relative; max-width: 110ch; height: 52vh; margin: .3rem 0; background: var(--panel); border: 1px solid var(--line); }
     #script-hl, #script { position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: .5rem .6rem; font: 13px/1.4 ui-monospace, Consolas, monospace; tab-size: 2; white-space: pre; overflow: auto; border: 0; letter-spacing: 0; word-spacing: 0; }
     #script-hl { pointer-events: none; overflow: hidden; color: var(--fg); }
@@ -1666,7 +1691,7 @@
           <dt>Ctrl+C, X, V, A</dt><dd><b class="kw">copy</b>, cut, paste; select the whole lane. Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes</dd>
           <dt>Ctrl+B, Ctrl+E, Ctrl+L</dt><dd>start the <b class="kw">loop</b> at this row, end it with this row; Ctrl+L switches it off and on</dd>
           <dt>Space</dt><dd><b class="kw">write</b> the live value of the parameter under the cursor (the node setting, or what the song last set) into this cell, then move down a row; on notes, velocities and commands it does nothing</dd>
-          <dt>Enter</dt><dd><b class="kw">insert</b> a pattern</dd>
+          <dt>Enter</dt><dd><b class="kw">insert</b> a pattern. On a <b class="kw">code lane</b>: edit the clip under the cursor in the code panel beside the grid (a clip is put there first when there is none); in the code, Ctrl+Enter applies it and Esc comes back</dd>
           <dt>Z–M, Q–P</dt><dd><b class="kw">play</b> notes</dd>
           <dt>[ ]</dt><dd><b class="kw">octave</b></dd>
           <dt>1</dt><dd><b class="kw">note off</b></dd>

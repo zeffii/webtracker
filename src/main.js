@@ -103,6 +103,8 @@ import { createScratch, sendEdits } from './script/scratch.js';
 import { placementAt } from './seq/edit.js';
 import { renderIslands } from './project/islandrender.js';
 import { createPerfMeter } from './ui/perfmeter.js';
+import { livePayload, paramResolver, compiled as liveCompiled, starterCode, isLiveMachine } from './live/lanes.js';
+import { createLivePanel } from './live/panel.js';
 const perf = createPerfMeter();
 
 const engine = new Engine();
@@ -362,7 +364,7 @@ const view = createTrackerView({
   el: $('view'), statusEl: $('cursor'), undoEl: $('seq-undo'), transport: engine.transport, onToggle: togglePlay,
   onBack: () => tabs.show('arrange'),
   onRow: tick => { if (started) engine.playRow(tick); },
-  onMove: (lane, tick) => { seqView.goto(lane, tick); followLane(lane); help.update(project?.lanes?.[lane]); },
+  onMove: (lane, tick) => { seqView.goto(lane, tick); followLane(lane); help.update(project?.lanes?.[lane]); livePanel?.follow(); },
   onHelp: (lane, id) => help.show(project.lanes[lane], id),
   // Ctrl+Alt+Up / Down (nothing selected): one more or one fewer note column (a Note and a Vol) for the machine of the cursor lane
   onNoteColumns: (lane, dir) => {
@@ -380,6 +382,46 @@ const view = createTrackerView({
   readParam: slot => engine.registry.values[slot],
   onNote: (instrument, note, on, vel = 1) => { if (!started) return; if (on) engine.noteOn(instrument, note, vel); else engine.noteOff(instrument, note); },
 });
+// ---- Code lanes (src/live/): clips of code that play the other machines ----
+const barTicks = () => Math.max(1, Math.round(project?.song?.beatsPerBar ?? 4)) * (project?.song?.ticksPerBeat ?? 4);
+const liveMachines = () => new Set(Object.keys(project?.instruments ?? {}).filter(id => id !== 'master' && !isLiveMachine(project.instruments[id])));
+const liveResolve = () => paramResolver(project.instruments, engine.registry.slots, engine.registry.meta);
+// What the engine plays for a code lane (asked by engine.setLane for every lane it sends).
+engine.liveOf = id => {
+  const lane = project?.lanes?.find(l => l.id === id);
+  if (!lane?.liveLane) return null;
+  try { return livePayload(lane, { songLength: project.song.length, barTicks: barTicks(), instruments: project.instruments, resolve: liveResolve(), epoch: engine.registry.slots.size }); }
+  catch (err) { console.error(err); return null; }
+};
+const sendLane = l => engine.setLane({ id: l.id, instrument: l.instrument, columns: l.columns, pages: l.pages, mask: l.mask, auto: l.auto });
+function sendLiveLanes() { for (const l of project?.lanes ?? []) if (l.liveLane) sendLane(l); }
+const livePanel = createLivePanel({
+  host: $('pane-patterns').querySelector('.pane-main'),
+  context: () => {
+    const lane = project?.lanes?.[view.lane];
+    if (!lane?.liveLane) return null;
+    const placement = placementAt(lane, view.tick);
+    return { lane, placement, puid: placement?.puid ?? null, clip: placement ? lane.patterns[placement.puid] : null };
+  },
+  compile: (code, clip) => liveCompiled(code, { ticks: clip.rows?.length ?? clip.length, barTicks: barTicks(), machines: liveMachines(), resolve: liveResolve(), epoch: engine.registry.slots.size }),
+  apply: (lane, puid, code) => { lane.patterns[puid].code = code; sendLane(lane); songChanged(); },
+  insert: () => {
+    const li = view.lane, lane = project.lanes[li], bars = 4;
+    const puid = project.editor.insertPattern(li, view.tick, { rows: bars * barTicks() });
+    if (!puid) return false;
+    lane.patterns[puid].code = starterCode([...liveMachines()]);
+    sendLane(lane); seqView.draw?.(); view.draw?.();
+    return true;
+  },
+  playTick: () => (playing ? Atomics.load(engine.transport, 0) + (engine.transport[2] ?? 0) / 65536 : null),
+  back: () => $('view').focus(),
+});
+// Enter in the grid on a code lane edits the clip under the caret (or puts one there).
+$('view').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || !livePanel.shown) return;
+  if (livePanel.edit()) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
 // The sample lists of the pickers: every normal sample, and the tap slots that hold a take or that an instrument already
 // plays; the other tap slots are left out unless Config says to show them.
 const pickableSamples = () => {
@@ -390,7 +432,7 @@ const seqView = createSequenceView({
   follow: () => following,
   el: $('seq'), statusEl: $('seq-status'), undoEl: $('seq-undo'), listEl: $('seq-list'), transport: engine.transport, onToggle: togglePlay,
   onOpen: (lane, tick, { solo = false } = {}) => { if (!solo || !view.enterSolo(lane, tick)) view.goto(lane, tick); tabs.show('patterns'); },
-  onMove: (lane, tick) => { mixer.cursor(); view.goto(lane, tick); followLane(lane); help.update(project?.lanes?.[lane]); },
+  onMove: (lane, tick) => { mixer.cursor(); view.goto(lane, tick); followLane(lane); help.update(project?.lanes?.[lane]); livePanel?.follow(); },
   onParams: () => setFloat(true),
   onPopout: (li, t) => showPatternAt(li, t),
   instruments: () => listedInstruments(),
@@ -1374,6 +1416,7 @@ $('length').addEventListener('change', () => {
     for (const { id, instrument, columns, pages, mask, auto } of lanes) engine.setLane({ id, instrument, columns, pages, mask, auto });
     const editor = createEditor(lanes, data.song.length, { onLength: songLengthChanged });
     project = { song: data.song, instruments: project.instruments, samples: project.samples, lanes, editor };
+    sendLiveLanes();
     seqView.load({ lanes, song: data.song, editor });
     mixer.refresh();
     view.load({ lanes, song: data.song, editor });
@@ -1847,6 +1890,7 @@ function openProject({ song, instruments, samples }, { stay = false, instrument 
   for (const { id, instrument, columns, pages, mask, auto } of lanes) engine.setLane({ id, instrument, columns, pages, mask, auto });
   const editor = createEditor(lanes, song.length, { onLength: songLengthChanged });
   project = { song, instruments, samples, lanes, editor };
+  sendLiveLanes();
   patcher.load({ instruments });
   if (instrument in instruments) patcher.show(instrument);
   nsPush(); nsView?.load();
