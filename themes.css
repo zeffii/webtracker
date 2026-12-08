@@ -42,6 +42,12 @@ html[data-code-theme="bright"] :is(.code, .md pre) {
   --bg: #f6f7fa; --fg: #1d1f27; --panel: #d9dae0; --hi: #2f6fd0; --hi-fg: #ffffff; --field: #ffffff;
   --accent: hsl(210 70% 50%); --cc: #2a5db0; --line: #9a9ca8;
 }
+html[data-theme="grey"],
+html[data-code-theme="grey"] :is(.code, .md pre) {   /* between dark and bright: a mid grey with dark text */
+  color-scheme: light;
+  --bg: #a7aab0; --fg: #15171c; --panel: #979aa1; --hi: #2c5a96; --hi-fg: #ffffff; --field: #bcbfc4; --btn: #b3b6bb;
+  --accent: #1e5790; --cc: #173f78; --line: #6d7078;
+}
 html[data-theme="neon"],
 html[data-code-theme="neon"] :is(.code, .md pre) {   /* cyan and magenta on near black */
   color-scheme: dark;
@@ -100,6 +106,7 @@ html[data-code-theme] :is(.code, .md pre) { background: var(--panel); color: var
 :root { --pat-hue: 210; --pat-spread: 1; --pat-ds: 0%; --pat-dl: 0%; --pat-am: 1; }
 @media (prefers-color-scheme: dark) { html:is(:not([data-theme]), [data-theme="system"]) { --pat-ds: -15%; --pat-dl: -22%; --pat-am: 3; } }
 html[data-theme="dark"], html[data-theme="black"] { --pat-ds: -15%; --pat-dl: -22%; --pat-am: 3; }
+html[data-theme="grey"] { --pat-ds: -20%; --pat-dl: -8%; --pat-am: 1.6; }
 html[data-theme="ice"] { --pat-hue: 200; --pat-spread: .75; --pat-ds: -5%; }
 html[data-theme="neon"] { --pat-ds: 10%; --pat-dl: -17%; --pat-am: 1.5; }
 html[data-theme="amber"] { --pat-hue: 38; --pat-spread: .25; --pat-ds: 5%; --pat-dl: -22%; --pat-am: 1.5; }

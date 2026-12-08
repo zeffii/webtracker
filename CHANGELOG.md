@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 876 · 2026-12-08
+
+- New colour theme **grey**, between dark and bright: a mid grey with dark text.
+- The code lane editor's track colours lean toward the text colour, so they read on light themes too.
+
 ## 875 · 2026-12-08
 
 - **Code lanes**: a new machine kind, *Code lane* (Tools), whose patterns are clips of code instead of rows. A clip is placed and reused in the arrangement like a pattern and plays the other machines while it is placed. One cycle is one bar. Each `const` that holds a pattern with a machine is a track: `s("kick*4")` plays the machine kick, `note("c2 ~ eb2").sound("bass")` notes on bass, `chord("<C3:m9 Ab2:maj7>")` chords. Strings in the pattern language: `~` rest, `[a b]` one step, `<a b>` one per cycle, `*2` `/2`, `(3,8)` Euclidean, `?` sometimes, `@2` wider, `!2` twice, `,` layers. Then `.gain .velocity .gate .transpose .fast .slow .rev .every .during("4-12") .swing .humanize .arp(16, "updown")`, signals `sine saw tri square rand` with `.range(lo, hi)`, and any parameter of the machine by its name (`.cutoff(800)`, `.p("filt1.cutoff", saw.range(200, 2000).slow(8))`). A name starting with `_` mutes a track. Events land between ticks on their own sample.
