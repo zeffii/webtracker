@@ -18,7 +18,7 @@ const GROUPS = {
     ['Filter & EQ', ['filter', 'filterpro', 'twin', 'ladder', 'sweep', 'comb', 'vocoder', 'eq', 'exciter', 'dcblock', 'declick']],
     ['Dynamics', ['compressor', 'mbcomp', 'gate', 'transient', 'envfx']],
     ['Modulation', ['chorus', 'pogue', 'phaser', 'flanger', 'ensemble', 'rotary', 'gater', 'freqshift']],
-    ['Delay', ['delay', 'multitap', 'shiva', 'prismacanyon']],
+    ['Delay', ['delay', 'multitap', 'tapdelay', 'shiva', 'prismacanyon']],
     ['Space', ['reflect', 'headpan', 'haas', 'ringmod', 'sympathy', 'notepan']],
     ['Reverb', ['hall', 'plate', 'shimmer', 'urugraVerb', 'convolver']],
     ['Spectral', ['blur', 'specpan', 'kaleidoscope', 'hpss', 'bodyblur', 'specdyn', 'islands', 'xsynth', 'mosh']],

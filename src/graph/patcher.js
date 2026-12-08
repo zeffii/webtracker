@@ -33,6 +33,7 @@ import { createKaleidoscopeView } from './kaleidoscopeview.js';
 import { createReflectView } from './reflectview.js';
 import { createHeadView } from './headview.js';
 import { createHaasView } from './haasview.js';
+import { createTapDelayView } from './tapdelayview.js';
 import { createFilterProView } from './filterproview.js';
 import { createTwinView } from './twinview.js';
 import { createPogueView } from './pogueview.js';
@@ -957,7 +958,7 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
       items.splice(1, 0, sub(drum2View.el));
     }
     spaceView = null;
-    const SPACE = { reflect: createReflectView, headpan: createHeadView, haas: createHaasView, ringmod: createRingView, sympathy: createSympathyView, notepan: createNotePanView, filterpro: createFilterProView, twin: createTwinView, pogue: createPogueView, rotary: createRotaryView, ensemble: createEnsembleView };
+    const SPACE = { reflect: createReflectView, headpan: createHeadView, haas: createHaasView, tapdelay: createTapDelayView, ringmod: createRingView, sympathy: createSympathyView, notepan: createNotePanView, filterpro: createFilterProView, twin: createTwinView, pogue: createPogueView, rotary: createRotaryView, ensemble: createEnsembleView };
     if (SPACE[type.editor]) {   // the plan of the room, the head, the delay pulses, the sidebands or the strings, each live with its parameters
       const param = name => readLive(instId, node.id, name) ?? node.params?.[name] ?? type.params.find(p => p.name === name)?.def ?? 0;
       spaceView = SPACE[type.editor]({

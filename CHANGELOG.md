@@ -2,6 +2,12 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 877 · 2026-12-08
+
+- New machine **tapdelay** (Delay group): up to 8 taps, spaced in ticks (straight, dotted or triplet) or in ms, bunched early or late with shape.
+- Each tap is quieter (decay), darker (fade) and swings left or right (pingpong); the feedback runs through a low cut, a high cut and optional drive.
+- Its picture shows the taps and the echoes the feedback brings back; drag the ring for time and decay, the orange dots for the cuts.
+
 ## 876 · 2026-12-08
 
 - New colour theme **grey**, between dark and bright: a mid grey with dark text.
