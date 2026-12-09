@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 878 · 2026-12-09
+
+- The arrangement's sheet under the lane names stands apart from the panel around it: 10% lighter on light themes (grey, bright), 10% darker on dark ones.
+
 ## 877 · 2026-12-08
 
 - New machine **tapdelay** (Delay group): up to 8 taps, spaced in ticks (straight, dotted or triplet) or in ms, bunched early or late with shape.

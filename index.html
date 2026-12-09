@@ -608,8 +608,12 @@
     #seq-side .sw { width: 11px; height: 11px; margin: 0; }
     #view:focus, #seq:focus { outline: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }   /* the focus frame of the grids: only a hint */
     #seq { overflow-x: auto; line-height: 18px; isolation: isolate; }
+    /* the sheet under the lane names stands apart from what is around it: 10% lighter on a light theme, 10% darker on a dark one */
+    #seq { --sheet: light-dark(color-mix(in srgb, var(--panel) 90%, white), color-mix(in srgb, var(--panel) 90%, black)); background: linear-gradient(var(--panel) 18px, var(--sheet) 18px); }
+    #seq .r.hd { background: var(--panel); }
     #seq .t { position: relative; z-index: 2; }
-    #seq .sg { position: sticky; left: 0; z-index: 4; display: inline-block; width: var(--gw, auto); background: var(--panel); }   /* the tick numbers stay put when the lanes are scrolled sideways */
+    #seq .sg { position: sticky; left: 0; z-index: 4; display: inline-block; width: var(--gw, auto); background: var(--sheet); }   /* the tick numbers stay put when the lanes are scrolled sideways */
+    #seq .r.hd .sg { background: var(--panel); }
     #seq .pname { position: absolute; z-index: 5; pointer-events: none; white-space: pre; padding: 0 5px 0 4px; line-height: 18px; background: #0f1015; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }   /* the name of the pattern under the mouse or the caret */
     #seq .minimap { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
     #seq .r.k512 { position: relative; }
@@ -623,7 +627,7 @@
     #seq .hc.nr { width: var(--cwn, 7ch); }
     #seq .cell > i { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: block; }
     /* a pattern is one rect from its first row to its last; opaque, so one placed over another hides it */
-    #seq .L { background-color: var(--panel); background-image: linear-gradient(var(--c, transparent), var(--c, transparent)); }
+    #seq .L { background-color: var(--sheet); background-image: linear-gradient(var(--c, transparent), var(--c, transparent)); }
     /* each pattern is a rectangle with a one pixel outline; where the next one starts right below, its top line is the shared edge */
     #seq .L { --o: color-mix(in srgb, var(--fg) 22%, transparent); box-shadow: inset 1px 0 0 var(--o), inset -1px 0 0 var(--o); }
     #seq .L.st { box-shadow: inset 1px 0 0 var(--o), inset -1px 0 0 var(--o), inset 0 1px 0 var(--o); }

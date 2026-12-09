@@ -695,7 +695,7 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
       const dim = dimFilter(dimLevel(l));
       const text = l.silenced ? `<span class="silenced">${head}</span>` : dim ? `<span style="${dim}">${head}</span>` : head;
       return `<span class="hc${w < COLW ? ' nr' : ''}">${text}</span>`;   // a box as wide as the lane's cells, so the names stay above them
-    }).join('')}`)];
+    }).join('')}`, ' hd')];
 
     for (let r = top; r < Math.min(rows, top + rowCount); r++) {
       const t = r * CELL;
