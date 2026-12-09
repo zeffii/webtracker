@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 879 · 2026-12-09
+
+- The saturator's glyph sits in the middle of its tile (it was drawn off to the upper left).
+
 ## 878 · 2026-12-09
 
 - The arrangement's sheet under the lane names stands apart from the panel around it: 10% lighter on light themes (grey, bright), 10% darker on dark ones.
