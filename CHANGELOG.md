@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 884 · 2026-12-09
+
+- A sample's `slot` (its place in native Wax's sample list, which keeps gaps) is kept when a song is saved here.
+
 ## 883 · 2026-12-09
 
 - Samples: a **Trim start** button beside the length (also in the waveform's right-click menu) takes the silence off the start (below -60 dB), keeping a 1 ms fade-in before the sound; loops, slices and ranges move with it.

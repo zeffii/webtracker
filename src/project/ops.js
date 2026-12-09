@@ -9,7 +9,7 @@ import { buildPages, createLane, flattenLane, writeMask } from '../seq/lane.js';
 // project object { song, instruments, samples, lanes } so the page and the tests share them.
 
 // Everything a sample carries besides its audio.
-export const SAMPLE_KEYS = ['loopStart', 'loopEnd', 'loopOn', 'loopXfade', 'susStart', 'susEnd', 'susOn', 'susXfade', 'pingpong', 'susPingpong', 'panOn', 'volume', 'globalVolume', 'pan', 'slices', 'ranges', 'roll'];   // ranges: [start, end] frame pairs the range command plays, sorted by start then end   // roll: the piano roll annotation (pianoroll.js)
+export const SAMPLE_KEYS = ['loopStart', 'loopEnd', 'loopOn', 'loopXfade', 'susStart', 'susEnd', 'susOn', 'susXfade', 'pingpong', 'susPingpong', 'panOn', 'volume', 'globalVolume', 'pan', 'slices', 'ranges', 'roll', 'slot'];   // ranges: [start, end] frame pairs the range command plays, sorted by start then end   // roll: the piano roll annotation (pianoroll.js)   // slot: its place in native Wax's sample list (kept, so the numbers survive a save here)
 
 export function uniqueId(taken, base) {
   let id = base, i = 2;
