@@ -61,7 +61,7 @@ const TYPE_UNIT = {
   ladder: { cutoff: 'Hz', drive: '%', rate: 'Hz', depth: 'oct', mix: '%', phase: '%', keytrack: '%' },
   twin: { tilt: 'dB', tiltfreq: 'Hz', time1: 'ms', time2: 'ms', depth1: 'oct', depth2: 'oct', trigger: 'dB', cutoff1: 'Hz', cutoff2: 'Hz', res1: '%', res2: '%', blend: '%', detune: 'ct', transpose: 'st', lforate: 'Hz', fattack: 'ms', frelease: 'ms', drive: '%', noise: '%', feedback: '%', mix: '%', level: '' },
   filterpro: { cutoff: 'Hz', vowel: '', damp: '%', drive: '%', bias: '%', level: '' },
-  groove: { speed: ['33 rpm', '45 rpm', '78 rpm'], quality: ['standard', 'simulation'] },
+  groove: { speed: ['33 rpm', '45 rpm', '78 rpm'], quality: ['standard', 'simulation'], keep: ['off', 'on'] },
   duette: { vco2pitch: 'ct', cutoff: 'Hz', attack: 'ms', decay: 'ms', port: 'ms', slide: 'ms', tune: 'st' },
   squelch: { tune: 'st', cutoff: 'Hz', decay: 'ms', slide: 'ms', rel: 'ms' },
   combperc: { decay: 'ms', click: 'ms', tune: 'st', sweep: 'oct', sdec: 'ms' },

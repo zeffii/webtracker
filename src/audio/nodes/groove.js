@@ -9,7 +9,7 @@
 //   pops      now and then a loud pop with a low thump in it.
 //   surface   the steady hiss of the vinyl itself.
 //   rumble    the very low noise of the motor and the floor.
-// Rest: after 15 s of silence at the input the record's own noises (clicks, hiss, rumble) fade out over half a second and the node
+// Rest (unless `keep` is on): after 15 s of silence at the input the record's own noises (clicks, hiss, rumble) fade out over half a second and the node
 // stops working (its output is silence, so the instrument can sleep too); the first sound at the input wakes it, the noises fading
 // back in over 50 ms.
 // `mix` blends with the clean sound. `quality`: standard works at the normal sample rate; simulation works the stylus at four times it
@@ -18,7 +18,7 @@
 import { Oversampler, Delay } from './oversample.js';
 import { oversampleLatency } from '../latency.js';
 
-const SPEED = 0, WARP = 1, WEAR = 2, TRACING = 3, DUST = 4, SCRATCH = 5, STUCK = 6, POPS = 7, SURFACE = 8, RUMBLE = 9, MIX = 10, QUALITY = 11;
+const SPEED = 0, WARP = 1, WEAR = 2, TRACING = 3, DUST = 4, SCRATCH = 5, STUCK = 6, POPS = 7, SURFACE = 8, RUMBLE = 9, MIX = 10, QUALITY = 11, KEEP = 12;
 const RPM = [100 / 3, 45, 78];
 const MAX_VOICES = 14, BUF = 2048, MASK = BUF - 1;
 const REST_AFTER = 15, SILENT = 1e-5, FADE_OUT = 0.5, FADE_IN = 0.05;   // seconds of silence before resting, the level counted as silence, the fades
@@ -77,6 +77,7 @@ export default {
     { name: 'rumble', min: 0, max: 1, def: 0 },
     { name: 'mix', min: 0, max: 1, def: 1 },
     { name: 'quality', min: 0, max: 1, def: 0, int: true },   // standard, simulation
+    { name: 'keep', min: 0, max: 1, def: 0, int: true },      // off: rests after 15 s of silence at the input; on: keeps playing its noises
   ],
   create({ sampleRate: sr }) {
     const pole = fc => 1 - Math.exp(-2 * Math.PI * Math.min(fc, sr * 0.45) / sr);
@@ -97,15 +98,15 @@ export default {
     return {
       process(inputs, outputs, n, params, slots) {
         const [inL, inR] = inputs[0], [outL, outR] = outputs[0];
+        const g = k => params[slots[k]];
         let silent = true;
         for (let i = 0; i < n && silent; i++) silent = Math.abs(inL[i]) <= SILENT && Math.abs(inR[i]) <= SILENT;
-        quietFor = silent ? quietFor + n : 0;
+        quietFor = silent && Math.round(g(KEEP)) !== 1 ? quietFor + n : 0;   // (kept running: never counts as quiet)
         if (resting) {
-          if (silent) { outL.fill(0, 0, n); outR.fill(0, 0, n); return; }
-          resting = false;   // (level is 0: the noises fade back in)
+          if (silent && quietFor > 0) { outL.fill(0, 0, n); outR.fill(0, 0, n); return; }
+          resting = false;   // (level is 0: the noises fade back in; also when keep is switched on)
         }
         const levelTo = quietFor > REST_AFTER * sr ? 0 : 1, levelStep = levelTo ? 1 / (FADE_IN * sr) : 1 / (FADE_OUT * sr);
-        const g = k => params[slots[k]];
         const sim = Math.round(g(QUALITY)) === 1, kernel = K[sim ? 1 : 0];
         const rpm = RPM[Math.max(0, Math.min(2, Math.round(g(SPEED))))], turnStep = rpm / 60 / sr;
         const warp = g(WARP), wear = g(WEAR), tracing = g(TRACING), dust = g(DUST), scratch = g(SCRATCH), stuck = g(STUCK), pops = g(POPS);

@@ -845,6 +845,7 @@ const HINTS = {
     rumble: 'The very low noise of the motor and the floor. 0 skips it.',
     mix: 'Blend with the clean sound (delayed to match).',
     quality: 'standard works at the normal sample rate. simulation works the stylus at four times it and makes the clicks band-limited: less aliasing with loud, bright sounds, and a delay of about 30 samples (the clean sound is delayed to match).',
+    keep: 'off: after 15 s of silence at the input the noises fade out and the node rests until a sound comes in. on: the record keeps playing its noises with nothing coming in (a bed of crackle on its own).',
   },
   circuit: {
     algorithm: 'The order the stages run in. 0 slew, device, miller, bandwidth, loop, converter, noise, wire. 1 wire and band limit first. 2 device first, with the output fed back into it. 3 converter first. 4 noise in front, so the device shapes it. 5 the loop rings into the device.',

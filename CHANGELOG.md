@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 881 · 2026-12-09
+
+- Groove has a **keep** switch, off by default: switched on, the record keeps playing its noises with nothing coming in (a bed of crackle on its own) instead of resting after 15 s of silence.
+
 ## 880 · 2026-12-09
 
 - Groove rests: after 15 s of silence at its input, its record noises (clicks, hiss, rumble) fade out over half a second and it stops working, so the instrument can sleep too. The first sound at the input wakes it, the noises fading back in over 50 ms.
