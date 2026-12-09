@@ -54,9 +54,23 @@ const SPEC = [
   { name: 'vibPhase', min: 0, max: 65535, def: 65535, int: true },     // every note starts its vibrato at this phase (XXYY of a turn); FFFF: free running
   { name: 'vibSync', min: 0, max: 65535, def: 0, int: true },          // sets the vibrato phase now
   { name: 'range', min: 0, max: 65535, def: 65535, int: true },        // play one of the sample's ranges (the sampler's F1): its start to its end, no loops; 65535 off
+  // The sampler's volume slides, on top of the IT volume (they multiply it). XXYY: XX the time in subticks (or 10 ms steps for the Ms
+  // ones), YY the amount; a new note takes the one that is set, and one written while a note plays slides it.
+  { name: 'volLin', min: 0, max: 65535, def: 0, int: true },           // a straight slide to the level YY/40 (40 is the note's own level)
+  { name: 'volLog', min: 0, max: 65535, def: 0, int: true },           // the same, even in dB
+  { name: 'volDown', min: 0, max: 65535, def: 0, int: true },          // down by YY dB, even in dB
+  { name: 'volUp', min: 0, max: 65535, def: 0, int: true },            // up by YY dB
+  { name: 'volFineDown', min: 0, max: 65535, def: 0, int: true },      // down by YY/256 dB
+  { name: 'volFineUp', min: 0, max: 65535, def: 0, int: true },        // up by YY/256 dB
+  { name: 'volDownMs', min: 0, max: 65535, def: 0, int: true },        // as volDown, over 10 * XX milliseconds
+  { name: 'volUpMs', min: 0, max: 65535, def: 0, int: true },
+  { name: 'volFineDownMs', min: 0, max: 65535, def: 0, int: true },
+  { name: 'volFineUpMs', min: 0, max: 65535, def: 0, int: true },
 ];
 const RANGE_FADE = 0.002;   // seconds: a range's end fades out over this, finishing at the end
 const PORT_NAMES = ['portDown', 'portUp', 'portFineDown', 'portFineUp'];
+const VOL_NAMES = ['volLin', 'volLog', 'volDown', 'volUp', 'volFineDown', 'volFineUp', 'volDownMs', 'volUpMs', 'volFineDownMs', 'volFineUpMs'];
+const VOL_FLOOR = 1e-6;   // a slide to nothing stops at -120 dB, as the sampler's
 const P = {};
 SPEC.forEach((s, i) => { P[s.name] = i; });
 
@@ -163,7 +177,7 @@ export default {
     let envOverride = [true, true, true];   // volume, panning and pitch envelopes on (S77 to S7C)
     // the pitch commands (read at the start of every block)
     let subdivide = 6, glideTime = 0, vibInc = 0, vibDepthSt = 0, vibWaveNo = 0, vibFree = 0, lastVibSync = NaN;
-    const lastPort = new Float64Array(PORT_NAMES.length);
+    const lastPort = new Float64Array(PORT_NAMES.length), lastVolSlide = new Float64Array(VOL_NAMES.length);
 
     const newVoice = () => ({
       active: false, slot: -1, pos: 0, dir: 1, note: C5, ins: -1, period: 0, outPeriod: 0, target: 0,
@@ -171,6 +185,7 @@ export default {
       volEnvPos: 0, panEnvPos: 0, pitEnvPos: 0, autoPos: 0, autoAmp: 0, cut: 127, res: 0, envVol: 64, envPan: 32, envMod: 0, pitchOff: 0, autoDelta: 0,
       fg: 1, fb0: 0, fb1: 0, filterOn: false, y: [0, 0, 0, 0],
       bend: 1, portLeft: 0, portMul: 1, vibPh: 0, fresh: false,   // the pitch commands: a pitch factor, its slide, the vibrato's phase, a note not yet seen by them
+      volMul: 1, vsKind: 0, vsLeft: 0, vsStep: 0,   // the volume slides: a level factor, how it moves (1 by adding, 2 by multiplying), for how many more samples, by what
       rangeStart: 0, rangeEnd: -1,   // playing a range: where it starts and ends (frames of the slot); rangeEnd -1 when not
     });
     let uidCounter = 0, watchLeft = 0, sinceReport = 0;   // a number for each note, and the playhead report (sent only while a panel is watching)
@@ -206,6 +221,16 @@ export default {
       v.portLeft = Math.max(1, Math.round(t / subdivide * (clock?.tickSamples ?? 0)));
       v.portMul = Math.pow(2, semis / 12 / v.portLeft);
     };
+    // A volume slide on voice v: kind is the index in VOL_NAMES, value XXYY (as the sampler's)
+    const startVolSlide = (v, kind, value) => {
+      const t = (value >> 8) & 255, a = value & 255, cur = Math.max(VOL_FLOOR, v.volMul);
+      const n = Math.max(1, Math.round(kind >= 6 ? t * 0.01 * sampleRate : t / subdivide * (clock?.tickSamples ?? 0)));   // the Ms ones: 10 * t milliseconds
+      v.vsLeft = n;
+      if (kind === 0) { v.vsKind = 1; v.vsStep = (a / 64 - v.volMul) / n; return; }
+      const k = kind >= 6 ? kind - 4 : kind, down = k === 2 || k === 4, fine = k >= 4;   // the Ms kinds are the same slides with another unit of time
+      const target = k === 1 ? Math.max(VOL_FLOOR, a / 64) : cur * Math.pow(10, (down ? -1 : 1) * (fine ? a / 256 : a) / 20);
+      v.vsKind = 2; v.vsStep = Math.pow(Math.max(VOL_FLOOR, target) / cur, 1 / n);
+    };
     // portTo: the host voice keeps sounding and bends from where it is to the new note's pitch over the glide time
     const glideTo = n => {
       const [, played] = slotFor(curIns, n);
@@ -220,14 +245,21 @@ export default {
     // After the tick: a new note takes the slide that is set and its vibrato phase; a slide written while a note plays slides it
     const pitchCommands = (params, slots) => {
       const values = PORT_NAMES.map(name => { const x = params[slots[P[name]]]; return Number.isFinite(x) ? Math.floor(x) : 0; });
+      const volValues = VOL_NAMES.map(name => { const x = params[slots[P[name]]]; return Number.isFinite(x) ? Math.floor(x) : 0; });
       if (host.fresh) {
         host.fresh = false;
         const k = values.findIndex(x => x > 0);
         if (k >= 0) startPort(host, k, values[k]);
+        const kv = volValues.findIndex(x => x > 0);
+        if (kv >= 0) startVolSlide(host, kv, volValues[kv]);
         const ph = Math.floor(params[slots[P.vibPhase]]);
         host.vibPh = Number.isFinite(ph) && ph < 65535 ? ph / 65536 : vibFree;
-      } else if (host.active) values.forEach((x, k) => { if (x !== lastPort[k] && x > 0) startPort(host, k, x); });
+      } else if (host.active) {
+        values.forEach((x, k) => { if (x !== lastPort[k] && x > 0) startPort(host, k, x); });
+        volValues.forEach((x, k) => { if (x !== lastVolSlide[k] && x > 0) startVolSlide(host, k, x); });
+      }
       values.forEach((x, k) => { lastPort[k] = x; });
+      volValues.forEach((x, k) => { lastVolSlide[k] = x; });
     };
     const readPitchSettings = (params, slots) => {
       const get = (name, def) => { const x = params[slots[P[name]]]; return Number.isFinite(x) ? x : def; };
@@ -586,7 +618,8 @@ export default {
       const I = instrumentOf(v);
       const pitch = clampPeriod(v.outPeriod - v.pitchOff + (v.autoDelta ? (linear ? -v.autoDelta : v.autoDelta) : 0));
       const inc = rateOf(pitch, linear) / sampleRate;
-      let bend = v.bend, portLeft = v.portLeft, vibPh = v.vibPh;
+      let bend = v.bend, portLeft = v.portLeft, vibPh = v.vibPh, volMul = v.volMul, vsLeft = v.vsLeft;
+      const vsKind = v.vsKind, vsStep = v.vsStep;
       const fadeSamples = RANGE_FADE * sampleRate;
       const portMul = v.portMul;
       let pan = v.pan + (I ? (v.note - I.ppc) * I.pps / 8 : 0);
@@ -636,7 +669,8 @@ export default {
         const s = sl;
         v.gain += (goal - v.gain) * 0.02;
         if (v.cutting && v.gain < CUT_QUIET) { v.active = false; break; }
-        let l = s * v.gain * gl, r = sr2 * v.gain * gr;
+        if (vsLeft > 0) { volMul = vsKind === 1 ? Math.max(0, volMul + vsStep) : volMul * vsStep; vsLeft--; }
+        let l = s * v.gain * volMul * gl, r = sr2 * v.gain * volMul * gr;
         if (ranged) {   // the range's end: a short fade that finishes on it
           const fade = Math.min(1, (v.rangeEnd - p) / Math.max(1e-9, inc * bend * fadeSamples));
           l *= fade; r *= fade;
@@ -651,7 +685,7 @@ export default {
         p += step * v.dir;
         if (portLeft > 0) { bend *= portMul; portLeft--; }
       }
-      v.pos = p; v.bend = bend; v.portLeft = portLeft; v.vibPh = vibPh;
+      v.pos = p; v.bend = bend; v.portLeft = portLeft; v.vibPh = vibPh; v.volMul = volMul; v.vsLeft = vsLeft;
     };
 
     // A slot is a proxy of a bank sample: it takes the sample's loops as they are, unless the node's own settings for the slot

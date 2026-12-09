@@ -6560,6 +6560,29 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.ok(play(false) > 0, 'a plain IT channel plays the left side to both');
     assert.ok(play(true) < 0, 'IT 3 plays the right side to the right output');
   }
+  // the sampler's volume slides on the IT channels: down 12 dB (a quarter of the level), up, and an even-in-dB slide to a level
+  {
+    const { default: itchan } = await import('../src/audio/nodes/itchan.js');
+    const level = set => {
+      const clock = { playing: true, tickId: 0, tickSamples: 882, stamps: new Float32Array(8) };
+      const node = itchan.create({ sampleRate: sr, clock, data: {} });
+      node.message({ type: 'sample', slot: 0, data: Float32Array.from({ length: 64 }, (_, i) => (i % 16 < 8 ? 0.8 : -0.8)), rate: 8363, loopStart: 0, loopEnd: 64 });
+      const params = Float64Array.from(itchan.params, q => q.def), slots = itchan.params.map((_, i) => i);
+      for (const [name, value] of Object.entries(set)) params[itchan.params.findIndex(q => q.name === name)] = value;
+      node.note({ type: 'noteOn', note: 72 });
+      const L = new Float32Array(882), R = new Float32Array(882); let sum = 0;
+      for (let t = 1; t <= 8; t++) { clock.tickId = t; clock.stamps[2] = t; L.fill(0); R.fill(0); node.process([], [[L, R]], 882, params, slots); if (t === 8) for (let i = 0; i < 882; i++) sum += L[i] * L[i]; }
+      return Math.sqrt(sum / 882);
+    };
+    const steady = level({});
+    const near = (a, b, what) => assert.ok(Math.abs(a / b - 1) < 0.05, `${what} (${(a / steady).toFixed(3)})`);
+    near(level({ volDown: 0x060C }), steady / 3.981, 'volDown 060C: 12 dB down over a tick');
+    near(level({ volUp: 0x0606 }), steady * 1.995, 'volUp 0606: 6 dB up');
+    near(level({ volLog: 0x0620 }), steady / 2, 'volLog 0620: to half the level');
+    near(level({ volLin: 0x0610 }), steady / 4, 'volLin 0610: to a quarter of the level');
+    near(level({ volFineDown: 0x0600 + 128 }), steady / 1.059, 'volFineDown 0680: half a dB down');
+    near(level({ volDownMs: 0x020C }), steady / 3.981, 'volDownMs 020C: 12 dB down over 20 ms');
+  }
   // the Off column: a fraction of the sample, or with the block count an exact frame (as the sampler's)
   {
     const { default: itchan } = await import('../src/audio/nodes/itchan.js');

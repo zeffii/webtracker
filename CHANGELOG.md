@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 882 · 2026-12-09
+
+- IT and IT 3 channels get the sampler's volume slides, on top of the IT volume, with the sampler's command numbers: 18 straight to a level, 19 the same even in dB, 1A/1B down/up by YY dB, 1C/1D the fine ones (YY/256 dB), 90-93 the same with the time in 10 ms steps. Existing IT lanes get them where the command id is free.
+
 ## 881 · 2026-12-09
 
 - Groove has a **keep** switch, off by default: switched on, the record keeps playing its noises with nothing coming in (a bed of crackle on its own) instead of resting after 15 s of silence.
