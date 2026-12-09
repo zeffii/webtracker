@@ -9,6 +9,9 @@
 //   pops      now and then a loud pop with a low thump in it.
 //   surface   the steady hiss of the vinyl itself.
 //   rumble    the very low noise of the motor and the floor.
+// Rest: after 15 s of silence at the input the record's own noises (clicks, hiss, rumble) fade out over half a second and the node
+// stops working (its output is silence, so the instrument can sleep too); the first sound at the input wakes it, the noises fading
+// back in over 50 ms.
 // `mix` blends with the clean sound. `quality`: standard works at the normal sample rate; simulation works the stylus at four times it
 // (less aliasing in the distortion, which matters with loud, bright sounds) and makes the clicks band-limited; it delays the sound by
 // the oversampling's filters, and the clean sound is delayed to match.
@@ -18,6 +21,7 @@ import { oversampleLatency } from '../latency.js';
 const SPEED = 0, WARP = 1, WEAR = 2, TRACING = 3, DUST = 4, SCRATCH = 5, STUCK = 6, POPS = 7, SURFACE = 8, RUMBLE = 9, MIX = 10, QUALITY = 11;
 const RPM = [100 / 3, 45, 78];
 const MAX_VOICES = 14, BUF = 2048, MASK = BUF - 1;
+const REST_AFTER = 15, SILENT = 1e-5, FADE_OUT = 0.5, FADE_IN = 0.05;   // seconds of silence before resting, the level counted as silence, the fades
 
 const makeRand = seed => () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
 
@@ -88,10 +92,19 @@ export default {
     let w = 0, turn = 0, prevTurn = 0, depth = 0;
     const kept = [];   // scratches that may come round again: { at: position in the turn, amp }
     const latency = Math.round(oversampleLatency(4));
+    let quietFor = 0, level = 1, resting = false;   // samples of silence at the input; how loud the record's own noises are (0..1)
 
     return {
       process(inputs, outputs, n, params, slots) {
         const [inL, inR] = inputs[0], [outL, outR] = outputs[0];
+        let silent = true;
+        for (let i = 0; i < n && silent; i++) silent = Math.abs(inL[i]) <= SILENT && Math.abs(inR[i]) <= SILENT;
+        quietFor = silent ? quietFor + n : 0;
+        if (resting) {
+          if (silent) { outL.fill(0, 0, n); outR.fill(0, 0, n); return; }
+          resting = false;   // (level is 0: the noises fade back in)
+        }
+        const levelTo = quietFor > REST_AFTER * sr ? 0 : 1, levelStep = levelTo ? 1 / (FADE_IN * sr) : 1 / (FADE_OUT * sr);
         const g = k => params[slots[k]];
         const sim = Math.round(g(QUALITY)) === 1, kernel = K[sim ? 1 : 0];
         const rpm = RPM[Math.max(0, Math.min(2, Math.round(g(SPEED))))], turnStep = rpm / 60 / sr;
@@ -111,6 +124,7 @@ export default {
         for (let i = 0; i < n; i++) {
           prevTurn = turn; turn += turnStep; if (turn >= 1) turn -= 1;
           depth += (depthTo - depth) * 0.002;   // eased, so moving the knob does not click
+          level = levelTo ? Math.min(1, level + levelStep) : Math.max(0, level - levelStep);
           let swing = 0;
           if (depth > 1e-4) swing = Math.sin(2 * Math.PI * turn) * 0.75 + Math.sin(4 * Math.PI * turn + 0.7) * 0.25;
           const mean = 2 + depth, d = mean + depth * swing;
@@ -139,32 +153,32 @@ export default {
             if (sim) y[c] = tracing > 0 ? over[c].run(y[c], curve) : latDelay[c].push(y[c], latency);
             else if (tracing > 0) y[c] = curve(y[c]);
             // the things the groove adds
-            if (dustP > 0 && rand[c]() < dustP) { const e = -Math.log(Math.max(1e-6, rand[c]())); clicks[c].add(kernel.dust, (rand[c]() < 0.5 ? -1 : 1) * dustAmp * Math.min(6, 0.4 + e)); }
+            if (dustP > 0 && rand[c]() < dustP) { const e = -Math.log(Math.max(1e-6, rand[c]())); clicks[c].add(kernel.dust, (rand[c]() < 0.5 ? -1 : 1) * dustAmp * Math.min(6, 0.4 + e) * level); }
             if (scratchP > 0 && rand[c]() < scratchP) {
-              const a = (rand[c]() < 0.5 ? -1 : 1) * scratchAmp * (0.4 + rand[c]());
+              const a = (rand[c]() < 0.5 ? -1 : 1) * scratchAmp * (0.4 + rand[c]()) * level;
               clicks[c].add(kernel.scratch, a);
               if (stuck > 0 && c === 0) { if (kept.length >= 3) kept.shift(); kept.push({ at: turn, amp: a }); }
             }
-            if (popP > 0 && rand[c]() < popP) clicks[c].add(kernel.pop, (rand[c]() < 0.5 ? -1 : 1) * popAmp * (0.5 + rand[c]()));
+            if (popP > 0 && rand[c]() < popP) clicks[c].add(kernel.pop, (rand[c]() < 0.5 ? -1 : 1) * popAmp * (0.5 + rand[c]()) * level);
             if (clicks[c].live) y[c] += clicks[c].next();
             if (hissGain > 0) {
               const white = rand[c]() * 2 - 1;
               st.hiss[c] += (white - st.hiss[c]) * hissA;
               st.hissHp[c] += (st.hiss[c] - st.hissHp[c]) * hissHpA;
-              y[c] += (st.hiss[c] - st.hissHp[c]) * hissGain * 2;
+              y[c] += (st.hiss[c] - st.hissHp[c]) * hissGain * 2 * level;
             }
           }
           // a scratch that comes round again: when the turn passes where it began
           if (stuck > 0 && kept.length) {
             for (const k of kept) {
               const passed = prevTurn <= turn ? (k.at > prevTurn && k.at <= turn) : (k.at > prevTurn || k.at <= turn);
-              if (passed && randShared() < stuck) { clicks[0].add(kernel.scratch, k.amp); clicks[1].add(kernel.scratch, k.amp * 0.9); }
+              if (passed && randShared() < stuck) { clicks[0].add(kernel.scratch, k.amp * level); clicks[1].add(kernel.scratch, k.amp * 0.9 * level); }
             }
           }
           if (rumGain > 0) {
             st.rum1 += ((randShared() * 2 - 1) - st.rum1) * rumA;
             st.rum2 += (st.rum1 - st.rum2) * rumA;
-            const r = st.rum2 * rumGain;
+            const r = st.rum2 * rumGain * level;
             y[0] += r; y[1] += r;
           }
           // mix with the clean sound, lined up with it
@@ -172,6 +186,12 @@ export default {
             const clean = sim ? dryDelay[c].push(dryAt[c], latency) : dryAt[c];
             out[c][i] = clean + (y[c] - clean) * mix;
           }
+        }
+        // the noises are gone and nothing rings: rest until the input sounds again (the memories cleared, so it starts clean)
+        if (levelTo === 0 && level === 0 && !clicks[0].live && !clicks[1].live) {
+          resting = true;
+          ring[0].fill(0); ring[1].fill(0); kept.length = 0;
+          st.lp1.fill(0); st.lp2.fill(0); st.hiss.fill(0); st.hissHp.fill(0); st.sideLp = 0; st.rum1 = 0; st.rum2 = 0;
         }
       },
     };

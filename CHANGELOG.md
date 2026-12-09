@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 880 · 2026-12-09
+
+- Groove rests: after 15 s of silence at its input, its record noises (clicks, hiss, rumble) fade out over half a second and it stops working, so the instrument can sleep too. The first sound at the input wakes it, the noises fading back in over 50 ms.
+
 ## 879 · 2026-12-09
 
 - The saturator's glyph sits in the middle of its tile (it was drawn off to the upper left).
