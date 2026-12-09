@@ -613,7 +613,7 @@ const firstSound = x => x.findIndex(v => Math.abs(v) > 1e-9);
   // layout: time runs down, lanes are columns
   view.goto(0, 0);
   view.draw();
-  const rows = el.innerHTML.split('<div class="r">').slice(1);
+  const rows = el.innerHTML.split(/<div class="r(?: hd)?">/).slice(1);
   assert.ok(rows[0].includes('&lt;b&gt;x&lt;/b&gt;'), 'lane names are the column headers');
   assert.ok(/^<span class="sg"> (<span[^>]*>)?0000/.test(rows[1]) && rows[2].startsWith('<span class="sg"> 0016'), 'one row per 16 ticks, counting down');
   assert.ok(rows[0].startsWith('<span class="sg">'), 'the tick column is its own sticky box, so it stays in view when scrolled sideways');
@@ -626,7 +626,7 @@ const firstSound = x => x.findIndex(v => Math.abs(v) > 1e-9);
   view.goto(0, 5); press('ArrowDown'); assert.deepEqual(moves.at(-1), [0, 16], 'the cursor sits on a row start');
   // two patterns start in the second row of the lead lane (an arp at 16 and a fill at 28): marked with a +
   view.goto(0, 16); view.draw();
-  assert.ok(/\+<\/span>/.test(el.innerHTML.split('<div class="r">')[3]), 'a row with several starts is marked');
+  assert.ok(/\+<\/span>/.test(el.innerHTML.split(/<div class="r(?: hd)?">/)[3]), 'a row with several starts is marked');
 }
 
 // 25. The two views follow each other: moving in one reports the position for the other.
