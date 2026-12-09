@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 885 · 2026-12-09
+
+- The pattern editor's rows sit on the same sheet as the arrangement's: 10% lighter than the panel on light themes (grey, bright), 10% darker on dark ones; the lane names and column heads stay on the panel.
+
 ## 884 · 2026-12-09
 
 - A sample's `slot` (its place in native Wax's sample list, which keeps gaps) is kept when a song is saved here.

@@ -802,7 +802,10 @@
     .cv .badge text { fill: var(--hi-fg); }
     .playline { position: absolute; left: 0; height: 0; border-top: 1px solid rgba(255, 70, 70, .8); box-shadow: 0 0 4px rgba(255, 70, 70, .5); pointer-events: none; z-index: 3; }
     #view { overflow-x: auto; --ink: 76%; color: color-mix(in srgb, var(--fg) var(--ink), var(--panel)); }   /* the plain rows: a little softer than full black */
-    #view .g { position: sticky; left: 0; display: inline-block; background: var(--panel); }   /* the tick numbers stay put when scrolled sideways */
+    #view .g { position: sticky; left: 0; display: inline-block; background: var(--sheet); }   /* the tick numbers stay put when scrolled sideways */
+    /* the rows on the sheet, as the arrangement's: 10% lighter than the panel on a light theme, 10% darker on a dark one; the heads stay on the panel */
+    #view { --sheet: light-dark(color-mix(in srgb, var(--panel) 90%, white), color-mix(in srgb, var(--panel) 90%, black)); background: var(--sheet); }
+    #view .ln.hd, #view .ln.hd .g { background: var(--panel); }
     #view .cell { background: color-mix(in srgb, var(--hi) 25%, transparent); }
     #view .cc { color: var(--cc); }
     #meta-editor { padding: 6px 8px; font-size: 13px; }

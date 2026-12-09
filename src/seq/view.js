@@ -949,7 +949,7 @@ export function createTrackerView({ showMenu = (e, items) => showContextMenu(e, 
   const paintLines = lines => {
     if (!real) { const html = lines.join('\n'); if (html !== painted) { el.innerHTML = html; painted = html; } return; }
     if (!rowEls.length && el.childNodes.length) el.textContent = '';
-    while (rowEls.length < lines.length) { const d = document.createElement('div'); d.className = 'ln'; el.appendChild(d); rowEls.push(d); rowHtml.push(null); }
+    while (rowEls.length < lines.length) { const d = document.createElement('div'); d.className = rowEls.length < 2 ? 'ln hd' : 'ln'; el.appendChild(d); rowEls.push(d); rowHtml.push(null); }   // (hd: the lane names and the column heads, on the panel; the rows on the sheet)
     while (rowEls.length > lines.length) { el.removeChild(rowEls.pop()); rowHtml.pop(); }
     reuseMovedRows(lines);
     for (let i = 0; i < lines.length; i++) if (rowHtml[i] !== lines[i]) { rowEls[i].innerHTML = lines[i]; rowHtml[i] = lines[i]; }
