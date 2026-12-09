@@ -39,6 +39,8 @@ export function copyRange(s, range) {
   return { data: s.data.slice(from, to), ...(s.right ? { right: s.right.slice(from, to) } : {}) };
 }
 
+const TRIM_FLOOR = 0.001;   // -60 dB: quieter than this counts as silence when trimming the start
+
 export const TOOLS = {
   // puts a clip into the sample at frame `at`. 'insert' opens a gap for it (the sample grows; loops, markers and the sustain loop after
   // that point move along, and a loop that surrounds it gets longer); 'overwrite' replaces the frames it lands on (growing the end if it
@@ -91,6 +93,18 @@ export const TOOLS = {
     if (s.slices) s.slices = [...new Set(s.slices.filter(p => p < from || p >= to).map(p => (p >= to ? p - (to - from) : p)))];
     if (s.slices && !s.slices.length) delete s.slices;
     remapRanges(s, p => (p <= from ? p : p >= to ? p - (to - from) : from));
+  },
+  // takes the silence off the start (below -60 dB in both channels), keeping a millisecond before the sound that fades in from nothing,
+  // so the start does not click. Loops, markers and ranges move along with the sound.
+  trimStart(s) {
+    const n = s.data.length, sides = channels(s);
+    let first = 0;
+    while (first < n && sides.every(c => Math.abs(c[first]) <= TRIM_FLOOR)) first++;
+    if (first >= n) throw new Error('The sample is silent.');
+    const lead = Math.min(first, Math.round(s.rate * 0.001)), from = first - lead;
+    if (from <= 0) throw new Error('Nothing to trim: the sound starts at the first frame.');
+    TOOLS.cut(s, { from: 0, to: from });
+    for (const c of channels(s)) for (let i = 0; i < lead; i++) c[i] *= i / lead;
   },
   // sets the sample's ranges (the list is cleaned: see cleanRanges)
   ranges(s, _range, list) {

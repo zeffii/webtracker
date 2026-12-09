@@ -1590,6 +1590,7 @@ const waveform = createWaveformView({
       { label: 'Fade in', hint: `Shift+I · ${scope}`, run: edit('fadeIn') },
       { label: 'Fade out', hint: `Shift+O · ${scope}`, run: edit('fadeOut') },
       { label: 'Remove DC offset', hint: `Shift+D · ${scope}`, run: edit('removeDc') },
+      { label: 'Trim silence at the start', hint: 'whole sample', run: edit('trimStart') },
       { label: 'Bake loop crossfades', hint: 'Shift+B', run: edit('bakeCrossfade') },
       { separator: true },
       { label: 'Zoom to selection', hint: 'Shift+Z', disabled: !has, run: () => waveform.zoom('selection') },

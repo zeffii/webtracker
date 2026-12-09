@@ -1,6 +1,6 @@
 {
   "name": "webtracker",
-  "version": "0.882.0",
+  "version": "0.883.0",
   "private": true,
   "type": "module",
   "scripts": {

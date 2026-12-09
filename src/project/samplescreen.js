@@ -150,7 +150,7 @@ export function createSampleScreen({ el, listEl = null, statusEl, getProject, on
     const range = selTo > selFrom ? { from: selFrom, to: selTo } : null;
     if (attempt(() => applyEdit(getProject(), sel, history, tool, range))) {
       onEdited();
-      if (tool === 'crop' || tool === 'cut') setSelection(0, 0);
+      if (tool === 'crop' || tool === 'cut' || tool === 'trimStart') setSelection(0, 0);
       else if (selTo > sample().data.length) setSelection(0, 0);
     }
   }
@@ -398,6 +398,13 @@ export function createSampleScreen({ el, listEl = null, statusEl, getProject, on
       else if (what === 'taps') onTapSlots();
       else if (what === 'replace') { commit(); select(id); onReplace(id); }
       else if (what === 'remove') { commit(); removeAt(id); }
+      else if (what === 'trimstart') {
+        commit();
+        const before = sample()?.data.length ?? 0;
+        runEdit('trimStart');
+        const after = sample()?.data.length ?? 0;
+        if (after < before) say(`Trimmed ${before - after} frames (${((before - after) / sample().rate * 1000).toFixed(1)} ms) of silence from the start.`);
+      }
       else if (what === 'selall') { commit(); const s = sample(); if (s) setSelection(0, selFrom === 0 && selTo >= s.data.length ? 0 : s.data.length); }
       else if (what === 'play') {
         commit(); select(id);
@@ -519,7 +526,7 @@ export function createSampleScreen({ el, listEl = null, statusEl, getProject, on
         line(' Sample', ...(listEl ? [' '.repeat(10), seg(' Replace… ', 'sbtn', ` data-act="replace" data-sid="${esc(sel)}" title="Put a different audio file in this slot: instruments that play it follow"`)] : [])),
         line(' Name     ', fieldCell('name', sel, 24)),
         line(' Speed    ', fieldCell('rate', String(s.rate), 7), ' Hz   ', s.right ? 'stereo' : 'mono'),
-        line(` Length   ${String(s.data.length).padStart(8, '0')} frames  ${(s.data.length / s.rate).toFixed(2)} s`),
+        line(` Length   ${String(s.data.length).padStart(8, '0')} frames  ${(s.data.length / s.rate).toFixed(2)} s  `, seg(' Trim start ', 'sbtn', ' data-act="trimstart" title="Take the silence off the start (below -60 dB), keeping a 1 ms fade-in before the sound"')),
         line(''),
         loopLine('Loop', 'loop', 'loopOn', 'loopBeg', 'loopEnd', 'loopXf', 'loopHide'),
         loopLine('SusLoop', 'sus', 'susOn', 'susBeg', 'susEnd', 'susXf', 'susHide'),

@@ -4277,6 +4277,12 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   const depth = history.depth('s');
   assert.throws(() => edit.applyEdit(project, 's', history, 'normalise', { from: 0, to: 5 }), /silent/);
   assert.equal(history.depth('s'), depth, 'a refused edit leaves no undo step');
+  {   // trimming the start: the silence goes, a millisecond before the sound is kept, the loop moves along
+    const t = { data: Float32Array.from({ length: 5000 }, (_, i) => (i >= 1000 ? 0.5 : 0)), rate: 48000, loopStart: 2000, loopEnd: 4000 };
+    edit.TOOLS.trimStart(t);
+    assert.ok(t.data.length === 4048 && t.loopStart === 1048 && t.loopEnd === 3048 && t.data[48] === 0.5, 'trimStart takes the silence off the start');
+    assert.throws(() => edit.TOOLS.trimStart(t), /Nothing to trim/);
+  }
 
   // baking the crossfade writes what the sampler would play: no jump at the loop seam, and the setting is cleared
   const saw = { rate: sr, data: Float32Array.from({ length: 2000 }, (_, i) => i / 2000), loopStart: 600, loopEnd: 1400, loopXfade: 200 };
