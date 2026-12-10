@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 886 · 2026-12-10
+
+- New spectral effect **simplify** (Effects › Spectral): keeps only the strongest few Gabor atoms of each frame (short bursts of single sines) and drops the rest. Matching pursuit: the loudest atom is taken, its pitch read between bins, its whole shape taken out, then the next. `out` is the atoms, `rest` everything else (they add up to the sound, one frame late). atoms, floor, stick (holds the chosen partials steady), size.
+
 ## 885 · 2026-12-09
 
 - The pattern editor's rows sit on the same sheet as the arrangement's: 10% lighter than the panel on light themes (grey, bright), 10% darker on dark ones; the lane names and column heads stay on the panel.

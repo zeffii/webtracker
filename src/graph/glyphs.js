@@ -221,6 +221,9 @@ export const GLYPHS = {
     line(ctx, [[cx - w / 2, cy - h * 0.25], [cx + w / 2, cy - h * 0.25]]);
     [0.2, 0.5, 0.8].forEach(f => line(ctx, [[cx - w / 2 + f * w, cy + h * 0.05], [cx - w / 2 + f * w, cy + h * 0.45]]));
   },
+  simplify: (ctx, cx, cy, w, h) => {   // one Gabor atom: a sine under a bell
+    curve(ctx, cx, cy, w, h * 0.8, t => 0.5 * Math.exp(-((t - 0.5) ** 2) / 0.03) * Math.sin((t - 0.5) * 32), 48);
+  },
   bodyblur: (ctx, cx, cy, w, h) => {   // a rough line smoothed on one side, the hit stripes left alone
     curve(ctx, cx - w / 2, cy - h * 0.45, w * 0.6, h * 0.4, t => 0.25 * Math.sin(t * 40) * (1 - t) , 40);
     line(ctx, [[cx - w / 2 + w * 0.6, cy - h * 0.25], [cx + w / 2, cy - h * 0.25]]);

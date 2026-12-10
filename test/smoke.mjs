@@ -2133,6 +2133,15 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     const [ch, cp] = run('hpss', {}, [clicks], sr, 2);
     assert.ok(rms(cp, 20000, 40000) > 2 * rms(ch, 20000, 40000), 'clicks go to perc');
 
+    // simplify: out + rest is the sound (one frame late); three sines between bins take three atoms, two atoms leave the quietest in rest
+    const three = i => tone(440, 0.5)(i) + tone(1250, 0.2)(i) + tone(3100, 0.05)(i);
+    const [so, sr3] = run('simplify', { atoms: 3, stick: 0 }, [three], sr, 2);
+    let sw = 0; for (let i = 6000; i < 40000; i++) sw = Math.max(sw, Math.abs(so[i + 2047] + sr3[i + 2047] - three(i)));
+    assert.ok(sw < 2e-3, `simplify: out + rest is the sound again (${sw})`);
+    assert.ok(rms(sr3, 20000, 40000) < 0.005, `simplify: three atoms hold three sines (rest ${rms(sr3, 20000, 40000)})`);
+    const [, sr2] = run('simplify', { atoms: 2, stick: 0 }, [three], sr, 2);
+    assert.ok(Math.abs(power(sr2, 3100, 20000, 40000) - 0.05) < 0.01 && power(sr2, 440, 20000, 40000) < 0.01, 'simplify: two atoms leave the quietest sine');
+
     // body blur: with everything off it is the sound, delayed; hits go through untouched while the body is smoothed and rounded
     const bbIn = i => tone(440, 0.3)(i) + (i % 4800 < 3 ? 0.8 : 0);
     const [bbNeutral] = run('bodyblur', { smooth: 0, time: 0, round: 0, mix: 1 }, [bbIn], 40000);

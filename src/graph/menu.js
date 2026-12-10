@@ -21,7 +21,7 @@ const GROUPS = {
     ['Delay', ['delay', 'multitap', 'tapdelay', 'shiva', 'prismacanyon']],
     ['Space', ['reflect', 'headpan', 'haas', 'ringmod', 'sympathy', 'notepan']],
     ['Reverb', ['hall', 'plate', 'shimmer', 'urugraVerb', 'convolver']],
-    ['Spectral', ['blur', 'specpan', 'kaleidoscope', 'hpss', 'bodyblur', 'specdyn', 'islands', 'xsynth', 'mosh']],
+    ['Spectral', ['blur', 'specpan', 'kaleidoscope', 'hpss', 'simplify', 'bodyblur', 'specdyn', 'islands', 'xsynth', 'mosh']],
     ['Distortion', ['amp', 'distortion', 'saturator', 'mbsat', 'waveshaper', 'wavefolder', 'pluckgate', 'crusher', 'tape', 'circuit', 'groove']],
     ['Routing', ['route', 'split', 'tap']],
     ['Code', ['genexpr', 'genline']],

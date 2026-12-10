@@ -328,6 +328,11 @@ export const PAGES = {
     best: ['Use it on a send, with mix partly open, to turn a sound into a pad.', 'Freeze holds the moment, so the sound hangs in the air until you release it.'],
     limits: ['It works in frames, so it adds delay (bigger size, more delay), and attacks are smeared whatever you do.'],
   },
+  simplify: {
+    summary: 'Keeps only the strongest few atoms of a sound (short bursts of single sines, as in Gabor\'s picture of sound) and drops the rest. out is the atoms, rest is everything else: wired back together they are the sound again, one frame late.',
+    best: ['On a pad, voice or full mix with 4 to 12 atoms: a sketch of the sound, its main partials whistling through, like a lo-fi additive resynthesis.', 'With 1 or 2 atoms it follows the loudest pitch: a melody pulled out of a chord, or a sine ghost of a drum loop.', 'Use rest on its own to hear the sound with its main partials taken out: breath, noise and texture. Raise stick if the partials flicker.'],
+    limits: ['It works in frames, so it adds delay (bigger size, more delay). Atoms sit on the frame\'s bins, so a pitch between two bins can take two atoms, and short frames are coarse in pitch.'],
+  },
   hpss: {
     summary: 'Splits a sound into its tones and its hits: harm gets the held notes, perc gets the drums and attacks. Wire both back together and you have the sound again, one frame late.',
     best: ['Put it on a full mix or a drum loop with a bassline, then process the two outputs differently: compress and crush perc, add reverb to harm.', 'Turn the level of one output down to remove the drums from a loop, or the tones to leave only the hits.', 'Length is how long a note must be held to count as a tone; width is how broad a click must be to count as a hit. Sharp makes the split harder.'],

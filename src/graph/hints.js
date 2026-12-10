@@ -585,6 +585,12 @@ const HINTS = {
     mix: 'Dry sound against the arrayed sound.',
     size: 'Frame length: 1024, 2048 or 4096 samples. Longer is cleaner in the low range and arrives later.',
   },
+  simplify: {
+    atoms: 'How many atoms each frame keeps: 1 is one sine at a time, 8 a sketch of the sound, 64 most of a pitched sound. Everything else goes to rest.',
+    floor: 'Atoms quieter than this, in dB under the loudest of the frame, are left out, so quiet frames keep fewer.',
+    stick: 'How strongly a partial picked in the last frame is picked again. Higher holds the chosen partials steady instead of flickering between them.',
+    size: 'Frame length: 1024, 2048 or 4096 samples. Short frames keep the timing and blur the pitch, long ones the other way round. Longer adds more delay.',
+  },
   hpss: {
     length: 'How long, in ms, a held tone has to last to count as harmonic. Longer keeps only steady notes in harm.',
     width: 'How wide, in Hz, a hit has to be across the spectrum to count as percussive. Wider keeps only broad noisy hits in perc.',
