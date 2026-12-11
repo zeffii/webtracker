@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 887 · 2026-12-11
+
+- IT channel: a row that writes only the Off column (no note) plays the last note again from the new place, at the volume that note started with. A Vol cell on the same row still sets the volume.
+
 ## 886 · 2026-12-10
 
 - New spectral effect **simplify** (Effects › Spectral): keeps only the strongest few Gabor atoms of each frame (short bursts of single sines) and drops the rest. Matching pursuit: the loudest atom is taken, its pitch read between bins, its whole shape taken out, then the next. `out` is the atoms, `rest` everything else (they add up to the sound, one frame late). atoms, floor, stick (holds the chosen partials steady), size.

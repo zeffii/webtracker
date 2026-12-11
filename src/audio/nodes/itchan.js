@@ -167,6 +167,8 @@ export default {
     // channel state
     let chanVol = data?.chanVol ?? 64, chanPan = data?.chanPan ?? 32, cut = 127, res = 0;
     let curIns = 0;
+    // The note the last row started and its volume then: a row that writes only the Off column (or the block count) starts it again from there.
+    let lastNote = -1, lastNoteVol = 64, lastOff = -1, lastBlock = -1;
     // memories
     let memD = 0, memEF = 0, memG = 0, memI = 0, memJ = 0, memN = 0, memO = 0, memP = 0, memQ = 0, memS = 0, memHigh = 0, memVol = 0;
     let vibWave = 0, tremWave = 0, panWave = 0, vibPos = 0, vibSpeed = 0, vibDepth = 0, tremPos = 0, tremSpeed = 0, tremDepth = 0, panPos = 0, panSpeed = 0, panDepth = 0;
@@ -354,7 +356,9 @@ export default {
 
     // The row's first tick: the note, the instrument, the volume column and the effect's first move.
     const startRow = row => {
-      const { note: n, off, insWritten, insValue, v: vc, cutNote } = row;
+      const { off, insWritten, insValue, v: vc, cutNote, offsetOnly } = row;
+      const again = offsetOnly && lastNote >= 0;   // an Off value with no note: the last note again, at its volume, from the new place
+      const n = again ? lastNote : row.note;
       const porta = cmd === 7 || cmd === 12 || (vc >= 0xC1 && vc <= 0xCA);
       if (insWritten) curIns = insValue;
       if (cutNote) silence(host);
@@ -372,6 +376,7 @@ export default {
           const offset = cmd === 15 ? (memO + memHigh * 256) * 256 : null;
           if (newNote(n, curIns, insWritten, offset)) {
             if (insWritten) takeDefaults(host, curIns);
+            if (again) host.vol = lastNoteVol;
             else if (hasInstruments) { const I = instruments[curIns]; if (I && I.ifc >= 0) { cut = I.ifc; host.cut = cut; } if (I && I.ifr >= 0) { res = I.ifr; host.res = res; } }
             const dontReset = (vibWave & 4) !== 0;
             if (!dontReset) vibPos = 0;
@@ -382,6 +387,7 @@ export default {
         }
       } else if (insWritten) { takeDefaults(host, curIns); resetVoiceEnvelopes(host); }
       volumeColumnFirstTick(vc);
+      if (n >= 0 && host.active && !cutNote && !off) { lastNote = n; lastNoteVol = host.vol; }
     };
 
     const volumeColumnFirstTick = vc => {
@@ -582,10 +588,14 @@ export default {
       const stamps = clock.stamps;
       const stamp = stamps ? stamps[slots[P.fx]] : 0;
       const insStamp = stamps ? stamps[slots[P.ins]] : 0, vStamp = stamps ? stamps[slots[P.vcol]] : 0;
+      const offStamp = stamps ? stamps[slots[P.offset]] : 0, blockStamp = stamps ? stamps[slots[P.blockCount]] : 0;
+      const offWritten = (offStamp !== lastOff && offStamp !== 0) || (blockStamp !== lastBlock && blockStamp !== 0);
+      lastOff = offStamp; lastBlock = blockStamp;
+      const offsetOnly = offWritten && pendingNote < 0 && !pendingOff && !pendingCut;
       const fxWritten = stamp !== lastFx;
       // A row starts when its Cmd cell is written, and also when a note, a key off or cut, an Ins or a Vol cell comes without one (a row with no
       // effect): so a pattern that only has notes plays every one of them, not just the first.
-      if (fxWritten || pendingNote >= 0 || pendingOff || pendingCut || (insStamp !== lastIns && insStamp !== 0) || (vStamp !== lastVcol && vStamp !== 0)) {
+      if (fxWritten || pendingNote >= 0 || pendingOff || pendingCut || (insStamp !== lastIns && insStamp !== 0) || (vStamp !== lastVcol && vStamp !== 0) || offsetOnly) {
         lastFx = stamp;
         const word = fxWritten ? Math.round(params[slots[P.fx]]) : 0;
         cmd = (word >> 8) & 0x3f; par = word & 255; tickInRow = 0; noteCutAt = -1; panbrelloOut = 0;
@@ -594,7 +604,7 @@ export default {
         const vWritten = vStamp !== lastVcol && vStamp !== 0;
         lastIns = insStamp; lastVcol = vStamp;
         vcol = vWritten ? Math.round(params[slots[P.vcol]]) : -1;
-        const row = { note: pendingNote, off: pendingOff, cutNote: pendingCut, insWritten, insValue: Math.max(0, Math.round(params[slots[P.ins]])), v: vcol };
+        const row = { note: pendingNote, off: pendingOff, cutNote: pendingCut, insWritten, insValue: Math.max(0, Math.round(params[slots[P.ins]])), v: vcol, offsetOnly };
         pendingNote = -1; pendingOff = false; pendingCut = false; delayedRow = null;
         if (cmd === 19 && ((par ? par : memS) >> 4) === 13 && ((par ? par : memS) & 15) > 0) { if (par) memS = par; delayedRow = row; }   // SDx: the row starts later
         else startRow(row);
@@ -737,7 +747,7 @@ export default {
         if (msg.type === 'noteOn') { pendingNote = msg.note - MIDI_C0; pendingOff = false; pendingCut = false; }
         else if (msg.type === 'noteOff' && !msg.implied) { pendingOff = true; if (clock?.playing !== true) keyOffVoice(host); }
         else if (msg.type === 'noteCut') { pendingCut = true; if (clock?.playing !== true) silence(host); }
-        else if (msg.type === 'allOff') { silence(host); for (const b of back) silence(b); back = []; pendingNote = -1; pendingOff = false; pendingCut = false; delayedRow = null; cmd = par = 0; vcol = -1; lastFx = -1; }
+        else if (msg.type === 'allOff') { silence(host); for (const b of back) silence(b); back = []; pendingNote = -1; pendingOff = false; pendingCut = false; delayedRow = null; cmd = par = 0; vcol = -1; lastFx = -1; lastNote = -1; }
       },
       process(inputs, outputs, n, params, slots) {
         const [outL, outR] = outputs[0];
