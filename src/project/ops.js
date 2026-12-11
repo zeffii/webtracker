@@ -208,7 +208,7 @@ export function addSynthInstrument(project, name, kind) {
   project.instruments[id] = structuredClone(synthKinds[kind].make());
   const first = Object.keys(project.samples)[0];
   if (synthKinds[kind].needsSample && first) project.instruments[id].samples = { synth: first };
-  if (synthKinds[kind].sampleNode && first) project.instruments[id].samples = { [synthKinds[kind].sampleNode]: Object.keys(project.samples) };
+  // (a channel machine, sampleNode, starts with no samples: they are chosen afterwards; an importer gives it the module's)
   return id;
 }
 

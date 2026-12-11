@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 888 · 2026-12-11
+
+- A new MOD, XM, IT or IT 3 channel starts with no samples: you choose which go into its slots. (Imported modules still give each channel the module's samples.)
+
 ## 887 · 2026-12-11
 
 - IT channel: a row that writes only the Off column (no note) plays the last note again from the new place, at the volume that note started with. A Vol cell on the same row still sets the volume.
