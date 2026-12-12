@@ -1,5 +1,7 @@
 import { SAMPLE_KEYS, isPool, ensurePool } from './ops.js';
 import { IT_PITCH_COMMANDS } from '../instruments.js';
+import { NODE_TYPES } from '../audio/nodes/index.js';
+import { isLogSpec } from '../graph/kinds.js';
 // The project file: plain JSON, version 1, extension .wax.
 //
 // {
@@ -165,6 +167,27 @@ export function upgradeItLayout(data) {
   }
 }
 
+// An lfo wired to a parameter port, saved before build 889, sent the port 0 to 1 from its swing (or min and max); since then it
+// runs between lo and hi in the port's own units. Its lo and hi are worked out so it sounds as it did.
+export function upgradeLfoPortUnits(data) {
+  for (const def of Object.values(data.instruments ?? {})) {
+    const nodes = def.graph?.nodes ?? [];
+    for (const lfo of nodes) {
+      if (lfo.type !== 'lfo' || lfo.params?.lo !== undefined || lfo.params?.hi !== undefined) continue;
+      const wire = (def.graph.connections ?? []).find(([from, to]) => from === `${lfo.id}.out` && to.split('.')[1]?.startsWith('@'));
+      if (!wire) continue;
+      const [toId, toPort] = wire[1].split('.');
+      const spec = NODE_TYPES[nodes.find(n => n.id === toId)?.type]?.params.find(q => q.name === toPort.slice(1));
+      if (!spec) continue;
+      const log = isLogSpec(spec), clamp = x => Math.min(1, Math.max(0, x));
+      const valueAt = x => (log ? spec.min * Math.pow(spec.max / spec.min, clamp(x)) : spec.min + clamp(x) * (spec.max - spec.min));
+      const p = lfo.params ?? {};
+      const ranged = (p.range ?? 0) >= 0.5;
+      lfo.params = { ...p, lo: valueAt(ranged ? (p.min ?? 0) : 0), hi: valueAt(ranged ? (p.max ?? 1) : (p.amount ?? 1)) };
+    }
+  }
+}
+
 // Returns { song, instruments, samples } in the shape prepareSong and the engine use.
 // Sampler instruments saved before the slice command got it: it is added on loading.
 // The same for the grain and texture commands (0B to 17), added where their id and parameter are both free.
@@ -193,6 +216,7 @@ export function parseProject(text) {
   for (const def of Object.values(data.instruments ?? {})) for (const n of def.graph?.nodes ?? []) { if (n.type === 'busin') n.type = 'bus-in'; else if (n.type === 'note') n.type = 'msg'; }   // build 748 called it busin; the message node was first called note
   ensureSliceCommand(data);
   upgradeItLayout(data);
+  upgradeLfoPortUnits(data);
   const samples = ensurePool(Object.fromEntries(Object.entries(data.samples ?? {}).filter(([id]) => !isPool(id)).map(([id, s]) => [id, decodeSample(s)])));
   for (const [id, def] of Object.entries(data.instruments)) {
     for (const sampleId of Object.values(def.samples ?? {}).flat()) {
@@ -247,5 +271,6 @@ export function parseInstrument(text) {
     if (!samples[sampleId] && !isPool(sampleId)) throw new Error(`The instrument uses unknown sample "${sampleId}".`);
   }
   for (const n of data.instrument.graph.nodes ?? []) if (n.type === 'note') n.type = 'msg';   // the message node was first called note
+  upgradeLfoPortUnits({ instruments: { one: data.instrument } });
   return { name: data.name ?? 'instrument', instrument: data.instrument, samples };
 }

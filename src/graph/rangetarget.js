@@ -1,6 +1,20 @@
 // Range nodes: which port a range node feeds, and the limits of that port, so the node can speak in real values.
 import { isLogSpec } from './kinds.js';
 
+// Nodes that speak in the units of the parameter port they feed, and the two parameters that hold those units (the bottom and
+// the top of what they send). Range always; the lfo while its output goes to a parameter port.
+export const PORT_UNIT_PARAMS = { range: ['lo', 'hi'], lfo: ['lo', 'hi'] };
+export const speaksPortUnits = type => type in PORT_UNIT_PARAMS;
+
+// What a port-unit parameter is when the file does not set it: the bottom or the top of the port it feeds.
+export function portUnitDefault(type, param, target) {
+  const names = PORT_UNIT_PARAMS[type];
+  if (!names || !target) return undefined;
+  if (param === names[0]) return target.min;
+  if (param === names[1]) return target.max;
+  return undefined;
+}
+
 // The first parameter port that the node's output goes to: { node, param, spec, min, max, log, int } or null.
 export function rangeTargetOf(desc, nodeTypes, id) {
   for (const [from, to] of desc.connections) {
@@ -14,11 +28,11 @@ export function rangeTargetOf(desc, nodeTypes, id) {
   return null;
 }
 
-// A range node feeding several ports becomes one copy per wire (ids "id~2" ...; the copies share the original's parameters via
+// A range node (or lfo) feeding several ports becomes one copy per wire (ids "id~2" ...; the copies share the original's parameters via
 // `alias`), each scaled to its own port. The copy's inputs are wired the same as the original's.
 export function expandRanges(desc, nodeTypes) {
   const outs = new Map();
-  for (const n of desc.nodes) if (n.type === 'range') outs.set(n.id, desc.connections.filter(([f]) => f === `${n.id}.out`));
+  for (const n of desc.nodes) if (speaksPortUnits(n.type)) outs.set(n.id, desc.connections.filter(([f]) => f === `${n.id}.out`));
   if (![...outs.values()].some(l => l.length > 1)) return desc;
   const nodes = [...desc.nodes], connections = desc.connections.map(c => [...c]);
   for (const [id, links] of outs) {

@@ -46,7 +46,7 @@ import { FLAT_PITCH, PITCH_PRESETS as DJEMBE_PITCH_PRESETS } from '../audio/node
 import { createMembraneView } from './membraneview.js';
 import { createGranularView } from './granularview.js';
 import { createCardinalView } from './cardinalview.js';
-import { rangeTargetOf } from './rangetarget.js';
+import { rangeTargetOf, speaksPortUnits, PORT_UNIT_PARAMS, portUnitDefault } from './rangetarget.js';
 import { createIntView } from './intview.js';
 import { createRangeView } from './rangeview.js';
 import { createCurveEditor } from './curveeditor.js';
@@ -430,14 +430,17 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
   // A sampler node in any instrument has the sampler's command parameters, even where the instrument has no command table
   // to give them ids: they count as command parameters for hiding.
   const SAMPLER_CMD = new Set(samplerCommands.filter(c => c.node === 'sampler' && c.param).map(c => c.param));
-  const shownRows = rows => (config.get('pvHideCc') ? rows.filter(r => r.cc === undefined && !r.adv) : rows);
+  const shownRows = rows => rows.filter(r => !r.hidden && (!config.get('pvHideCc') || (r.cc === undefined && !r.adv)));
   // `id` is the instrument the node belongs to: the one open in the graph, or (for a meta machine's parameters) another one.
   function rowsFor(node, type, id = instId) {
     const D = () => instruments[id], G = () => D().graph;
-    const tgt = type.type === 'range' ? rangeTargetOf(G(), nodeTypes, node.id) : null;
+    const tgt = speaksPortUnits(type.type) ? rangeTargetOf(G(), nodeTypes, node.id) : null;
+    const unitNames = PORT_UNIT_PARAMS[type.type] ?? [];
+    // An lfo wired to a parameter port runs between lo and hi in the port's units: its swing settings are put away; unwired, lo and hi are.
+    const putAway = type.type === 'lfo' ? (tgt ? ['amount', 'range', 'min', 'max'] : unitNames) : [];
     return type.params.map(base => {
-      const ruled = !!tgt && base.name !== 'at';   // a range node's lo and hi are in the units of the port it feeds
-      const spec = ruled ? { ...base, min: tgt.min, max: tgt.max, int: tgt.int, def: base.name === 'lo' ? tgt.min : tgt.max } : base;
+      const ruled = !!tgt && unitNames.includes(base.name);   // a range node's (or wired lfo's) lo and hi are in the units of the port it feeds
+      const spec = ruled ? { ...base, min: tgt.min, max: tgt.max, int: tgt.int, def: portUnitDefault(type.type, base.name, tgt) } : base;
       const uType = ruled ? tgt.type : node.type, uName = ruled ? tgt.param : spec.name;
       const get = () => readLive(id, node.id, spec.name) ?? node.params?.[spec.name] ?? spec.def;
       const entry = () => D().exposed.find(e => e.node === node.id && e.param === spec.name);
@@ -469,13 +472,14 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
         if (type.editor === 'granular') granularView?.refresh();
         if (type.editor === 'int') intView?.refresh();
         if (type.editor === 'chord') chordView?.refresh();
-        if (type.type === 'range') rangeView?.refresh();
+        if (speaksPortUnits(type.type)) rangeView?.refresh();
         if (type.editor === 'dx' && spec.name === 'voice') dxView?.refresh();
         if (entry()) exposedView?.refresh();   // repaint in place: rebuilding the dock would drop a drag that is under way
       };
       const names = choices(uType, uName);
       return {
         name: spec.name,
+        hidden: putAway.includes(spec.name),
         cc: (() => { const c = (D().commands ?? []).find(k => k.node === node.id && k.param === spec.name); return c ? c.id.toString(16).toUpperCase().padStart(2, '0') : undefined; })(),   // the command that writes it from a pattern
         adv: node.type === 'sampler' && SAMPLER_CMD.has(spec.name),
         pos: () => clamp01(toPos(spec, get())),
@@ -1086,10 +1090,12 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
       items.splice(1, 0, sub(drumView.el));
     }
     rangeView = null;
-    if (node.type === 'range') {   // the port it feeds and the stretch of its span in use
+    if (node.type === 'range' || (node.type === 'lfo' && rangeTargetOf(desc(), nodeTypes, node.id))) {   // the port it feeds and the stretch of its span in use
+      const target = () => rangeTargetOf(desc(), nodeTypes, node.id);
       rangeView = createRangeView({
-        doc, getTarget: () => rangeTargetOf(desc(), nodeTypes, node.id),
-        getParam: name => readLive(instId, node.id, name) ?? node.params?.[name] ?? type.params.find(q => q.name === name)?.def ?? 0,
+        doc, getTarget: target,
+        getParam: name => readLive(instId, node.id, name) ?? node.params?.[name] ?? portUnitDefault(node.type, name, target()) ?? type.params.find(q => q.name === name)?.def ?? 0,
+        getLive: node.type === 'lfo' ? () => { const t = target(); return t ? readLive(instId, t.node, t.param) : undefined; } : null,   // where the wave has the port now
       });
       items.splice(1, 0, sub(rangeView.el));
     }

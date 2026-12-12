@@ -12,7 +12,7 @@
 // one input are added (a hidden sum node).
 import { inputsOf, isLogSpec, resolveKinds } from './kinds.js';
 import { nodeLatency } from '../audio/latency.js';
-import { expandRanges, rangeTargetOf } from './rangetarget.js';
+import { expandRanges, rangeTargetOf, speaksPortUnits, portUnitDefault } from './rangetarget.js';
 
 // With `delayComp` on (and a `sampleRate`), where audio paths of different delay meet at a node, the quicker ones are delayed to
 // match the slowest (a hidden `compdelay` node), so a spectral or oversampled branch and its dry sound arrive together.
@@ -97,8 +97,9 @@ export function compile(source, { instrument, nodeTypes, registry, delayComp = f
     const audioIn = [...inputSources].filter(([key]) => key.startsWith(`${id}.`)).flatMap(([, ls]) => ls).filter(l => isAudio(l, byId.get(l.fromId)) && !(inputsOf(n, n.def)[l.inPort] ?? '').startsWith('@'));
     const meet = Math.max(0, ...audioIn.map(l => arrive.get(l.fromId) ?? 0));   // the slowest path into this node
     arrive.set(id, meet + nodeLatency(n, n.def, sampleRate));
+    const target = speaksPortUnits(n.type) ? rangeTargetOf(desc, nodeTypes, id) : null;   // the port a range or lfo feeds: its lo and hi are in that port's units
     const slots = n.def.params.map(p =>
-      registry.allocate(`${instrument}.${n.alias ?? id}.${p.name}`, n.params?.[p.name] ?? p.def, p.min, p.max, p.int === true));
+      registry.allocate(`${instrument}.${n.alias ?? id}.${p.name}`, n.params?.[p.name] ?? portUnitDefault(n.type, p.name, target) ?? p.def, p.min, p.max, p.int === true));
     const inNames = inputsOf(n, n.def);
     const inputs = inNames.map((name, i) => {
       const stereo = kindOf(n, name) === 'stereo';
@@ -127,7 +128,7 @@ export function compile(source, { instrument, nodeTypes, registry, delayComp = f
       const at = n.def.params.findIndex(p => p.name === name), spec = n.def.params[at];
       return { input: n.def.inputs.length + k, slot: slots[at], min: spec.min, max: spec.max, log: isLogSpec(spec), int: spec.int === true };
     }).filter(p => live(inputs[p.input]));
-    nodes.push({ id, type: n.type, slots, inputs, outputs: outBufs.get(id), connected: inputs.map(live), ...(paramPorts.length ? { paramPorts } : {}), ...(hints.get(id) !== undefined ? { init: hints.get(id) } : {}), ...(wide.has(id) ? { dual: true } : {}), ...(n.stereo ? { stereo: true } : {}), ...(n.source ? { source: n.source } : {}), ...(n.parts ? { parts: n.parts } : {}), ...(n.data ? { data: n.data } : {}), ...(n.type === 'range' && rangeTargetOf(desc, nodeTypes, id) ? { target: (({ min, max, log, int }) => ({ min, max, log, int }))(rangeTargetOf(desc, nodeTypes, id)) } : {}) });
+    nodes.push({ id, type: n.type, slots, inputs, outputs: outBufs.get(id), connected: inputs.map(live), ...(paramPorts.length ? { paramPorts } : {}), ...(hints.get(id) !== undefined ? { init: hints.get(id) } : {}), ...(wide.has(id) ? { dual: true } : {}), ...(n.stereo ? { stereo: true } : {}), ...(n.source ? { source: n.source } : {}), ...(n.parts ? { parts: n.parts } : {}), ...(n.data ? { data: n.data } : {}), ...(target ? { target: { min: target.min, max: target.max, log: target.log, int: target.int } } : {}) });
   }
 
   const masters = order.filter(id => byId.get(id).def.master);

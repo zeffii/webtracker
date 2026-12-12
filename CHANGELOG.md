@@ -2,6 +2,12 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 889 · 2026-12-12
+
+- LFO wired to a parameter port: it runs between Lo and Hi in that port's own units (Hz, ms ...), the sliders spanning the port's range; Amount, Range, Min and Max are put away while it is wired. The panel shows the port's span with the swept stretch lit and a mark where the wave is now.
+- Older songs: an LFO already wired to a port gets its Lo and Hi worked out from its old settings, so it sounds the same (a swing that went below zero is now a full wave).
+- Range node: unset Lo and Hi play the port's ends, as the panel already showed.
+
 ## 888 · 2026-12-11
 
 - A new MOD, XM, IT or IT 3 channel starts with no samples: you choose which go into its slots. (Imported modules still give each channel the module's samples.)
