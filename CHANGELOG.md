@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 890 · 2026-12-15
+
+- Machines get a master Tune (beside Voices and Tracks): semitones every note of the machine is moved by before it reaches the graph, so a sampler, an IT channel or a synth goes down an octave with one number. Saved with the graph as `tune`; held notes still end properly when it changes.
+
 ## 889 · 2026-12-12
 
 - LFO wired to a parameter port: it runs between Lo and Hi in that port's own units (Hz, ms ...), the sliders spanning the port's range; Amount, Range, Min and Max are put away while it is wired. The panel shows the port's span with the swept stretch lit and a mark where the wave is now.

@@ -10,7 +10,7 @@ import { isLogSpec } from '../graph/kinds.js';
 //   song: { name, bpm, ticksPerBeat, length, swing?, beatsPerBar?, loop?, info?, nodeseq? },   (nodeseq: the Node Sequencer's graph: { sub, groups: [{ name, on }], nodes: [{ id, type, x, y, group?, params?, data? }], wires: [{ from: "node.port", to: "node.port" }] })   (info: free text for notes and greetings)   (script: the song's script text)   (shaders: [{ name, glsl, js?, canvas? }], the live pictures, at most 16: a GLSL shader, or with canvas: true a canvas picture whose JavaScript is js (each keeps the other kind's text too); the shader lane's Shd column picks one by its place in the list, and an empty glsl is the built-in picture)   (loop: { start, end } in ticks, end not included; playing loops it, else the whole song)   (swing 0.5 to 0.75: how much of each pair of ticks the first lasts; 0.5 or none is straight)
 //   instruments: { id: { graph, exposed, commands, samples: { nodeId: sampleId | [sampleId, ...] }, noteColumns?,
 //                         presets?: [{ id, name, values: { 'node.param': number }, data?: { node: { curve?, spectrum? } } }] } },
-//   (graph.voices, 1 to 16, runs that many copies of the graph for polyphony; noteColumns, 1 to 8,
+//   (graph.voices, 1 to 16, runs that many copies of the graph for polyphony; graph.tune, -48 to 48, moves every note that many semitones; noteColumns, 1 to 8,
 //    is how many note and velocity column pairs a row has; both default to 1)
 //   samples: { id: { rate, encoding: 'pcm16' | 'float32', data: base64 of little-endian samples,
 //                    loopStart?, loopEnd?, loopOn?, loopXfade?, susStart?, susEnd?, susOn?, susXfade?,

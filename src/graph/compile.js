@@ -4,6 +4,7 @@
 //   nodes: [{ id, type, params?: { name: value } }],
 //   connections: [['sampler.out', 'filter.in'], ...],
 //   sleep?: 'never',  // keeps the machine running when it goes quiet (see audio/sleep.js); otherwise it may sleep
+//   tune?: -48..48,   // semitones every note is moved by on its way in (the machine's master tune)
 //   voices?: 1..16,   // copies of the graph that play notes at once (see the voices node)
 // }
 // Buffer 0 is reserved as silence for unconnected inputs. A mono port is one buffer, a
@@ -135,9 +136,10 @@ export function compile(source, { instrument, nodeTypes, registry, delayComp = f
   if (masters.length !== 1) throw new Error(`expected exactly one master node, found ${masters.length}`);
   const voices = desc.voices ?? 1;
   if (!Number.isInteger(voices) || voices < 1 || voices > 16) throw new Error(`voices must be a whole number from 1 to 16, not ${voices}`);
+  const tune = Math.max(-48, Math.min(48, Math.round(Number(desc.tune) || 0)));
   // The hidden channel stage after the output node: a level (0..1) the sequencer's Volume curve moves, applied smoothly to the whole machine.
   const amp = registry.allocate(`${instrument}.mix.amp`, 1, 0, 1);
   const sendSlot = nodes.find(x => x.id === masters[0])?.slots?.[byId.get(masters[0]).def.params.findIndex(p => p.name === 'master')];   // the out node's "master" switch
   const leadSlot = nodes.find(x => x.id === masters[0])?.slots?.[byId.get(masters[0]).def.params.findIndex(p => p.name === 'lead')];   // the out node's "lead" switch (the carve stage never dips a lead lane)
-  return { instrument, nodes, bufferCount: nextBuf, master: outBufs.get(masters[0]), voices, sleep: desc.sleep !== 'never', amp, send: sendSlot, lead: leadSlot, wired: nodes.find(x => x.id === masters[0])?.connected?.[0] === true, latency: arrive.get(masters[0]) ?? 0 };
+  return { instrument, nodes, bufferCount: nextBuf, master: outBufs.get(masters[0]), voices, tune, sleep: desc.sleep !== 'never', amp, send: sendSlot, lead: leadSlot, wired: nodes.find(x => x.id === masters[0])?.connected?.[0] === true, latency: arrive.get(masters[0]) ?? 0 };
 }

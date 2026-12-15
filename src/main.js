@@ -1516,6 +1516,7 @@ function syncPoly() {
   const def = project.instruments[patcher.instrument];
   $('inst-voices').value = def?.graph.voices ?? 1;
   $('inst-notecols').value = def?.noteColumns ?? 1;
+  $('inst-tune').value = def?.graph.tune ?? 0;
   $('inst-sleep').checked = def?.graph.sleep !== 'never';
   $('inst-prevms').value = def?.previewMs ?? 0;
 }
@@ -1525,6 +1526,15 @@ $('inst-prevms').addEventListener('change', () => {
   if (!def) return;
   const n = Math.max(0, Math.min(10000, Math.round(Number($('inst-prevms').value)) || 0));
   if (n) def.previewMs = n; else delete def.previewMs;
+  syncPoly();
+});
+// Tune: semitones every note of the machine is moved by on its way in (a saved field of the graph; 0 leaves it out).
+$('inst-tune').addEventListener('change', () => {
+  const def = project.instruments[patcher.instrument];
+  if (!def) return;
+  const n = Math.max(-48, Math.min(48, Math.round(Number($('inst-tune').value)) || 0));
+  if (n) def.graph.tune = n; else delete def.graph.tune;
+  reloadInstrument(patcher.instrument);
   syncPoly();
 });
 // Sleep when quiet (audio/sleep.js): on by default; unticked, the machine runs all the time.
@@ -3213,7 +3223,7 @@ $('start').addEventListener('click', async () => {
     navigator.storage?.persist?.();   // ask the browser not to clear the snapshots when it is short of space
     for (const id of ['start']) $(id).disabled = true;
     $('logo').classList.remove('idle'); $('logo').removeAttribute('title'); $('logo').removeAttribute('role'); $('logo').removeAttribute('tabindex');
-    for (const id of ['filemenu-btn', 'play', 'pause', 'panic', 'cut', 'rec-take', 'rec-source', 'add-inst', 'add-lane', 'add-lane-inst', 'inst-voices', 'inst-notecols', 'inst-prevms', 'inst-sleep', 'inst-up', 'inst-down', 'inst-dup', 'inst-remove', 'lane-name', 'lane-rename', 'lane-left', 'lane-right', 'lane-dup', 'lane-clone', 'lane-remove', 'lane-remove-all', 'length', 'ins-n', 'ins-go', 'bpm', 'swing', 'tpb', 'bar', 'preset-name', 'preset-save', 'preset-over', 'preset-rename', 'preset-remove', 'inst-export', 'inst-import', 'lib-load', 'lib-add', 'lib-save']) $(id).disabled = false;
+    for (const id of ['filemenu-btn', 'play', 'pause', 'panic', 'cut', 'rec-take', 'rec-source', 'add-inst', 'add-lane', 'add-lane-inst', 'inst-voices', 'inst-notecols', 'inst-tune', 'inst-prevms', 'inst-sleep', 'inst-up', 'inst-down', 'inst-dup', 'inst-remove', 'lane-name', 'lane-rename', 'lane-left', 'lane-right', 'lane-dup', 'lane-clone', 'lane-remove', 'lane-remove-all', 'length', 'ins-n', 'ins-go', 'bpm', 'swing', 'tpb', 'bar', 'preset-name', 'preset-save', 'preset-over', 'preset-rename', 'preset-remove', 'inst-export', 'inst-import', 'lib-load', 'lib-add', 'lib-save']) $(id).disabled = false;
     $('status').textContent =
       `Running at ${engine.ctx.sampleRate} Hz, base latency ${(engine.ctx.baseLatency * 1000).toFixed(1)} ms`;
     unlockAudio();

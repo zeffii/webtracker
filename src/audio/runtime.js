@@ -271,6 +271,8 @@ export class GraphRuntime {
     this.passOn(instrument, msg);
     const inst = this.instruments.get(instrument);
     if (!inst || this.cut.has(instrument)) return;
+    msg = this.tuned(instrument, inst, msg);
+    if (!msg) return;
     if (inst.sleep) inst.sleep.woken = true;
     if (this.killed.has(instrument)) {   // a killed machine sleeps until a note-on: then it runs again, from its reset state
       if (msg.type !== 'noteOn') return;
@@ -283,6 +285,29 @@ export class GraphRuntime {
     }
     if (inst.arp && (msg.type === 'noteOn' || msg.type === 'noteOff' || msg.type === 'allOff' || msg.type === 'noteCut')) { inst.arp.instance.input(msg, this.params, inst.arp.slots); return; }
     this.deliver(instrument, msg);
+  }
+
+  // The machine's master tune (graph.tune, semitones) moves every note on its way in. A note off finds the note that was really
+  // started (the tune may have changed since). Notes pushed past 0..127 are dropped.
+  tuned(instrument, inst, msg) {
+    const shift = this.graphs.get(instrument)?.tune ?? 0;
+    inst.tunedNotes ??= new Map();
+    if (msg.type === 'noteOn') {
+      if (shift === 0) { inst.tunedNotes.delete(msg.note); return msg; }
+      const note = msg.note + shift;
+      if (note < 0 || note > 127) return null;
+      inst.tunedNotes.set(msg.note, note);
+      const from = msg.from >= 0 ? Math.min(127, Math.max(0, msg.from + shift)) : msg.from;
+      return { ...msg, note, from };
+    }
+    if (msg.type === 'noteOff') {
+      const was = inst.tunedNotes.get(msg.note);
+      if (was === undefined) return shift === 0 ? msg : { ...msg, note: Math.min(127, Math.max(0, msg.note + shift)) };
+      inst.tunedNotes.delete(msg.note);
+      return { ...msg, note: was };
+    }
+    if (msg.type === 'noteCut' || msg.type === 'allOff') inst.tunedNotes.clear();
+    return msg;
   }
 
   // The notes as the voices get them: a note on takes a silent voice, and so on (see note).
