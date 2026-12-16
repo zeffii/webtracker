@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 891 · 2026-12-16
+
+- IT channel: S9F plays the sample backward, S9E forward again. On a note's row it starts backward from the offset (Off column or O) back towards the start; on a row of its own it turns the playing sample round where it is. A backward loop runs from its start round to its end.
+
 ## 890 · 2026-12-15
 
 - Machines get a master Tune (beside Voices and Tracks): semitones every note of the machine is moved by before it reaches the graph, so a sampler, an IT channel or a synth goes down an octave with one number. Saved with the graph as `tune`; held notes still end properly when it changes.

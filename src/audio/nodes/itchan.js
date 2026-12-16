@@ -20,7 +20,8 @@
 //   Cmd 01    the effect word: the effect number (A is 1 ... Z is 26, written in hex) then the parameter byte, so 010404 is D04
 // Effects: D volume slide, E/F portamento down/up, G tone portamento, H vibrato, I tremor, J arpeggio, K/L vibrato / tone portamento
 // + volume slide, M channel volume, N channel volume slide, O sample offset, P pan slide, Q retrigger, R tremolo, S0-SF (S3 S4 S5
-// waveforms, S7 NNA and envelope switches, S8 pan, SA high offset, SC note cut, SD note delay, SF macro), U fine vibrato, X pan, Y
+// waveforms, S7 NNA and envelope switches, S8 pan, S9E play forward, S9F play backward (on a note's row it starts backward, from
+// the Off column's place or the effect O's, back towards the start; on its own it turns the playing sample round), SA high offset, SC note cut, SD note delay, SF macro), U fine vibrato, X pan, Y
 // panbrello, Z filter (Z00-Z7F cutoff, Z80-Z8F resonance). A, B, C, SB, SE, T, V, W and S6 belong to the song: the importer plays them
 // out into the arrangement, so here they do nothing.
 //
@@ -182,7 +183,7 @@ export default {
     const lastPort = new Float64Array(PORT_NAMES.length), lastVolSlide = new Float64Array(VOL_NAMES.length);
 
     const newVoice = () => ({
-      active: false, slot: -1, pos: 0, dir: 1, note: C5, ins: -1, period: 0, outPeriod: 0, target: 0,
+      active: false, slot: -1, pos: 0, dir: 1, rev: false, note: C5, ins: -1, period: 0, outPeriod: 0, target: 0,
       vol: 64, outVol: 64, pan: 32, gain: 0, keyOn: true, fading: false, fadeVol: FADE_FULL,
       volEnvPos: 0, panEnvPos: 0, pitEnvPos: 0, autoPos: 0, autoAmp: 0, cut: 127, res: 0, envVol: 64, envPan: 32, envMod: 0, pitchOff: 0, autoDelta: 0,
       fg: 1, fb0: 0, fb1: 0, filterOn: false, y: [0, 0, 0, 0],
@@ -486,6 +487,9 @@ export default {
           else if (x >= 7 && x <= 12) envOverride[(x - 7) >> 1] = (x & 1) === 1;
           break;
         case 8: host.pan = Math.min(64, x * 4 + (x >> 2)); break;
+        case 9:   // S9E forward, S9F backward: the playing sample turns round where it is
+          if (x === 14 || x === 15) { host.rev = x === 15; host.dir = host.rev ? -1 : 1; }
+          break;
         case 10: memHigh = x; break;
         case 12: if (x === 0) silence(host); else noteCutAt = x; break;
         default: break;
@@ -522,7 +526,7 @@ export default {
             const vx = memQ >> 4;
             const changes = [v => v, v => v - 1, v => v - 2, v => v - 4, v => v - 8, v => v - 16, v => v * 2 / 3, v => v / 2,
               v => v, v => v + 1, v => v + 2, v => v + 4, v => v + 8, v => v + 16, v => v * 3 / 2, v => v * 2];
-            host.pos = host.rangeEnd >= 0 ? host.rangeStart : 0; host.dir = 1;
+            host.pos = host.rangeEnd >= 0 ? host.rangeStart : 0; host.dir = 1; host.rev = false;
             if (bank[host.slot]) host.active = true;
             host.vol = clampVol(changes[vx](host.vol));
           }
@@ -645,7 +649,7 @@ export default {
       const ls = tracked ? tracked.start : useSus ? S.ss : S.ls, le = tracked ? tracked.end : useSus ? S.se : S.le;
       const looping = useSus || mainLoop;
       const pingpong = looping && (useSus ? S.spp : S.pp), span = le - ls, top = le - 1;
-      if (!pingpong) v.dir = 1;
+      if (!pingpong) v.dir = v.rev ? -1 : 1;   // (S9F: backward)
       const right = it3 ? S.right : null;
       const xf = it3 && looping && !pingpong ? (tracked ? tracked.xfade : useSus ? S.sxf : S.xf) : 0;
       // The frame `j` frames on from the start, as the loop plays it: a ping-pong loop holds its turning frame, a
@@ -669,7 +673,10 @@ export default {
         if (pingpong) {
           if (v.dir > 0 && p >= top) { p = top - ((p - top) % (2 * (top - ls))); v.dir = -1; if (p < ls) { p = 2 * ls - p; v.dir = 1; } }
           else if (v.dir < 0 && p <= ls) { p = ls + ((ls - p) % (2 * (top - ls))); v.dir = 1; if (p > top) { p = 2 * top - p; v.dir = -1; } }
-        } else if (looping) { if (p >= le) p = ls + (p - ls) % span; } else if (p >= len || (ranged && p >= v.rangeEnd)) { v.active = false; break; }
+        } else if (looping) {
+          if (v.dir > 0 && p >= le) p = ls + (p - ls) % span;
+          else if (v.dir < 0 && p < ls) p = le - (ls - p) % span;   // backward round a forward loop: from its start to its end
+        } else if (v.dir > 0 ? p >= len || (ranged && p >= v.rangeEnd) : p < 0 || (ranged && p < v.rangeStart)) { v.active = false; break; }
         let sl = read(sample, p), sr2 = right ? read(right, p) : sl;
         if (xf > 0 && p >= le - xf) {   // inside the crossfade the loop's tail blends into the audio before its start
           const t = (p - (le - xf)) / xf, wa = Math.cos(t * Math.PI / 2), wb = Math.sin(t * Math.PI / 2);
