@@ -33,7 +33,7 @@ export const IT_EXPOSED = [{ node: 'ch', param: 'ins', label: 'Ins', long: 'Inst
 export const IT_PITCH_COMMANDS = [[0x1E, 'subdivide'], [0x20, 'portDown'], [0x21, 'portUp'], [0x22, 'portFineDown'], [0x23, 'portFineUp'], [0x24, 'portTo'],
   [0x40, 'vibSpeed'], [0x41, 'vibDepth'], [0x42, 'vibWave'], [0x50, 'vibSync'], [0x51, 'vibPhase'], [0xF1, 'range'],
   [0x18, 'volLin'], [0x19, 'volLog'], [0x1A, 'volDown'], [0x1B, 'volUp'], [0x1C, 'volFineDown'], [0x1D, 'volFineUp'],
-  [0x90, 'volDownMs'], [0x91, 'volUpMs'], [0x92, 'volFineDownMs'], [0x93, 'volFineUpMs']];
+  [0x90, 'volDownMs'], [0x91, 'volUpMs'], [0x92, 'volFineDownMs'], [0x93, 'volFineUpMs'], [0x0A, 'reverse']];
 export const IT_COMMANDS = [
   { id: 0x01, node: 'ch', param: 'fx' },
   { id: 0x02, node: 'ch', param: 'level' },

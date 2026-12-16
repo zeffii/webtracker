@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 892 · 2026-12-16
+
+- IT channel: Cmd 0A reverse, listed in the machine help: 0001 plays backward (on a note's row from its Off place towards the start; on its own row it turns the playing sample round), 0000 forward again. The same as S9F / S9E; older songs get the command too.
+
 ## 891 · 2026-12-16
 
 - IT channel: S9F plays the sample backward, S9E forward again. On a note's row it starts backward from the offset (Off column or O) back towards the start; on a row of its own it turns the playing sample round where it is. A backward loop runs from its start round to its end.

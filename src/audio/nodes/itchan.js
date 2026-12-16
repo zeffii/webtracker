@@ -67,6 +67,7 @@ const SPEC = [
   { name: 'volUpMs', min: 0, max: 65535, def: 0, int: true },
   { name: 'volFineDownMs', min: 0, max: 65535, def: 0, int: true },
   { name: 'volFineUpMs', min: 0, max: 65535, def: 0, int: true },
+  { name: 'reverse', min: 0, max: 1, def: 0, int: true },   // written from the pattern (Cmd 0A): 1 the playing sample turns backward, 0 forward again (as S9F, S9E)
 ];
 const RANGE_FADE = 0.002;   // seconds: a range's end fades out over this, finishing at the end
 const PORT_NAMES = ['portDown', 'portUp', 'portFineDown', 'portFineUp'];
@@ -169,7 +170,7 @@ export default {
     let chanVol = data?.chanVol ?? 64, chanPan = data?.chanPan ?? 32, cut = 127, res = 0;
     let curIns = 0;
     // The note the last row started and its volume then: a row that writes only the Off column (or the block count) starts it again from there.
-    let lastNote = -1, lastNoteVol = 64, lastOff = -1, lastBlock = -1;
+    let lastNote = -1, lastNoteVol = 64, lastOff = -1, lastBlock = -1, lastRev = -1;
     // memories
     let memD = 0, memEF = 0, memG = 0, memI = 0, memJ = 0, memN = 0, memO = 0, memP = 0, memQ = 0, memS = 0, memHigh = 0, memVol = 0;
     let vibWave = 0, tremWave = 0, panWave = 0, vibPos = 0, vibSpeed = 0, vibDepth = 0, tremPos = 0, tremSpeed = 0, tremDepth = 0, panPos = 0, panSpeed = 0, panDepth = 0;
@@ -621,6 +622,9 @@ export default {
         effectLaterTick(tickInRow);
         if (cmd !== 18) host.outVol = host.vol;
       }
+      const revStamp = stamps ? stamps[slots[P.reverse]] : 0;   // Cmd 0A: backward (1) or forward (0), on a note's row for that note
+      if (revStamp !== lastRev && revStamp !== 0) { host.rev = params[slots[P.reverse]] >= 0.5; host.dir = host.rev ? -1 : 1; }
+      lastRev = revStamp;
       allTick();
     };
 

@@ -137,7 +137,7 @@ export function upgradeSamplerLayout(data) {
 // IT channels saved before the Off column (build 847) get it after Vol, the cells of their patterns moved to match, and the block count
 // commands (FF, F0) where their ids are free.
 export function upgradeItLayout(data) {
-  for (const def of Object.values(data.instruments ?? {})) {   // IT channels saved before build 849 (850 for F1, 882 for the volume slides) get the pitch, range and volume commands where their id is free
+  for (const def of Object.values(data.instruments ?? {})) {   // IT channels saved before build 849 (850 for F1, 882 for the volume slides, 892 for 0A reverse) get the pitch, range and volume commands where their id is free
     const node = def.graph?.nodes?.find(n => n.type === 'itchan');
     if (!node || !Array.isArray(def.commands)) continue;
     for (const [cid, param] of IT_PITCH_COMMANDS) if (!def.commands.some(c => c.id === cid)) def.commands.push({ id: cid, node: node.id, param });

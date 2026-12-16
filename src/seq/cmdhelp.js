@@ -11,6 +11,7 @@ export const HELP = {
   // the IT, XM and MOD channels (their node is `ch`)
   'ch.fx': 'The effect word of the row, as in a tracker cell: the effect number then its parameter. For IT, A is 01 ... Z is 1A, so 010404 is D04 (volume slide) and 011A80 is Z80; for XM and MOD the same with their own letters.',
   'ch.level': 'The channel\'s output level, 0000 silent to FFFF full.',
+  'ch.reverse': 'IT channel: 0001 plays the sample backward, turning it round where it is; on a note\'s row the note starts backward from its offset (give it an Off value) towards the start. 0000 forward again. Also as the effects S9F (backward) and S9E (forward).',
   // repeats
   repeats: 'How many times the note repeats (a count). 0 keeps repeating until the note ends.',
   shift: 'How far each repeat starts along the sample. 8000 stays put, above goes forward, below goes back.',

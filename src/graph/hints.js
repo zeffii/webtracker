@@ -1284,6 +1284,7 @@ const HINTS = {
     interp: '1: smooth interpolation between samples. 0: nearest sample, the rough sound of the original.',
   },
   itchan: {
+    reverse: 'Plays the sample backward: 0001 turns it round where it is (on a note\'s row, that note starts backward from its offset, so give it an Off value), 0000 forward again. The same as the effects S9F and S9E.',
     range: 'Plays one of the sample\'s ranges (drawn on the Samples screen): 0000 the first, by start then end. It wins over the Off column, the effect O wins over it. No loops; the end fades out in 2 ms. FFFF switches it off.',
     subdivide: 'How many subticks make a tick (default 6): the unit the pitch and volume slides, the glide and the vibrato count their time in.',
     portDown: 'Slides the pitch down: XXYY is XX semitones over YY subticks. Written while a note plays it slides that note; set before a note, every new note slides.',
