@@ -527,7 +527,9 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
         act('insert a pattern', editor.insertPattern(li, t, { overlay: true }), 'Pattern inserted.');
         break;
       }
-      case 'n': act('clone', editor.clone(li, t), 'Cloned: this placement now has its own copy.'); break;
+      case 'n':   // N: the placement gets its own copy, and the copy becomes the list's pick, so Space places it next
+        if (act('clone', editor.clone(li, t), 'Cloned: this placement now has its own copy.')) { const o = here(); if (o) { pickUid = o.puid; pickMoved = true; } }
+        break;
       case 's': act('slice', editor.slice(li, t), 'Sliced.'); break;
       case '+': case '=': act('extend', editor.resize(li, t, 16), 'Extended.'); break;
       case '-': act('shrink', editor.resize(li, t, -16), 'Shrunk.'); break;

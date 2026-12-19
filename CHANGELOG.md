@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 894 · 2026-12-19
+
+- Sequence editor: N's new copy becomes the pattern list's pick, so Space places it next.
+
 ## 893 · 2026-12-19
 
 - **Song presets per node.** A song preset can be for the whole instrument (as before) or for one node: recalling a node's preset changes that node and leaves the rest of the instrument alone. The numbers say which: 10xx are the instrument's, 20xx a node's, so `001003` recalls instrument preset 03 and `002001` a node preset. Songs saved before this build have their presets renumbered into 10xx, and the 00 cells that recall them follow.
