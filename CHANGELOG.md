@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 895 · 2026-12-19
+
+- Demo `?demo=presets1`: instrument presets against node presets on one keys lane. 1000 dry and 1001 wash set the whole instrument; 2000 to 2002 the synth alone (pluck, brass, glass), 2003 and 2004 the echo alone (slap, dotted). A new one every four bars, recalled from the Cmd column.
+
 ## 894 · 2026-12-19
 
 - Sequence editor: N's new copy becomes the pattern list's pick, so Space places it next.
