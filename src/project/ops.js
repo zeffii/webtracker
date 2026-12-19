@@ -189,7 +189,8 @@ export function setSampleProps(project, id, props) {
 export function sampleMessage(s, slot = 0) {
   const msg = { type: 'sample', slot, data: s.data.slice(), rate: s.rate };
   if (s.right) msg.right = s.right.slice();
-  for (const key of SAMPLE_KEYS) if (s[key] !== undefined) msg[key] = s[key];
+  // (the sample's own `slot`, its place in native Wax's sample list, is not the node's slot it goes into: that one is `slot` here)
+  for (const key of SAMPLE_KEYS) if (key !== 'slot' && s[key] !== undefined) msg[key] = s[key];
   return msg;
 }
 

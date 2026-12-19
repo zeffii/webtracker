@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 897 · 2026-12-19
+
+- Fix: a sample saved by native Wax (which keeps its place in the sample list as `slot`) went into that slot of a sampler or channel instead of the one the instrument gives it, so `Smp 00` played the wrong sample, or nothing. coronation3 now plays here as it does in native Wax (the renders are identical).
+
 ## 896 · 2026-12-19
 
 - Demo `?demo=coronation3`: "clonmel", the user's own song (142 BPM, 8 ticks a beat, 14 lanes).

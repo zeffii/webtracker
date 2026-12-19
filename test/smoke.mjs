@@ -4249,6 +4249,8 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   pops.setLoop(project, 's', 100, 900, 'sus');
   const msg = pops.sampleMessage(project.samples.s);
   assert.deepEqual([msg.pan, msg.susStart, msg.susEnd, msg.susOn, msg.loopXfade], [-0.25, 100, 900, false, 64]);
+  // a sample's own slot (its place in native Wax's list) does not decide the node slot it goes into
+  assert.equal(pops.sampleMessage({ ...project.samples.s, slot: 6 }, 0).slot, 0, 'the node slot, not the sample list place');
   const back = parseProject(serializeProject({ song: { name: 's', bpm: 100, ticksPerBeat: 4, length: 16 }, instruments: {}, samples: project.samples, lanes: [] }));
   assert.deepEqual([back.samples.s.pan, back.samples.s.susEnd, back.samples.s.loopXfade, back.samples.s.volume], [-0.25, 900, 64, undefined]);
 }
