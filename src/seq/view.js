@@ -14,6 +14,8 @@ import { showContextMenu } from '../ui/ctxmenu.js';
 import { showCurvePopup } from '../ui/curvepop.js';
 import { newCurve, sampleTable } from './curve.js';
 import { showChordPalette } from '../ui/chordpop.js';
+import { showPresetPopup } from '../ui/presetpop.js';
+import { presetHex } from '../project/presets.js';
 
 import { LOWER, UPPER } from './piano.js';
 const ROWS = { min: 6, max: 128, normal: 24 };   // rows shown at once
@@ -41,7 +43,7 @@ export function cellAt({ widths, x, line, top, len }) {
 // Keyboard-driven view of every lane side by side. The cursor sits on one character
 // of one cell. Edits go straight into the shared pages, so they are heard on the next
 // tick while the song plays. Call load() with the prepared lanes before drawing.
-export function createTrackerView({ showMenu = (e, items) => showContextMenu(e, items), showCurve = opts => showCurvePopup(opts), showChord = opts => showChordPalette(opts), random = Math.random, el, statusEl, undoEl = null, transport, onToggle, onBack, onMove, onRow = () => {}, onHelp = () => {}, onNoteColumns = () => 'Cannot change the columns here.', onNote = () => {}, previewMs = () => 0, onSong = () => {}, readParam = () => undefined, follow = () => false }) {
+export function createTrackerView({ songPresets = null, showPresets = opts => showPresetPopup(opts), showMenu = (e, items) => showContextMenu(e, items), showCurve = opts => showCurvePopup(opts), showChord = opts => showChordPalette(opts), random = Math.random, el, statusEl, undoEl = null, transport, onToggle, onBack, onMove, onRow = () => {}, onHelp = () => {}, onNoteColumns = () => 'Cannot change the columns here.', onNote = () => {}, previewMs = () => 0, onSong = () => {}, readParam = () => undefined, follow = () => false }) {
   let lanes = null, len = 0, widths = [], editor = null, song = null;
   // Solo-edit: one placement of one pattern, shown on its own with its rows numbered from 0. Nothing else can be reached.
   // lo..hi is its span of song ticks; hi is the song's length when not in solo-edit and lo is 0.
@@ -809,6 +811,7 @@ export function createTrackerView({ showMenu = (e, items) => showContextMenu(e, 
         e.preventDefault(); return;
       }
       if (key === 'l' && !e.shiftKey) { message = toggleLoop(song); onSong(); e.preventDefault(); return; }   // Ctrl+L: the loop on or off
+      if (key === 'p' && !e.shiftKey) { presetPopup(); e.preventDefault(); return; }   // Ctrl+P: the lane's song presets, in a Cmd cell
       if (key === ' ') { insertLive(true); e.preventDefault(); return; }   // Ctrl+Space: the live values of every parameter column of this row
       if (key === 'i') { interpolate(); e.preventDefault(); return; }
       if (key === 'delete' && e.shiftKey) {   // Ctrl+Shift+Delete: take the pattern under the cursor out of the arrangement (it stays in the list)
@@ -1174,10 +1177,29 @@ export function createTrackerView({ showMenu = (e, items) => showContextMenu(e, 
   };
 
   // Types a command into the Cmd cell under the cursor (from the machine help panel), keeping the value it already has.
-  const typeCommand = id => {
+  // Ctrl+P in a Cmd cell: the song presets of the lane's instrument; choosing one writes 00 and its number, and the last lines save the
+  // current sound as a new preset (for the instrument or one node) and write that.
+  const presetPopup = () => {
+    const lane = lanes[cur.lane], c = lane.columns[cur.col];
+    if (c?.kind !== 'cmd') { message = 'Ctrl+P works in a Cmd column.'; draw(); return; }
+    if (!songPresets) return;
+    const box = el.getBoundingClientRect?.() ?? { left: 40, top: 40 };
+    const write = id => { typeCommand(0, presetHex(id)); };
+    showPresets({
+      title: `${lane.id} · song presets`, presets: c.presets ?? [], scopes: songPresets.scopes(lane.instrument),
+      anchor: { x: box.left + 60, y: box.top + 60 },
+      onPick: id => write(id),
+      onSave: (scope, name) => {
+        try { write(songPresets.save(lane.instrument, scope, name)); } catch (err) { message = err.message; draw(); }
+      },
+    });
+  };
+
+  // Writes a command into the Cmd cell under the cursor: the cell's value stays unless `given` (four hex digits) is passed.
+  const typeCommand = (id, given = null) => {
     const lane = lanes?.[cur.lane], c = lane?.columns[cur.col];
     if (!c || c.kind !== 'cmd') { message = 'Move to the Cmd column first.'; draw(); return false; }
-    const old = lane.rows[cur.tick]?.[cur.col], value = isBlank(old) ? '0000' : old.slice(2), hex = id.toString(16).toUpperCase().padStart(2, '0');
+    const old = lane.rows[cur.tick]?.[cur.col], value = given ?? (isBlank(old) ? '0000' : old.slice(2)), hex = id.toString(16).toUpperCase().padStart(2, '0');
     message = editor.setCell(cur.lane, cur.tick, cur.col, `${hex}${value}`) ? `Command ${hex} written.` : 'No pattern here.';
     draw(); return true;
   };

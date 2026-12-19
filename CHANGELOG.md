@@ -2,6 +2,13 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 893 · 2026-12-19
+
+- **Song presets per node.** A song preset can be for the whole instrument (as before) or for one node: recalling a node's preset changes that node and leaves the rest of the instrument alone. The numbers say which: 10xx are the instrument's, 20xx a node's, so `001003` recalls instrument preset 03 and `002001` a node preset. Songs saved before this build have their presets renumbered into 10xx, and the 00 cells that recall them follow.
+- **A preset row in the node's panel**: its song presets as buttons (click to recall), a name box, Save new, Overwrite, Rename and ✕ (click twice). Shown by default for the big generators (sources with 20 or more parameters: cardinal, fourpole, the samplers and so on); for any other node tick **song presets** beside its type presets. The Instrument panel's list now holds the whole-instrument presets only.
+- **Ctrl+P in a Cmd cell**: the lane's song presets, grouped (instrument, then each node). Enter writes 00 and the number, typing filters, and the last lines save the current sound as a new preset for the instrument or a node (what you typed is its name) and write it.
+- The status line names a 00 cell's preset ("cardinal · 2001 dark"), and the machine help lists the song's presets under PRESETS; click one to write it.
+
 ## 892 · 2026-12-16
 
 - IT channel: Cmd 0A reverse, listed in the machine help: 0001 plays backward (on a note's row from its Off place towards the start; on its own row it turns the playing sample round), 0000 forward again. The same as S9F / S9E; older songs get the command too.

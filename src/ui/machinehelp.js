@@ -61,6 +61,24 @@ export function createMachineHelp({ doc = document, onInsert = () => {}, onClose
       body.append(row);
     }
     if (cmdCol && !rows.length) body.append(el('p', 'mh-none', 'No command matches.'));
+    // the song's presets for this instrument, grouped by who they are for (the instrument, then each node): click one to write 00 and its number
+    const presets = (cmdCol?.presets ?? []).filter(p => has(p.name, p.node ?? 'instrument', hexId(p.id)));
+    if (presets.length) {
+      body.append(el('h6', '', 'PRESETS · 00 and the number recalls one'));
+      const scopes = [null, ...new Set(presets.map(p => p.node).filter(Boolean))];
+      for (const scope of scopes) {
+        const group = presets.filter(p => (p.node ?? null) === scope);
+        if (!group.length) continue;
+        body.append(el('div', 'mh-group', scope ?? 'instrument'));
+        for (const p of group) {
+          const row = el('div', 'mh-row cmd preset');
+          row.title = 'Click to write this recall into the Cmd cell under the cursor';
+          row.append(el('b', '', `00${p.id.toString(16).toUpperCase().padStart(4, '0')}`), el('span', 'mh-name', p.name));
+          row.addEventListener('click', () => onInsert(0, { value: p.id.toString(16).toUpperCase().padStart(4, '0') }));
+          body.append(row);
+        }
+      }
+    }
     if (!cmdCol) body.append(el('p', 'mh-none', 'This machine has no commands; everything it takes is in the columns above.'));
     focusRow?.scrollIntoView?.({ block: 'nearest' });
   }

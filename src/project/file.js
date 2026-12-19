@@ -2,6 +2,7 @@ import { SAMPLE_KEYS, isPool, ensurePool } from './ops.js';
 import { IT_PITCH_COMMANDS } from '../instruments.js';
 import { NODE_TYPES } from '../audio/nodes/index.js';
 import { isLogSpec } from '../graph/kinds.js';
+import { upgradePresetRanges } from './presets.js';
 // The project file: plain JSON, version 1, extension .wax.
 //
 // {
@@ -217,6 +218,7 @@ export function parseProject(text) {
   ensureSliceCommand(data);
   upgradeItLayout(data);
   upgradeLfoPortUnits(data);
+  upgradePresetRanges(data);
   const samples = ensurePool(Object.fromEntries(Object.entries(data.samples ?? {}).filter(([id]) => !isPool(id)).map(([id, s]) => [id, decodeSample(s)])));
   for (const [id, def] of Object.entries(data.instruments)) {
     for (const sampleId of Object.values(def.samples ?? {}).flat()) {
@@ -272,5 +274,6 @@ export function parseInstrument(text) {
   }
   for (const n of data.instrument.graph.nodes ?? []) if (n.type === 'note') n.type = 'msg';   // the message node was first called note
   upgradeLfoPortUnits({ instruments: { one: data.instrument } });
+  upgradePresetRanges({ instruments: { one: data.instrument } });
   return { name: data.name ?? 'instrument', instrument: data.instrument, samples };
 }

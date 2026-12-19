@@ -26,7 +26,7 @@ export function addToLibrary(library, def, machine, ids = null) {
   let count = 0;
   for (const p of def.presets ?? []) {
     if (ids && !ids.includes(p.id)) continue;
-    const entry = { name: p.name, machine, values: { ...p.values }, ...(p.data ? { data: structuredClone(p.data) } : {}) };
+    const entry = { name: p.name, machine, ...(p.node ? { node: p.node } : {}), values: { ...p.values }, ...(p.data ? { data: structuredClone(p.data) } : {}) };
     const at = library.presets.findIndex(q => q.name === p.name && q.machine === machine);
     if (at >= 0) library.presets[at] = entry; else library.presets.push(entry);
     count++;
@@ -38,8 +38,8 @@ export function addToLibrary(library, def, machine, ids = null) {
 // overwritten in place, keeping its number, so patterns that recall it keep working.
 // Returns the preset's number.
 export function importFromLibrary(def, entry) {
-  const snapshot = { name: entry.name, values: { ...entry.values }, ...(entry.data ? { data: structuredClone(entry.data) } : {}) };
-  const same = (def.presets ?? []).find(p => p.name === entry.name);
+  const snapshot = { name: entry.name, ...(entry.node ? { node: entry.node } : {}), values: { ...entry.values }, ...(entry.data ? { data: structuredClone(entry.data) } : {}) };
+  const same = (def.presets ?? []).find(p => p.name === entry.name && (p.node ?? null) === (entry.node ?? null));
   if (same) {
     same.values = snapshot.values;
     if (snapshot.data) same.data = snapshot.data; else delete same.data;

@@ -1,4 +1,5 @@
 import { display } from '../graph/units.js';
+import { presetTitle, presetHex } from '../project/presets.js';
 import { KINDS, noteToken } from './cells.js';
 
 const isBlank = token => !token || /^\.+$/.test(token);
@@ -31,6 +32,12 @@ export const rangeText = c => `${display(c.type, spec(c), c.min)} to ${display(c
 
 // The same, in parts for the status bar: { name, details: [text], value: the real value as text or null, frac: where the
 // value sits in its range (0 to 1) or null }.
+// A 00 cell's preset, named: "cardinal · 05 dark", or that there is no such preset.
+function presetText(c, token) {
+  const n = parseInt(token.slice(2), 16), p = c.presets.find(x => x.id === n);
+  return p ? presetTitle(p) : `no preset ${presetHex(n)}`;
+}
+
 export function describeParts(lane, tick, ci) {
   const c = lane.columns[ci], token = lane.rows[tick]?.[ci];
   const out = { name: c.long ?? c.label, details: [], value: null, frac: null };
@@ -71,7 +78,7 @@ export function describeParts(lane, tick, ci) {
       out.value = display(t.type, spec(t), scale(t, 65535, raw));
       out.frac = raw / 65535;
       out.details.push(token.slice(2));
-    } else if (id === 0 && c.presets.length) { out.details.push('00: recall preset'); out.value = `number ${parseInt(token.slice(2), 16)}`; }
+    } else if (id === 0 && c.presets.length) { out.details.push('00: recall preset'); out.value = presetText(c, token); }
     else out.details.push('CC = command, XXXX = value');
   }
   return out;
@@ -107,7 +114,7 @@ export function describeColumn(lane, tick, ci) {
       parts.push(`${token.slice(0, 2)}: ${t.name}`, rangeText(t));
       const raw = parseInt(token.slice(2), 16);
       parts.push(`${token.slice(2)} = ${display(t.type, spec(t), scale(t, 65535, raw))}`);
-    } else if (id === 0 && c.presets.length) parts.push('00: recall preset', `number ${parseInt(token.slice(2), 16)}`);
+    } else if (id === 0 && c.presets.length) parts.push('00: recall preset', presetText(c, token));
     else parts.push('CC = command, XXXX = value');
   }
   return parts.join(' · ');

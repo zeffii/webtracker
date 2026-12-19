@@ -34,6 +34,7 @@ Every screen has a shortcut panel on the right; this is the same list, collected
 | Ctrl+Delete / Ctrl+Insert | gobble / push down |
 | Ctrl+Alt+Up, Down | rotate |
 | Ctrl+I | interpolate |
+| Ctrl+P | song presets (in a Cmd cell) |
 | Ctrl+R | randomize (Alt+R rolls again) |
 | Ctrl+K | colour of the pattern under the cursor |
 | Shift+1 | note off in every note column of the row |

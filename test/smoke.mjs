@@ -3462,25 +3462,50 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   assert.equal(snap.values['filter.cutoff'], 1234, 'live values are taken');
   assert.equal(snap.values['filter.resonance'], 0.3, 'the rest come from the graph');
   assert.equal(snap.values['sampler.level'], 0.8, 'and from the defaults');
-  assert.equal(presetOps.addPreset(def, snap), 0);
-  assert.equal(presetOps.addPreset(def, { ...snap, name: '' }), 1);
-  assert.equal(def.presets[1].name, 'preset 01');
-  presetOps.removePreset(def, 0);
-  assert.deepEqual(def.presets.map(p => p.id), [1], 'the others keep their numbers');
-  assert.equal(presetOps.addPreset(def, snap), 0, 'a freed number is used again');
-  assert.deepEqual(def.presets.map(p => p.id), [0, 1]);
-  presetOps.renamePreset(def, 1, '  pad  ');
+  const I = presetOps.INSTRUMENT_RANGE;
+  assert.equal(presetOps.addPreset(def, snap), I, 'instrument presets are numbered from 1000');
+  assert.equal(presetOps.addPreset(def, { ...snap, name: '' }), I + 1);
+  assert.equal(def.presets[1].name, 'preset 1001');
+  presetOps.removePreset(def, I);
+  assert.deepEqual(def.presets.map(p => p.id), [I + 1], 'the others keep their numbers');
+  assert.equal(presetOps.addPreset(def, snap), I, 'a freed number is used again');
+  assert.deepEqual(def.presets.map(p => p.id), [I, I + 1]);
+  presetOps.renamePreset(def, I + 1, '  pad  ');
   assert.equal(def.presets[1].name, 'pad');
-  assert.throws(() => presetOps.renamePreset(def, 1, ' '), /needs a name/);
+  assert.throws(() => presetOps.renamePreset(def, I + 1, ' '), /needs a name/);
   assert.throws(() => presetOps.removePreset(def, 9), /No preset number 9/);
-  presetOps.overwritePreset(def, 1, { values: { 'filter.cutoff': 77 } });
+  presetOps.overwritePreset(def, I + 1, { values: { 'filter.cutoff': 77 } });
   assert.deepEqual([def.presets[1].name, def.presets[1].values['filter.cutoff']], ['pad', 77]);
-  const applied = presetOps.applyPreset(def, NODE_TYPES, 1);
+  const applied = presetOps.applyPreset(def, NODE_TYPES, I + 1);
   assert.deepEqual(applied.params, [['filter', 'cutoff', 77]]);
   assert.equal(def.graph.nodes.find(n => n.id === 'filter').params.cutoff, 77, 'recalling puts the values in the graph, so they are saved');
   def.presets[0].values['gone.cutoff'] = 1; def.presets[0].values['filter.nothing'] = 1;
-  assert.ok(!presetOps.applyPreset(def, NODE_TYPES, 0).params.some(([n]) => n === 'gone'), 'missing nodes and parameters are skipped');
+  assert.ok(!presetOps.applyPreset(def, NODE_TYPES, I).params.some(([n]) => n === 'gone'), 'missing nodes and parameters are skipped');
   assert.equal(presetOps.capturePreset({ graph: { nodes: [{ id: 'w', type: 'waveshaper', data: { curve: [0, 1] } }] } }, NODE_TYPES).data.w.curve.length, 2, 'drawn curves are part of a preset');
+
+  // a preset for one node: only that node's values, numbered from 2000, recalled the same way
+  {
+    const one = structuredClone(instruments.lead);
+    const nodeSnap = presetOps.capturePreset(one, NODE_TYPES, () => undefined, 'f', 'filter');
+    assert.equal(nodeSnap.node, 'filter');
+    assert.ok(Object.keys(nodeSnap.values).length && Object.keys(nodeSnap.values).every(k => k.startsWith('filter.')), 'only the node');
+    assert.equal(presetOps.addPreset(one, nodeSnap), presetOps.NODE_RANGE);
+    assert.equal(presetOps.addPreset(one, presetOps.capturePreset(one, NODE_TYPES, () => undefined, 'all')), I, 'the two ranges are separate');
+    assert.equal(presetOps.presetTitle(one.presets[1]), 'filter · 2000 f');
+    assert.ok(presetOps.presetRowDefault(NODE_TYPES.cardinal) && !presetOps.presetRowDefault(NODE_TYPES.lfo), 'big generators show the row');
+    const n = { id: 'x', type: 'lfo' };
+    presetOps.setPresetRow(n, NODE_TYPES.lfo, true); assert.equal(n.presetRow, true);
+    presetOps.setPresetRow(n, NODE_TYPES.lfo, false); assert.ok(!('presetRow' in n), 'the default is not stored');
+  }
+  // songs from before 893: presets numbered from 0 move to 10xx, and the 00 cells that recall them follow
+  {
+    const old = { instruments: { lead: { presets: [{ id: 0, name: 'a', values: {} }, { id: 2, name: 'b', values: {} }] } },
+      lanes: [{ instrument: 'lead', patterns: { p: { rows: ['C-4 40 000002', '... .. 000000', '... .. 010000', '... .. 000009'] } } }] };
+    assert.equal(presetOps.upgradePresetRanges(old), 2);
+    assert.deepEqual(old.instruments.lead.presets.map(p => p.id), [I, I + 1]);
+    assert.deepEqual(old.lanes[0].patterns.p.rows, ['C-4 40 001001', '... .. 001000', '... .. 010000', '... .. 000009']);
+    assert.equal(presetOps.upgradePresetRanges(old), 0, 'once');
+  }
 
   // recall from a pattern: command 00, the preset number in the value
   {
@@ -3492,7 +3517,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     const cols = buildColumns('lead', withPresets, registry);
     const cmd = cols.at(-1);
     assert.equal(cmd.kind, 'cmd');
-    assert.deepEqual(cmd.presets.map(p => p.id), [0, 1]);
+    assert.deepEqual(cmd.presets.map(p => p.id), [I, I + 1]);
     assert.equal(cmd.presets[0].slots.length, 3);
     const noCommands = { ...structuredClone(instruments.kick) };
     assert.ok(!buildColumns('kick', noCommands, (() => { const r = new ParamRegistry(); compile(noCommands.graph, { instrument: 'kick', nodeTypes: NODE_TYPES, registry: r }); return r; })()).some(c => c.kind === 'cmd'), 'no commands and no presets: no Cmd column');
@@ -3502,7 +3527,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
 
     const stub = { process() {}, note() {} };
     const seq = new Sequencer({ sampleRate: sr, runtime: stub, params: registry.values, transport: new Int32Array(new SharedArrayBuffer(8)) });
-    const rows = ['... .. .. .... .... .. .. .. .... ......', '... .. .. .... .... .. .. .. .... 000000', '... .. .. .... .... .. .. .. .... ......', '... .. .. .... .... .. .. .. .... 000001', '... .. .. .... .... .. .. .. .... 0000FF', '... .. .. .... .... .. .. .. .... 010000'];
+    const rows = ['... .. .. .... .... .. .. .. .... ......', '... .. .. .... .... .. .. .. .... 001000', '... .. .. .... .... .. .. .. .... ......', '... .. .. .... .... .. .. .. .... 001001', '... .. .. .... .... .. .. .. .... 0000FF', '... .. .. .... .... .. .. .. .... 010000'];
     const song = song120([oneLane('lead', 'lead', rows.join('\n'), 8)]);
     seq.setSong(song);
     for (const lane of prepareSong(song, { lead: withPresets }, registry)) seq.setLane(lane);
@@ -3532,7 +3557,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     const sent = [];
     const stub = { process() {}, note() {}, message: (...a) => sent.push(a) };
     const seq = new Sequencer({ sampleRate: sr, runtime: stub, params: registry.values, transport: new Int32Array(new SharedArrayBuffer(8)) });
-    const song = song120([oneLane('syn', 'syn', 'C-4 .. 000000', 8)]);
+    const song = song120([oneLane('syn', 'syn', 'C-4 .. 001000', 8)]);
     seq.setSong(song);
     for (const lane of prepareSong(song, { syn: synth }, registry)) seq.setLane(lane);
     seq.play();
@@ -3637,7 +3662,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     presetOps.addPreset(a, { name: 'dark', values: { 'f.cutoff': 400 } });
     presetOps.addPreset(a, { name: 'bright', values: { 'f.cutoff': 9000 }, data: { w: { curve: [0, 1] } } });
     const library = lib.newLibrary();
-    assert.equal(lib.addToLibrary(library, a, 'lead', [1]), 1, 'only the listed preset');
+    assert.equal(lib.addToLibrary(library, a, 'lead', [presetOps.INSTRUMENT_RANGE + 1]), 1, 'only the listed preset');
     assert.equal(lib.addToLibrary(library, a, 'lead'), 2);
     assert.equal(library.presets.length, 2, 'the same name from the same machine is replaced');
     a.presets[1].values['f.cutoff'] = 1;

@@ -111,6 +111,6 @@ export function commandRows(cmdCol, rangeOf) {
     if (c.setting) { rows.push({ id: c.id, hex, name: `${c.setting === 'save' ? 'Save' : 'Load'} settings`, help: SPECIAL[c.setting] }); continue; }
     rows.push({ id: c.id, hex, name: c.name, range: rangeOf(c), help: HELP[`${c.node}.${c.param}`] ?? HELP[`${c.param}${Number.isFinite(c.fixed) ? '*' : ''}`] ?? '' });
   }
-  if (cmdCol.presets?.length) rows.push({ id: 0, hex: '00', name: 'Recall preset', help: `The value is the preset number (${cmdCol.presets.length} saved for this instrument).` });
+  if (cmdCol.presets?.length) rows.push({ id: 0, hex: '00', name: 'Recall preset', help: `The value is the preset's number (${cmdCol.presets.length} in this song for this instrument, listed under PRESETS). A preset for one node changes only that node.` });
   return rows.sort((a, b) => a.id - b.id);
 }

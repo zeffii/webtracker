@@ -357,9 +357,31 @@ function followLane(laneIdx) {
 }
 
 // The machine help panel (Ctrl+Alt+H, or the pattern editor's right-click menu): what the cursor lane's columns and commands do.
-const help = createMachineHelp({ onInsert: id => view.typeCommand(id) });
+// The song presets as the node panels' preset rows and the pattern editor's preset popup use them. `node` null: the whole instrument.
+// A change to the list changes the Cmd columns' tables, so the instrument's lanes are rebuilt.
+const songPresets = {
+  list: (id, node) => (project?.instruments[id]?.presets ?? []).filter(p => (p.node ?? null) === (node ?? null)),
+  save(id, node, name) {
+    const def = project.instruments[id];
+    const made = presets.addPreset(def, presets.capturePreset(def, NODE_TYPES, (n, param) => readLiveParam(id, n, param), name, node));
+    refreshLanes(id); renderPresetList();
+    return made;
+  },
+  overwrite(id, presetId) {
+    const def = project.instruments[id], p = presets.findPreset(def, presetId);
+    presets.overwritePreset(def, presetId, presets.capturePreset(def, NODE_TYPES, (n, param) => readLiveParam(id, n, param), '', p?.node ?? null));
+    refreshLanes(id);
+  },
+  rename(id, presetId, name) { presets.renamePreset(project.instruments[id], presetId, name); refreshLanes(id); renderPresetList(); },
+  remove(id, presetId) { presets.removePreset(project.instruments[id], presetId); refreshLanes(id); renderPresetList(); },
+  recall: (id, presetId) => applySongPreset(id, presetId),
+  // who a new preset can be for, from the pattern popup: the instrument, and each node whose panel shows its preset row
+  scopes: id => [null, ...(project?.instruments[id]?.graph.nodes ?? []).filter(n => NODE_TYPES[n.type] && !NODE_TYPES[n.type].master && presets.presetRowShown(n, NODE_TYPES[n.type])).map(n => n.id)],
+};
+const help = createMachineHelp({ onInsert: (id, row) => view.typeCommand(id, row?.value ?? null) });
 const toggleHelp = () => { if (project) help.toggle(project.lanes[view.lane]); };
 const view = createTrackerView({
+  songPresets,
   follow: () => following,
   el: $('view'), statusEl: $('cursor'), undoEl: $('seq-undo'), transport: engine.transport, onToggle: togglePlay,
   onBack: () => tabs.show('arrange'),
@@ -684,6 +706,7 @@ function hideHelp() { if (nodeHelp.hidden) return false; nodeHelp.hidden = true;
 $('node-help-close').addEventListener('click', hideHelp);
 const monoOf = new WeakMap();   // a stereo sample's one-channel mix, for the granular scope
 const patcher = createPatcher({
+  songPresets,
   onHelp: showHelp,
   // the song's tick, for the lines on time and rate sliders: how long it is, how many make a beat, whether to show them and snap to them
   getTiming: () => (project?.song ? { tickMs: 60000 / (project.song.bpm * project.song.ticksPerBeat), perBeat: project.song.ticksPerBeat, lines: config.get('tickLines'), snap: config.get('tickSnap') } : null),
@@ -1022,11 +1045,11 @@ function confirmed(button, label, action) {
 let selectedPreset = null;
 function renderPresetList() {
   const def = project.instruments[patcher.instrument];
-  const list = def?.presets ?? [];
+  const list = (def?.presets ?? []).filter(p => !p.node);   // the whole-instrument ones; a node's own are in its panel
   if (!list.some(p => p.id === selectedPreset)) selectedPreset = null;
   $('preset-list').replaceChildren(...list.map(p => {
     const b = document.createElement('button');
-    b.textContent = `${p.id.toString(16).toUpperCase().padStart(2, '0')}  ${p.name}`;
+    b.textContent = `${presets.presetHex(p.id)}  ${p.name}`;
     b.title = 'Click to recall it';
     b.classList.toggle('active', p.id === selectedPreset);
     b.addEventListener('click', () => recallPreset(p.id));
@@ -1051,23 +1074,33 @@ const snapshotNow = (id, name) => presets.capturePreset(project.instruments[id],
   return engine.registry.slots.has(address) ? engine.registry.get(address) : undefined;
 }, name);
 
+// Recalls a song preset of instrument `id` into its graph and the running engine (a node's preset changes that node only).
+function applySongPreset(id, presetId) {
+  const def = project.instruments[id];
+  const { params, data } = presets.applyPreset(def, NODE_TYPES, presetId);
+  for (const [node, name, value] of params) {
+    const address = `${id}.${node}.${name}`;
+    if (engine.registry.slots.has(address)) engine.set(address, value);
+  }
+  for (const [node, type, points] of data) engine.sendToNode(id, node, { type, points });
+  if (id === patcher.instrument) patcher.refreshPanel();
+}
 function recallPreset(presetId) {
-  const id = patcher.instrument, def = project.instruments[id];
-  if (!def) return;
+  const id = patcher.instrument;
+  if (!project.instruments[id]) return;
   try {
-    const { params, data } = presets.applyPreset(def, NODE_TYPES, presetId);
-    for (const [node, name, value] of params) {
-      const address = `${id}.${node}.${name}`;
-      if (engine.registry.slots.has(address)) engine.set(address, value);
-    }
-    for (const [node, type, points] of data) engine.sendToNode(id, node, { type, points });
+    applySongPreset(id, presetId);
     selectedPreset = presetId;
-    patcher.refreshPanel();
     renderPresetList();
-    $('patch-status').textContent = `Recalled preset ${presetId.toString(16).toUpperCase().padStart(2, '0')}.`;
+    $('patch-status').textContent = `Recalled preset ${presets.presetHex(presetId)}.`;
   } catch (err) {
     $('patch-status').textContent = err.message;
   }
+}
+
+function readLiveParam(id, node, name) {
+  const address = `${id}.${node}.${name}`;
+  return engine.registry.slots.has(address) ? engine.registry.get(address) : undefined;
 }
 
 // Changing the list of presets changes the Cmd column's table, so the lanes are rebuilt.
@@ -1080,7 +1113,7 @@ $('preset-save').addEventListener('click', () => {
   const id = patcher.instrument;
   if (!id) return;
   selectedPreset = presets.addPreset(project.instruments[id], snapshotNow(id, $('preset-name').value.trim()));
-  presetsChanged(`Saved preset ${selectedPreset.toString(16).toUpperCase().padStart(2, '0')}.`);
+  presetsChanged(`Saved preset ${presets.presetHex(selectedPreset)}.`);
 });
 $('preset-over').addEventListener('click', () => {
   const id = patcher.instrument;

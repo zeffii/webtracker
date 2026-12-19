@@ -53,7 +53,7 @@ export function buildColumns(instrument, def, registry, instruments = {}) {
       if (slot !== undefined && Number.isFinite(value)) { slots.push(slot); values.push(value); }
     }
     const msgs = Object.entries(p.data ?? {}).flatMap(([node, d]) => Object.entries(d).map(([type, points]) => ({ node, msg: { type, points } })));
-    return { id: p.id, slots, values, msgs };
+    return { id: p.id, name: p.name ?? '', node: p.node ?? null, slots, values, msgs };
   });
   if (def.commands?.length || presets.length) {
     columns.push({

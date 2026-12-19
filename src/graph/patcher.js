@@ -1,5 +1,6 @@
 import * as config from '../ui/config.js';
 import { factoryPresets, userPresets, saveUserPreset, deleteUserPreset, capture, valuesOf, DATA_KEYS } from './nodepresets.js';
+import { presetRowShown, setPresetRow, presetHex } from '../project/presets.js';
 import { MODES, SIZES, scopeBox, headerHit, drawScope, modesFor } from './scope.js';
 import { addNode, replaceNode, autoLayout, connect, disconnect, duplicateNodes, insertOnWire, pruneDef, pullOut, removeNode, removeAndJoin, setBits, setExposed, setParam, setPort, nudgeClear } from './edit.js';
 
@@ -271,7 +272,7 @@ const toPos = (spec, v) => (isLog(spec) ? Math.log(v / spec.min) / Math.log(spec
 const fmt = v => String(Number(v.toPrecision(4)));
 const VECTOR_EDITORS = new Set(['compass', 'waveseq', 'vecmix', 'vecpath']);   // the node panels made by compassview.js
 
-export function createPatcher({ getTiming = () => null, onHelp = () => {}, canvas, panel, toolsEl = null, paramPanel = null, exposedDock = null, floatDock = null, onScope = () => {}, onEscape = () => {}, statusEl, doc = document, nodeTypes, onStructure, onParam, onData = () => {}, onContext = () => {}, onNote = () => {}, getSampleIds = () => [], getSample = () => null, getGrainSource = () => null, readLive = () => undefined }) {
+export function createPatcher({ songPresets = null, getTiming = () => null, onHelp = () => {}, canvas, panel, toolsEl = null, paramPanel = null, exposedDock = null, floatDock = null, onScope = () => {}, onEscape = () => {}, statusEl, doc = document, nodeTypes, onStructure, onParam, onData = () => {}, onContext = () => {}, onNote = () => {}, getSampleIds = () => [], getSample = () => null, getGrainSource = () => null, readLive = () => undefined }) {
   let oscWave = null;       // the drawn wave of an oscillator, dimmed unless its wave is 'drawn'
   let gateEditor = null;    // the step pattern of a trance gate, redrawn when its length moves
   let dxView = null;        // the bank loader and algorithm view of a DVIIloader
@@ -760,6 +761,41 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
 
   const renderPanel = () => { renderNodePanel(); renderExposed(); };
 
+  // A node's song presets: kept in the song, each with a number in 20xx that command 00 recalls from a pattern. Click one to recall it
+  // (and choose it for Overwrite, Rename and the ✕); type a name and Save for a new one.
+  const songPresetChoice = new Map();   // node id -> the preset chosen in its row
+  function songPresetRow(node) {
+    const list = songPresets.list(instId, node.id);
+    if (!list.some(p => p.id === songPresetChoice.get(node.id))) songPresetChoice.delete(node.id);
+    const chosen = songPresetChoice.get(node.id) ?? null;
+    const tell = text => say(text);
+    const act = f => { try { f(); } catch (err) { tell(err.message); } renderPanel(); dirty = true; };
+    const buttons = list.map(p => {
+      const b = el('button', { textContent: `${presetHex(p.id)} ${p.name}`, title: 'Click to recall it' });
+      b.classList.toggle('active', p.id === chosen);
+      b.addEventListener('click', () => act(() => { songPresets.recall(instId, p.id); songPresetChoice.set(node.id, p.id); tell(`Recalled ${node.id} preset ${presetHex(p.id)}.`); }));
+      return b;
+    });
+    const name = el('input', { placeholder: 'preset name', ariaLabel: `Name for a ${node.id} preset`, size: 12, value: list.find(p => p.id === chosen)?.name ?? '' });
+    name.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') saveNew.click(); });
+    const saveNew = el('button', { textContent: 'Save new', title: 'Keep this node\'s settings as a new song preset' });
+    saveNew.addEventListener('click', () => act(() => { const made = songPresets.save(instId, node.id, name.value.trim()); songPresetChoice.set(node.id, made); tell(`Saved ${node.id} preset ${presetHex(made)}.`); }));
+    const need = () => { if (chosen === null) throw new Error('Click a preset to choose it first.'); };
+    const over = el('button', { textContent: 'Overwrite', title: 'Replace the chosen preset with this node\'s settings now' });
+    over.addEventListener('click', () => act(() => { need(); songPresets.overwrite(instId, chosen); tell('Replaced the preset with the current settings.'); }));
+    const rename = el('button', { textContent: 'Rename', title: 'Give the chosen preset the name in the box' });
+    rename.addEventListener('click', () => act(() => { need(); songPresets.rename(instId, chosen, name.value); tell('Renamed.'); }));
+    let armed = false;   // the ✕ asks once: a second click removes
+    const remove = el('button', { textContent: '✕', title: 'Remove the chosen preset (click twice); the others keep their numbers' });
+    remove.addEventListener('click', () => {
+      if (chosen === null) { tell('Click a preset to choose it first.'); return; }
+      if (!armed) { armed = true; remove.textContent = 'sure?'; return; }
+      act(() => { songPresets.remove(instId, chosen); songPresetChoice.delete(node.id); tell('Removed the preset; the others keep their numbers.'); });
+    });
+    return el('div', { className: 'prow songpresets' }, el('span', { className: 'sp-label', textContent: `${node.id} presets` }),
+      ...(buttons.length ? buttons : [el('span', { className: 'sp-none', textContent: 'none yet' })]), name, saveNew, over, rename, remove);
+  }
+
   function renderNodePanel() {
     const node = selected?.kind === 'node' ? desc().nodes.find(n => n.id === selected.id) : null;
     const pinnedList = (skip = null) => (instId ? [...pinsOf()] : []).filter(id => id !== skip).flatMap(id => {
@@ -1209,7 +1245,12 @@ export function createPatcher({ getTiming = () => null, onHelp = () => {}, canva
       });
       const drop = el('button', { textContent: '✕', title: 'Delete the chosen preset of yours' });
       drop.addEventListener('click', () => { if (pick.value.startsWith('u:')) { deleteUserPreset(node.type, pick.value.slice(2)); fill(); } });
-      items.unshift(el('div', { className: 'prow presets' }, el('span', { textContent: 'selected node preset' }), pick, drop, name, save));
+      // the song preset row of this node, on or off (on by default for the big generators)
+      const rowOn = el('input', { type: 'checkbox', checked: presetRowShown(node, type), ariaLabel: 'Song presets row' });
+      rowOn.addEventListener('change', () => { setPresetRow(node, type, rowOn.checked); renderPanel(); dirty = true; });
+      const rowToggle = el('label', { className: 'pr-toggle', title: 'Show this node\'s song presets: kept in the song, recalled from a pattern with 00 and the number (20xx)' }, rowOn, el('span', { textContent: 'song presets' }));
+      items.unshift(el('div', { className: 'prow presets' }, el('span', { textContent: 'selected node preset' }), pick, drop, name, save, rowToggle));
+      if (songPresets && presetRowShown(node, type)) items.splice(1, 0, songPresetRow(node));
     }
     // the preset row and the duplicate and delete buttons live in the bar above the graph, next to Add node
     const tool = x => x.classList?.contains('presets') || x.classList?.contains('tool');
