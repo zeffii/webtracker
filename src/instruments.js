@@ -250,7 +250,7 @@ const combPercKind = params => ({
 // How the machines are grouped in the machine tree (ui/machinetree.js): [kind, the short name shown]. A kind that is not named here
 // still shows up, under "other". The sampler is the one that is not a synth kind.
 export const MACHINE_TREE = [
-  { name: 'samplers', items: [['sampler', 'Sampler'], ['modchan', 'MOD channel'], ['xmchan', 'XM channel'], ['itchan', 'IT channel'], ['it3chan', 'IT 3 channel']] },
+  { name: 'samplers', items: [['it3chan', 'IT 3 channel'], ['sampler', 'Sampler'], ['modchan', 'MOD channel'], ['xmchan', 'XM channel'], ['itchan', 'IT channel']] },
   { name: 'synths', groups: [
     { name: 'analogue', items: [['subtractive', 'Subtractive'], ['fourpole', 'Fourpole'], ['oberheim', 'Oberheim-style'], ['squelch', 'Squelch'], ['duette', 'Duette'], ['cardinal', 'Cardinal'], ['snarl', 'Snarl'], ['lone', 'Lone'], ['khufu', 'Khufu']] },
     { name: 'digital', items: [['fm', 'FM synth'], ['dvii', 'DVIIloader'], ['wavetable', 'Wavetable'], ['pulsar', 'Pulsar'], ['compass', 'Compass'], ['additive', 'Additive'], ['padsynth', 'Pad'], ['spectral', 'Spectral'], ['granular', 'Granular']] },

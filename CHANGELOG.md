@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 898 · 2026-12-20
+
+- Shift+I: the IT 3 channel is first among the samplers.
+
 ## 897 · 2026-12-19
 
 - Fix: a sample saved by native Wax (which keeps its place in the sample list as `slot`) went into that slot of a sampler or channel instead of the one the instrument gives it, so `Smp 00` played the wrong sample, or nothing. coronation3 now plays here as it does in native Wax (the renders are identical).
