@@ -7,7 +7,7 @@ import { noteSemitones } from '../seq/cells.js';
 import { MASTER } from '../instruments.js';
 
 const same = (a, b) => a.instrument === b.instrument && (a.role === b.role) && (a.nc ?? 0) === (b.nc ?? 0) && (a.tc ?? 0) === (b.tc ?? 0) && a.node === b.node && a.param === b.param;
-const KIND_NAME = { spacer: 'Spacer', note: 'Note, as is', rnote: 'Note, relative', vel: 'Velocity', trig: 'Trigger', param: 'Value' };
+const KIND_NAME = { spacer: 'Spacer', note: 'Note, as is', rnote: 'Note, relative', vel: 'Velocity', trig: 'Trigger', param: 'Value', cmd: 'Command' };
 const BITS = [[4, '1hex'], [8, '2hex'], [16, '4hex']];
 
 export function createMetaEditor({ root, doc = document, getProject, onChange = () => {}, onAddLane = () => {}, onBind = () => {} }) {
@@ -163,7 +163,7 @@ export function createMetaEditor({ root, doc = document, getProject, onChange = 
     }
     right.append(
       el('p', { className: 'me-note', textContent: note }),
-      el('p', { className: 'me-help', textContent: 'A new column is empty in every pattern; nothing already written moves. Headers are automatic: n1 n2 notes, v1 velocities, t1 triggers, p1 p2 parameters, numbered in column order. A relative note is a 2hex cell: 80 plays the root note, 81 a semitone above, 7F one below, 00 is a note off. A machine that only a meta machine plays needs no lane of its own.' }),
+      el('p', { className: 'me-help', textContent: 'A new column is empty in every pattern; nothing already written moves. Headers are automatic: n1 n2 notes, v1 velocities, t1 triggers, p1 p2 parameters, c1 Cmd columns, numbered in column order. A Cmd column sends the other machine its commands and recalls its song presets (00 and the number; Ctrl+P lists them). A relative note is a 2hex cell: 80 plays the root note, 81 a semitone above, 7F one below, 00 is a note off. A machine that only a meta machine plays needs no lane of its own.' }),
     );
     root.replaceChildren(head, el('div', { className: 'me-body' }, left, right));
     left.scrollTop = kept[0]; right.scrollTop = kept[1];

@@ -10954,6 +10954,15 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.equal(freeArea(0, 45, 10), null);
     assert.deepEqual(freeArea(0, 50, 10), { x0: 40, w: 10 });
   }
+  {   // a Cmd proxy: the other machine's own Cmd column (its commands and song presets), sent to it
+    const withCmd = { ...defs, lead: { ...structuredClone(defs.lead), presets: [{ id: 0x1000, name: 'p', values: {} }] } };
+    assert.ok(proxyChoices('lead', withCmd.lead).some(c => c.spec.role === 'cmd'));
+    const g = structuredClone(defs.grid);
+    g.meta.columns = [{ id: 'k', instrument: 'lead', role: 'cmd' }, { id: 'n', instrument: 'lead', role: 'note', nc: 0 }];
+    const cc = buildColumns('grid', g, registry, { ...withCmd, grid: g });
+    assert.deepEqual(cc.map(c => [c.kind, c.short, c.target, c.ch]), [['cmd', 'c1', 'lead', 0], ['note', 'n1', 'lead', 2]]);
+    assert.equal(cc[0].presets[0].id, 0x1000);
+  }
   console.log('ok: meta machine');
 }
 

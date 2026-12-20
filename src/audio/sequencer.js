@@ -207,9 +207,10 @@ export class Sequencer {
   }
 
   // A preset: every parameter it holds, and the drawn curves and spectra, set at once.
-  recall(lane, preset) {
+  // `target`: the machine the preset is of (a meta machine's Cmd proxy recalls another machine's), the lane's own when left out.
+  recall(lane, preset, target = lane.instrument) {
     for (let i = 0; i < preset.slots.length; i++) { this.params[preset.slots[i]] = preset.values[i]; this.touch(preset.slots[i]); }
-    for (const { node, msg } of preset.msgs) this.runtime.message?.(lane.instrument, node, msg);
+    for (const { node, msg } of preset.msgs) this.runtime.message?.(target, node, msg);
   }
 
   // x is 0..1; the slot gets the value on the parameter's own scale.
@@ -260,7 +261,7 @@ export class Sequencer {
         } else if (value !== EMPTY && id === 0 && t.presets.size) {
           // Command 00 recalls the preset numbered by the value; an unknown number does nothing.
           const preset = t.presets.get(decodeHex4(value));
-          if (preset) this.recall(lane, preset);
+          if (preset) this.recall(lane, preset, col.target ?? lane.instrument);
         }
       } else if (col.kind === 'trig') {
         lane.trigs[col.tc] = v;

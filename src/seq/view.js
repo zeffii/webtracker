@@ -1186,11 +1186,11 @@ export function createTrackerView({ songPresets = null, showPresets = opts => sh
     const box = el.getBoundingClientRect?.() ?? { left: 40, top: 40 };
     const write = id => { typeCommand(0, presetHex(id)); };
     showPresets({
-      title: `${lane.id} · song presets`, presets: c.presets ?? [], scopes: songPresets.scopes(lane.instrument),
+      title: `${c.target ?? lane.id} · song presets`, presets: c.presets ?? [], scopes: songPresets.scopes(c.target ?? lane.instrument),   // (a meta machine's Cmd proxy: the other machine's)
       anchor: { x: box.left + 60, y: box.top + 60 },
       onPick: id => write(id),
       onSave: (scope, name) => {
-        try { write(songPresets.save(lane.instrument, scope, name)); } catch (err) { message = err.message; draw(); }
+        try { write(songPresets.save(c.target ?? lane.instrument, scope, name)); } catch (err) { message = err.message; draw(); }
       },
     });
   };

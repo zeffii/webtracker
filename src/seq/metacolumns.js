@@ -8,6 +8,7 @@
 //     'trig'   trigger tc of the instrument (a hit, 1 to F loud)
 //     'spacer' a gap between groups of columns (no instrument; its header, if any, is drawn over it)
 //     'param'  an exposed parameter (node, param), as wide as the instrument shows it, or `bits` 4, 8 or 16
+//     'cmd'    the instrument's Cmd column: its commands and its song presets (00 and the preset's number), sent to it
 //   header: a short name of your own for the column; otherwise n1 n2 (notes), v1 (velocities), t1 (triggers), p1 p2 (parameters),
 //   numbered in the order they stand. root: the MIDI number of an 'rnote' column's root note (60 is C-4).
 // The columns come out in the same shape as an instrument's own (see buildColumns in lane.js), with `target`, the instrument a note or a
@@ -21,8 +22,8 @@ const paramLabel = (def, e) => e.long ?? `${longName(e.param)}${new Set(def.expo
 
 export const rootName = root => noteToken(Math.max(0, Math.min(127, root)) - 12);   // 60 -> "C-4"
 
-export function metaColumns(selfId, def, registry, instruments) {
-  const columns = [], counts = { n: 0, v: 0, t: 0, p: 0 }, noteAt = new Map();
+export function metaColumns(selfId, def, registry, instruments, cmdOf = () => null) {
+  const columns = [], counts = { n: 0, v: 0, t: 0, p: 0, c: 0 }, noteAt = new Map();
   let notes = 0, trigs = 0;
   // where each instrument's note columns stand among the lane's, so a velocity finds its note wherever it was put
   for (const spec of def.meta?.columns ?? []) if ((spec.role === 'note' || spec.role === 'rnote') && instruments[spec.instrument] && spec.instrument !== selfId) noteAt.set(`${spec.instrument}:${spec.nc ?? 0}`, noteAt.size);
@@ -52,6 +53,9 @@ export function metaColumns(selfId, def, registry, instruments) {
     } else if (spec.role === 'trig') {
       const t = target.triggers?.[spec.tc ?? 0];
       if (t) add('t', spec, { kind: 'trig', token: '1hex', tc: trigs++, target: name, note: t.note ?? spec.tc ?? 0, long: `${name} · ${t.long ?? t.label}` });
+    } else if (spec.role === 'cmd') {
+      const own = cmdOf(name);
+      if (own) add('c', spec, { ...own, target: name, long: `${name} · commands and presets` });
     } else if (spec.role === 'param') {
       const e = target.exposed?.find(x => x.node === spec.node && x.param === spec.param), slot = registry.slots.get(`${name}.${spec.node}.${spec.param}`);
       if (!e || slot === undefined) continue;
@@ -78,5 +82,6 @@ export function proxyChoices(instrumentId, def) {
   }
   (def.triggers ?? []).forEach((t, tc) => out.push({ label: t.long ?? t.label, spec: { instrument: instrumentId, role: 'trig', tc } }));
   for (const e of def.exposed ?? []) out.push({ label: paramLabel(def, e), spec: { instrument: instrumentId, role: 'param', node: e.node, param: e.param } });
+  if (def.commands?.length || def.presets?.length) out.push({ label: 'Commands and presets (Cmd)', spec: { instrument: instrumentId, role: 'cmd' } });
   return out;
 }

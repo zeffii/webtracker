@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 900 · 2026-12-20
+
+- **Meta machine: a Cmd proxy column.** "Commands and presets (Cmd)" in a machine's list in the Selections editor adds a column (c1) that is that machine's own Cmd column: its commands, and its song presets recalled with 00 and the number. Ctrl+P in it lists and saves the other machine's presets. So a meta lane beside a lane can set its presets on their own while its patterns repeat.
+
 ## 899 · 2026-12-20
 
 - **Builder node, step 1 (the engine).** A `bild` node holds a small patch of building blocks of its own; compiling unpacks it into the instrument's graph (blocks at `<bild>/<block>`, voice by voice like any generator), and its parameters m1..m8 are macros, each driving block parameters over a range. No loops in a patch. Not in the insert menu yet: the popup editor comes next.

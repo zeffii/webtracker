@@ -9,7 +9,10 @@ import { metaColumns } from './metacolumns.js';
 // has a command table. For the sampler the lists are fixed; for a graph instrument
 // they follow whatever the graph exposes. Each column knows its first channel (ch).
 export function buildColumns(instrument, def, registry, instruments = {}) {
-  if (def.meta) return finishColumns(metaColumns(instrument, def, registry, instruments));   // a meta machine: proxies of other instruments
+  if (def.meta) {   // a meta machine: proxies of other instruments (a Cmd proxy is the other machine's own Cmd column)
+    const cmdOf = id => buildColumns(id, instruments[id], registry, instruments).find(c => c.kind === 'cmd');
+    return finishColumns(metaColumns(instrument, def, registry, instruments, cmdOf));
+  }
   if (def.live) return finishColumns([{ kind: 'spacer', token: 'spacer', key: 'live', label: 'code', short: 'code', long: 'code lane: Enter edits the clip' }]);   // a code lane: one column that holds nothing (its clips are code)
   const target = (node, param) => {
     const slot = registry.slots.get(`${instrument}.${node}.${param}`);
