@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 899 · 2026-12-20
+
+- **Builder node, step 1 (the engine).** A `bild` node holds a small patch of building blocks of its own; compiling unpacks it into the instrument's graph (blocks at `<bild>/<block>`, voice by voice like any generator), and its parameters m1..m8 are macros, each driving block parameters over a range. No loops in a patch. Not in the insert menu yet: the popup editor comes next.
+
 ## 898 · 2026-12-20
 
 - Shift+I: the IT 3 channel is first among the samplers.

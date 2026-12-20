@@ -143,6 +143,37 @@ const brightness = x => {
   assert.throws(() => compile({ nodes: [{ id: 'f', type: 'filter' }], connections: [] }, opts), /master/);
 }
 
+// 5b. A bild node: its patch is unpacked into the graph (blocks at "<bild>/<block>", macros as range nodes into the blocks' ports).
+{
+  const { expandBuilders } = await import('../src/graph/bild.js');
+  const registry = new ParamRegistry();
+  const graph = {
+    nodes: [
+      { id: 'gen', type: 'bild', params: { m1: 0.25 }, patch: {
+        nodes: [{ id: 'o', type: 'osc' }, { id: 'f', type: 'filter' }],
+        connections: [['o.out', 'f.in'], ['f.out', 'out']],
+        macros: [{ label: 'Cut', targets: [{ node: 'f', param: 'cutoff', lo: 100, hi: 5000 }] }],
+      } },
+      { id: 'out', type: 'out' },
+    ],
+    connections: [['gen.out', 'out.in']],
+  };
+  const flat = expandBuilders(graph, NODE_TYPES);
+  assert.deepEqual(flat.nodes.map(n => `${n.id}:${n.type}`), ['gen:bildmacros', 'gen/~m1-1:range', 'gen/o:osc', 'gen/f:filter', 'out:out']);
+  assert.deepEqual(flat.nodes.find(n => n.id === 'gen/f').ports, ['cutoff'], 'the macro\'s target gets a parameter port');
+  assert.ok(flat.connections.some(([f, t]) => f === 'gen/f.out' && t === 'out.in'), 'the bild out comes from the patch out');
+  assert.ok(flat.connections.some(([f, t]) => f === 'gen.m1' && t === 'gen/~m1-1.in') && flat.connections.some(([f, t]) => f === 'gen/~m1-1.out' && t === 'gen/f.@cutoff'));
+  const compiled = compile(graph, { instrument: 'x', nodeTypes: NODE_TYPES, registry });
+  assert.ok(registry.slots.has('x.gen.m1') && registry.slots.has('x.gen/f.cutoff'), 'the macros keep the node\'s addresses, the blocks get their own');
+  const rt = new GraphRuntime({ sampleRate: sr, params: registry.values });
+  rt.load(compiled);
+  rt.note('x', { type: 'noteOn', note: 57, vel: 1 });
+  assert.ok(peak(render(rt, 0.2).left) > 0.01, 'the patch sounds');
+  assert.throws(() => expandBuilders({ nodes: [{ id: 'g', type: 'bild', patch: { nodes: [{ id: 'v', type: 'voices' }] } }], connections: [] }, NODE_TYPES), /cannot hold/);
+  assert.throws(() => compile({ nodes: [{ id: 'g', type: 'bild', patch: { nodes: [{ id: 'a', type: 'filter' }, { id: 'b', type: 'filter' }], connections: [['a.out', 'b.in'], ['b.out', 'a.in']] } }, { id: 'out', type: 'out' }], connections: [] }, { instrument: 'y', nodeTypes: NODE_TYPES, registry }), /cycle/, 'no loops in a patch');
+  console.log('ok: bild');
+}
+
 // ---- sequencer ----
 
 function songSetup(song, wasm = null) {

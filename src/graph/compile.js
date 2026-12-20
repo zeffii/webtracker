@@ -14,11 +14,12 @@
 import { inputsOf, isLogSpec, resolveKinds } from './kinds.js';
 import { nodeLatency } from '../audio/latency.js';
 import { expandRanges, rangeTargetOf, speaksPortUnits, portUnitDefault } from './rangetarget.js';
+import { expandBuilders } from './bild.js';
 
 // With `delayComp` on (and a `sampleRate`), where audio paths of different delay meet at a node, the quicker ones are delayed to
 // match the slowest (a hidden `compdelay` node), so a spectral or oversampled branch and its dry sound arrive together.
 export function compile(source, { instrument, nodeTypes, registry, delayComp = false, sampleRate = 48000 }) {
-  const desc = expandRanges(source, nodeTypes);
+  const desc = expandRanges(expandBuilders(source, nodeTypes), nodeTypes);   // (a bild node's patch first: it may hold range nodes)
   const byId = new Map();
   for (const n of desc.nodes) {
     if (byId.has(n.id)) throw new Error(`duplicate node id "${n.id}"`);
