@@ -22,7 +22,8 @@ export function expandBuilders(desc, nodeTypes) {
   for (const n of desc.nodes) {
     if (n.type !== 'bild') { nodes.push(n); continue; }
     const patch = n.patch ?? {}, id = n.id;
-    nodes.push({ id, type: 'bildmacros', ...(n.params ? { params: n.params } : {}) });
+    const { patch: _patch, ...rest } = n;
+    nodes.push({ ...rest, type: 'bildmacros' });   // (its parameters, and any ports given to them, stay)
     const blocks = patch.nodes ?? [];
     const ports = new Map(blocks.map(b => [b.id, [...(b.ports ?? [])]]));
     for (const b of blocks) {
