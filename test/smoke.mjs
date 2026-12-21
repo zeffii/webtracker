@@ -191,6 +191,20 @@ const brightness = x => {
     for (const [, types] of (await import('../src/graph/bild.js')).BILD_BLOCKS) for (const t of types) assert.ok(NODE_TYPES[t], `the palette's ${t} is a node type`);
   }
   console.log('ok: bild');
+  {   // binaural: KEMAR ears; a sound on the right is louder in the right ear, mirrored on the left; it sounds
+    const run = angle => {
+      const g = { nodes: [{ id: 'o', type: 'noise' }, { id: 'b', type: 'binaural', params: { angle, elevation: 0, distance: 1 } }, { id: 'out', type: 'out' }], connections: [['o.out', 'b.in'], ['b.out', 'out.in']] };
+      const reg = new ParamRegistry(), rt = new GraphRuntime({ sampleRate: sr, params: reg.values });
+      rt.load(compile(g, { instrument: 'z', nodeTypes: NODE_TYPES, registry: reg }));
+      rt.note('z', { type: 'noteOn', note: 60, vel: 1 });
+      const { left, right } = render(rt, 0.2);
+      const rms = a => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length);
+      return [rms(left), rms(right)];
+    };
+    const [rl, rr] = run(90), [ll, lr] = run(-90);
+    assert.ok(rr > rl * 2 && Math.abs(rr - ll) < 1e-9 && Math.abs(rl - lr) < 1e-9, 'right is right, left mirrors it');
+    console.log('ok: binaural');
+  }
 }
 
 // ---- sequencer ----

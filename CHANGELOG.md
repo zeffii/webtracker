@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 905 · 2026-12-21
+
+- **Binaural node** (Effects, Space, beside head pan). Places a sound around, above and below the head through the ears of a measured dummy head (the MIT KEMAR measurements by Bill Gardner and Keith Martin, MIT Media Lab, 1994): the four nearest measured positions are blended into one pair of impulse responses and the sound is convolved with them, so it carries the ear's own colouring (height, front and back) as well as the time and level differences. Angle, elevation (40 below to straight above), distance and mix; a move fades over a block. Best on headphones. Native wax-core has the same node, sample-identical.
+
 ## 904 · 2026-12-21
 
 - **Bild, step 2: the popup editor.** The bild node is in the insert menu (Sources). A new one starts with a small patch (oscillator, envelope, level, out). Double-click it, or press Edit patch in its panel, to open its patch: the palette of building blocks on the left (sources, shapes, filters, level and wave, math), the patch in the middle, the selected block's parameters and the macros on the right. Every change rebuilds the instrument at once, so the sound follows the wiring; a wire that would make a loop is refused. The blocks are drawn as circuit symbols (an AC source for an oscillator, an amplifier for a gain, a summing junction for a mix, a filter block with crossed tildes...); a block's name shows when it is hovered or selected, or always with "names" ticked. Macros: give each a short name and targets (a block parameter with the range the knob m1..m8 sweeps).

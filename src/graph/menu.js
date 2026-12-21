@@ -19,7 +19,7 @@ const GROUPS = {
     ['Dynamics', ['compressor', 'mbcomp', 'gate', 'transient', 'envfx']],
     ['Modulation', ['chorus', 'pogue', 'phaser', 'flanger', 'ensemble', 'rotary', 'gater', 'freqshift']],
     ['Delay', ['delay', 'multitap', 'tapdelay', 'shiva', 'prismacanyon']],
-    ['Space', ['reflect', 'headpan', 'haas', 'ringmod', 'sympathy', 'notepan']],
+    ['Space', ['reflect', 'headpan', 'binaural', 'haas', 'ringmod', 'sympathy', 'notepan']],
     ['Reverb', ['hall', 'plate', 'shimmer', 'urugraVerb', 'convolver']],
     ['Spectral', ['blur', 'specpan', 'kaleidoscope', 'hpss', 'simplify', 'bodyblur', 'specdyn', 'islands', 'xsynth', 'mosh']],
     ['Distortion', ['amp', 'distortion', 'saturator', 'mbsat', 'waveshaper', 'wavefolder', 'pluckgate', 'crusher', 'tape', 'circuit', 'groove']],
