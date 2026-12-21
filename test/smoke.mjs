@@ -4087,7 +4087,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.deepEqual(lanes[0].mutes, [0, 16]);
     assert.equal(lanes[0].mask[15], 1); assert.equal(lanes[0].mask[16], 0);
     view.draw();
-    assert.ok(el.innerHTML.includes('muted') && el.innerHTML.includes('&lt;mute&gt;</span>') && el.innerHTML.includes('&lt;play&gt;</span>'), 'the view marks the flips with <mute> and <play> cells');
+    assert.ok(el.innerHTML.includes('muted') && el.innerHTML.includes('mk-mute') && el.innerHTML.includes('mk-play'), 'the view marks the flips with mute and play icons');
     onKey({ key: 'z', ctrlKey: true, preventDefault() {} });
     assert.deepEqual(lanes[0].mutes, [0], 'undo takes the last flip away');
     assert.equal(lanes[0].mask[20], 1);
