@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 903 · 2026-12-21
+
+- **A curve's gap holds.** In a gap between two anchors of a lane curve, the parameter now stays where the curve left it (a pattern can still set it), instead of gliding back to the curve's rest value. After the last anchor it still goes back to rest.
+
 ## 902 · 2026-12-21
 
 - **A muted lane's instrument stops listening too.** Where a lane is muted (a mute flip, its M, another lane's solo), its instrument no longer plays the notes it hears from another instrument through a listen node. Before, only the lane's own notes stopped, so an instrument fed by listen kept sounding through its mute.

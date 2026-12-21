@@ -136,7 +136,7 @@ export function createCurveView(host) {
     if (tb) {
       const { li, ci, seg } = tb.dataset;
       edit(+li, +ci, 'curve segment', null, c => { const k = c.kinds[+seg] ?? 'c'; c.kinds[+seg] = k === 'c' ? 'l' : k === 'l' ? 'g' : 'c'; return true; });
-      host.say({ c: 'That part of the curve is a bezier.', l: 'That part of the curve is a straight line.', g: 'A gap: the curve is not there.' }[host.lanes()[+li].curves[+ci].kinds[+seg]]);
+      host.say({ c: 'That part of the curve is a bezier.', l: 'That part of the curve is a straight line.', g: 'A gap: the parameter holds where the curve left it.' }[host.lanes()[+li].curves[+ci].kinds[+seg]]);
       return;
     }
     if (pt) { state.sel = { li: +pt.dataset.li, ci: +pt.dataset.ci, i: +pt.dataset.i }; begin(e, +pt.dataset.li, +pt.dataset.ci, +pt.dataset.i); return; }
@@ -212,7 +212,7 @@ export function createCurveView(host) {
     if (!sel && state.seg) {
       const { li, ci, seg } = state.seg, c0 = lanes?.[li]?.curves?.[ci];
       if (!c0 || seg >= c0.pts.length - 1) { state.seg = null; return false; }
-      if (kind) { edit(li, ci, 'curve segment', null, c => { c.kinds[seg] = kind; return true; }); host.say({ c: 'That part of the curve is a bezier.', l: 'That part of the curve is a straight line.', g: 'A gap: the curve is not there.' }[kind]); return true; }
+      if (kind) { edit(li, ci, 'curve segment', null, c => { c.kinds[seg] = kind; return true; }); host.say({ c: 'That part of the curve is a bezier.', l: 'That part of the curve is a straight line.', g: 'A gap: the parameter holds where the curve left it.' }[kind]); return true; }
       if (e.key === 'Escape') { state.seg = null; paint(); return true; }
       return false;
     }
@@ -229,8 +229,8 @@ export function createCurveView(host) {
       else { pick(made); host.say(e.shiftKey ? 'Skipped a pattern: a gap, then a new section over the next one.' : 'Extended to the end of the next pattern.'); }
       return true;
     }
-    if (kind && sel.i < last) { edit(sel.li, sel.ci, 'curve segment', null, kc => { kc.pts.length && (kc.kinds[sel.i] = kind); return true; }); host.say({ c: 'The segment after this anchor is a bezier.', l: 'The segment after this anchor is a straight line.', g: 'A gap after this anchor: the curve is not there.' }[kind]); return true; }
-    if (k === 'b' || k === 'B') { const ok = edit(sel.li, sel.ci, 'curve gap', null, kc => toggleGap(kc, sel.i)); host.say(ok === null ? 'Nothing after this anchor to break.' : c.kinds[sel.i] === 'g' ? 'A gap after this anchor: the curve is not there.' : 'Joined to the next anchor.'); return true; }
+    if (kind && sel.i < last) { edit(sel.li, sel.ci, 'curve segment', null, kc => { kc.pts.length && (kc.kinds[sel.i] = kind); return true; }); host.say({ c: 'The segment after this anchor is a bezier.', l: 'The segment after this anchor is a straight line.', g: 'A gap after this anchor: the parameter holds there.' }[kind]); return true; }
+    if (k === 'b' || k === 'B') { const ok = edit(sel.li, sel.ci, 'curve gap', null, kc => toggleGap(kc, sel.i)); host.say(ok === null ? 'Nothing after this anchor to break.' : c.kinds[sel.i] === 'g' ? 'A gap after this anchor: the parameter holds there.' : 'Joined to the next anchor.'); return true; }
     if (k === ']') { if (sel.i < last) pick(sel.i + 1); return true; }
     if (k === '[') { if (sel.i > 0) pick(sel.i - 1); return true; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') {

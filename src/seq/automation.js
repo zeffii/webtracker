@@ -4,7 +4,7 @@
 // curve = { target: 'node.param', on: true, pts: [{ t, v, pin? }], kinds: ['c' | 'l', ...] }
 //   t: tick (may fall between rows), v: 0..1 along the parameter's own scale, pin: 'start' | 'end' of the pattern it sits on.
 //   kinds[i] is the segment from pts[i] to pts[i + 1]: 'c' a bezier with vertical handles (an S between the two values), 'l' a straight line,
-//   'g' a gap: the curve is not there, so a curve can run over some patterns and leave others alone.
+//   'g' a gap: the curve does not move the parameter there; it stays where the curve left it (a pattern may still set it).
 //   rest: where the parameter goes back to (0..1) when a section ends; absent, it stays where the curve left it.
 //   The curve acts from its first anchor to its last; a gap, or the time before and after, leaves the parameter alone.
 
@@ -43,9 +43,19 @@ export function valueAt(curve, t) {
   return segmentValue(p[i], p[i + 1], curve.kinds[i] ?? 'c', t);
 }
 
+// What the curve sets the parameter to at tick t: its value, and in a gap the value it had at the gap's start (a gap freezes the
+// parameter there, it does not hand it back to its rest value); NaN before the first anchor and after the last.
+export function heldAt(curve, t) {
+  const v = valueAt(curve, t), p = curve.pts;
+  if (!Number.isNaN(v) || !p.length || t < p[0].t || t >= p[p.length - 1].t) return v;
+  let i = 0;
+  while (p[i + 1].t <= t) i++;
+  return p[i].v;
+}
+
 // Fills `table` (Float32Array of length * RES + 1, shared with the audio thread) from the curve, in place.
 export function bake(curve, table) {
-  for (let i = 0; i < table.length; i++) table[i] = curve.on === false ? NaN : valueAt(curve, i / RES);
+  for (let i = 0; i < table.length; i++) table[i] = curve.on === false ? NaN : heldAt(curve, i / RES);
 }
 
 // The parameters of a lane that a curve can move: its parameter columns, plus the machine's output gain (Volume).
