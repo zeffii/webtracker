@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 901 · 2026-12-21
+
+- **Sequence editor: marker icons.** A mute flip shows as a red crossed speaker (muted from here) or a green play triangle (plays again), a note-off marker as two bars, right-aligned in the cell so a pattern's name stays readable. The words <mute>, <play> and <off> are gone; hovering an icon names it.
+
 ## 900 · 2026-12-20
 
 - **Meta machine: a Cmd proxy column.** "Commands and presets (Cmd)" in a machine's list in the Selections editor adds a column (c1) that is that machine's own Cmd column: its commands, and its song presets recalled with 00 and the number. Ctrl+P in it lists and saves the other machine's presets. So a meta lane beside a lane can set its presets on their own while its patterns repeat.

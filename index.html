@@ -754,9 +754,10 @@
     #logo.idle:hover .logo-glyph { opacity: 1; }
     #seq .gn.g2 { background: color-mix(in srgb, var(--fg) 12%, transparent); }
     #seq .gn.g1 { background: color-mix(in srgb, var(--fg) 24%, transparent); }
-    #seq .mk { color: inherit; }
-    #seq .mk.mm { background: hsl(0 70% 55% / .45); }
-    #seq .mk.mu { background: hsl(150 60% 45% / .4); }
+    #seq svg.mk { width: 2ch; height: 1em; vertical-align: -0.12em; }
+    #seq .mk-mute { color: hsl(0 70% 52%); }
+    #seq .mk-play { color: hsl(150 60% 38%); }
+    #seq .mk-off { color: var(--accent, hsl(205 70% 45%)); }
     #seq .muted { opacity: .45; background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, currentColor 22%, transparent) 4px 5px); }
     #seq .silenced { opacity: .2; }
     #view, #seq { position: relative; }

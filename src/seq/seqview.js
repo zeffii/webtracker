@@ -14,6 +14,16 @@ import { MAX_SONG } from '../project/ops.js';
 import { createCurveView, headMark, shownCurve } from './curveview.js';
 import { newCurve, normalise, addSection, removeSection } from './automation.js';
 
+// The sequence editor's marker icons (two characters wide each): a mute flip that silences the lane, one that brings it back, a
+// note-off marker.
+const MARK_ICONS = {
+  mute: '<path d="M1 4h2l3-2.5v7L3 6H1z" fill="currentColor"/><path d="M7.5 3.5l2.5 3M10 3.5l-2.5 3" stroke="currentColor" stroke-width="1.2" fill="none"/>',
+  play: '<path d="M3 1.5l6 3.5-6 3.5z" fill="currentColor"/>',
+  off: '<path d="M2 3.5h7M2 6.5h7" stroke="currentColor" stroke-width="1.4" fill="none"/>',
+};
+const MARK_TITLES = { mute: 'muted from here (M)', play: 'plays again from here (M)', off: 'note off here (O)' };
+const markIcon = kind => `<svg class="mk mk-${kind}" viewBox="0 0 11 10" aria-label="${MARK_TITLES[kind]}"><title>${MARK_TITLES[kind]}</title>${MARK_ICONS[kind]}</svg>`;
+
 const ROWS = { min: 6, max: 128, normal: 24 };   // rows shown at once
 let CELL = 16;      // ticks in one row: a bar by default (the beats in a bar times the ticks in a beat); Ctrl+wheel halves it down to a beat and back
 const COLW = 14;     // characters per lane column
@@ -721,16 +731,14 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
           text = (pl.start >= t ? (config.get('seqNames') ? `${hex2(pat.index)} ${pat.name}` : hex2(pat.index)) : '').slice(0, w).padEnd(w);
           if (pl.more) text = `${text.slice(0, w - 1)}+`;
         }
-        // a mute marker is a labelled cell: <mute> from here down, <play> where the lane comes back. The label sits at
-        // the right when a pattern starts in the row, so the pattern's name still shows.
-        const label = `${off ? '<off>' : ''}${flip ? (muted ? '<mute>' : '<play>') : ''}`;
-        const room = w - label.length - 1;   // the cell's last character is hidden by the text's left padding
-        if (label) text = `${(pl && pl.start >= t ? text.slice(0, room - 1).trimEnd() : '').padEnd(room)}${label} `;
+        // a mute marker is an icon at the cell's right: a crossed speaker where the lane goes quiet, a play triangle where it
+        // comes back; a note-off marker is two bars. At the right, so a pattern's name in the row still shows.
+        const icons = [off && 'off', flip && (muted ? 'mute' : 'play')].filter(Boolean);
+        const room = w - icons.length * 2 - 1;   // each icon takes two characters; the cell's last one is hidden by the text's left padding
+        if (icons.length) text = (pl && pl.start >= t ? text.slice(0, room - 1).trimEnd() : '').padEnd(room);
         const classes = ['cell', w < COLW && 'nr', l.instrument === SHADER && 'shd', level === 2 ? 'silenced' : muted && 'muted', isCur && 'cur', picked && li >= picked.l0 && li <= picked.l1 && t >= picked.t0 && t <= picked.t1 && 'sel'].filter(Boolean).join(' ');
         let inner = esc(text);
-        if (label) {
-          inner = `${esc(text.slice(0, room))}<span class="mk ${muted ? 'mm' : 'mu'}">${esc(label)}</span> `;
-        }
+        if (icons.length) inner = `${esc(text)}${icons.map(markIcon).join('')} `;
         return `<span class="${classes}"${dim ? ` style="${dim}"` : ''}>${layers}${isCur ? '<i class="cb"></i>' : ''}<span class="t">${inner}</span></span>`;
       });
       lines.push(row(`<span class="sg">${playing && playTick >= t && playTick < t + CELL && !lineMode ? '>' : ' '}${num(t)}</span>${cells.join('')}`, `${r === nowRow ? ' now' : ''}${t > 0 && t % 256 === 0 ? ' k512' : ''}${t >= len ? ' beyond' : ''}`));   // a faint line over every 256th tick
