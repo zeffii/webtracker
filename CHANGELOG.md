@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 902 · 2026-12-21
+
+- **A muted lane's instrument stops listening too.** Where a lane is muted (a mute flip, its M, another lane's solo), its instrument no longer plays the notes it hears from another instrument through a listen node. Before, only the lane's own notes stopped, so an instrument fed by listen kept sounding through its mute.
+
 ## 901 · 2026-12-21
 
 - **Sequence editor: marker icons.** A mute flip shows as a red crossed speaker (muted from here) or a green play triangle (plays again), a note-off marker as two bars, right-aligned in the cell so a pattern's name stays readable. The words <mute>, <play> and <off> are gone; hovering an icon names it.

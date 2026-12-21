@@ -179,7 +179,9 @@ export class Sequencer {
     for (const lane of this.lanes.values()) {
       this.allOff(lane);
       lane.prev.fill(-1);
+      lane.muted = false;   // (looked at again at the next tick played)
     }
+    this.runtime.mutedListeners?.clear();   // stopped: the keyboard and MIDI reach every listener
   }
 
   // Plays one row once, without starting the song: every lane's events at that tick fire together, and what they started
@@ -277,6 +279,9 @@ export class Sequencer {
     if (muted !== lane.muted) {
       lane.muted = muted;
       if (muted) { this.allOff(lane); lane.prev.fill(-1); }
+      if (lane.targets.length === 0) {   // the instrument stops playing the notes it hears from another (listen) too
+        if (muted) this.runtime.mutedListeners?.add(lane.instrument); else this.runtime.mutedListeners?.delete(lane.instrument);
+      }
     }
     if (muted) return;
     for (let k = 0; k < lane.trigs.length; k++) {   // a trigger cell is a hit of its own: velocity is the digit, 0 is nothing

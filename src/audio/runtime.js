@@ -46,6 +46,7 @@ export class GraphRuntime {
   metaTargets = new Map(); // a meta machine -> the machines it plays: a sidechain on it hears them added together (see tap)
   mixes = new Map();       // the added-together sound of a meta machine's machines, one entry for each way a sidechain asks for it
   following = new Set();   // the instruments whose notes are being passed on right now (a loop of listeners stops where it closes)
+  mutedListeners = new Set();   // the instruments whose lane is muted right now (a mute flip, the lane's M, another lane's solo): they hear no new notes either
 
   constructor({ sampleRate, params, maxBlock = 512, wasm = null }) {
     this.wasm = wasm;           // compiled WebAssembly.Module for the DSP kernels, or null for the JS reference
@@ -249,7 +250,7 @@ export class GraphRuntime {
         const at = n => Math.min(127, Math.max(0, n + shift));
         let out = msg;
         if (msg.type === 'noteOn') {
-          if (!on) continue;
+          if (!on || this.mutedListeners.has(f.id)) continue;   // (a muted lane's instrument does not play what it hears)
           out = { ...msg, note: at(msg.note), vel: Math.min(1, (msg.vel ?? 1) * scale), from: msg.from >= 0 ? at(msg.from) : msg.from };
           f.sent.set(msg.note, out.note);
         } else if (msg.type === 'noteOff') {
