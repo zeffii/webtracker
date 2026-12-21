@@ -171,6 +171,25 @@ const brightness = x => {
   assert.ok(peak(render(rt, 0.2).left) > 0.01, 'the patch sounds');
   assert.throws(() => expandBuilders({ nodes: [{ id: 'g', type: 'bild', patch: { nodes: [{ id: 'v', type: 'voices' }] } }], connections: [] }, NODE_TYPES), /cannot hold/);
   assert.throws(() => compile({ nodes: [{ id: 'g', type: 'bild', patch: { nodes: [{ id: 'a', type: 'filter' }, { id: 'b', type: 'filter' }], connections: [['a.out', 'b.in'], ['b.out', 'a.in']] } }, { id: 'out', type: 'out' }], connections: [] }, { instrument: 'y', nodeTypes: NODE_TYPES, registry }), /cycle/, 'no loops in a patch');
+  {   // the popup's form: the patch's out is a bildout node; a new bild node starts with a small patch that sounds
+    const { withOutNode, freshPatch, isBlock } = await import('../src/graph/bild.js');
+    const { addNode } = await import('../src/graph/edit.js');
+    const old = withOutNode({ nodes: [{ id: 'o', type: 'osc', x: 0, y: 0 }], connections: [['o.out', 'out']] });
+    assert.deepEqual(old.connections, [['o.out', 'out.in']], 'a bare out wire moves onto the out node');
+    assert.equal(old.nodes.filter(n => n.type === 'bildout').length, 1);
+    const g2 = { nodes: [{ id: 'out', type: 'out' }], connections: [] };
+    const id = addNode(g2, NODE_TYPES, 'bild', { x: 0, y: 0 });
+    assert.deepEqual(g2.nodes[1].patch, freshPatch(), 'a new bild node has its patch');
+    g2.connections.push([`${id}.out`, 'out.in']);
+    const flat2 = expandBuilders(g2, NODE_TYPES);
+    assert.ok(!flat2.nodes.some(n => n.type === 'bildout') && flat2.connections.some(([f, t]) => f === `${id}/gain1.out` && t === 'out.in'), 'the out node is the bild node\'s out');
+    const reg2 = new ParamRegistry(), rt2 = new GraphRuntime({ sampleRate: sr, params: reg2.values });
+    rt2.load(compile(g2, { instrument: 'z', nodeTypes: NODE_TYPES, registry: reg2 }));
+    rt2.note('z', { type: 'noteOn', note: 60, vel: 1 });
+    assert.ok(peak(render(rt2, 0.2).left) > 0.01, 'the fresh patch sounds');
+    assert.ok(isBlock('osc') && isBlock('ladder') && !isBlock('cardinal') && !isBlock('voices'), 'only building blocks in the palette');
+    for (const [, types] of (await import('../src/graph/bild.js')).BILD_BLOCKS) for (const t of types) assert.ok(NODE_TYPES[t], `the palette's ${t} is a node type`);
+  }
   console.log('ok: bild');
 }
 

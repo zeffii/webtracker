@@ -16,6 +16,14 @@ const curve = (ctx, cx, cy, w, h, fn, steps = 24) => {
 };
 
 export const GLYPHS = {
+  bild: (ctx, cx, cy, w, h) => {   // a small patch: two blocks wired into a third
+    const s = Math.min(w, h) / 4;
+    for (const [x, y] of [[cx - w / 2 + s, cy - s * 1.1], [cx - w / 2 + s, cy + s * 1.1], [cx + w / 2 - s, cy]]) { ctx.beginPath(); ctx.rect(x - s * 0.7, y - s * 0.7, s * 1.4, s * 1.4); ctx.stroke(); }
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2 + s * 1.7, cy - s * 1.1); ctx.bezierCurveTo(cx, cy - s * 1.1, cx - s, cy, cx + w / 2 - s * 1.7, cy);
+    ctx.moveTo(cx - w / 2 + s * 1.7, cy + s * 1.1); ctx.bezierCurveTo(cx, cy + s * 1.1, cx - s, cy, cx + w / 2 - s * 1.7, cy);
+    ctx.stroke();
+  },
   osc: (ctx, cx, cy, w, h) => curve(ctx, cx, cy, w, h, t => Math.sin(t * Math.PI * 4)),
   lfo: (ctx, cx, cy, w, h) => curve(ctx, cx, cy, w, h, t => Math.sin(t * Math.PI * 2) * 0.9),
   sample: (ctx, cx, cy, w, h) => {

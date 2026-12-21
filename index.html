@@ -1531,6 +1531,35 @@
     .pv-mi.sel { background: var(--hi); color: var(--hi-fg); }
     /* the insert menu: a plain cascading menu while browsing (rows are divs, so the themes' button styling never touches them),
        and a boxed list with its search field while searching */
+    /* the bild node's popup (src/ui/bildpop.js): palette | patch | selected block and macros */
+    .bild-pop { position: fixed; inset: 6vh 5vw; z-index: 40; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: 0 10px 40px rgb(0 0 0 / .35); font: 12px/18px ui-monospace, Consolas, monospace; }
+    .bild-pop[hidden] { display: none; }
+    .bild-pop .bp-head { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+    .bild-pop .bp-gap { flex: 1; }
+    .bild-pop button { font: inherit; background: none; color: inherit; border: none; padding: 0 4px; cursor: pointer; }
+    .bild-pop button:hover { color: var(--accent); }
+    .bild-pop .bp-close { font-size: 16px; }
+    .bild-pop .bp-body { flex: 1; display: grid; grid-template-columns: 150px 1fr 280px; min-height: 0; }
+    .bild-pop .bp-palette { overflow: auto; padding: 6px 8px; border-right: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); }
+    .bild-pop .bp-label { opacity: .55; font-size: 10px; letter-spacing: .05em; margin: 8px 0 2px; }
+    .bild-pop .bp-blocks { display: flex; flex-wrap: wrap; gap: 0 2px; }
+    .bild-pop .bp-middle { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .bild-pop .bp-wrap { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+    .bild-pop .bp-tools { max-height: 35%; overflow: auto; border-top: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); }
+    .bild-pop .bp-tools:empty { display: none; }
+    .bild-pop .bp-pv { display: flex; width: auto !important; font: 11px/16px ui-monospace, Consolas, monospace; user-select: none; }
+    .bild-pop .bp-params { flex: 1; min-width: 0; }
+    .bild-pop .bp-canvas { display: block; outline: none; }
+    .bild-pop .bp-side { overflow: auto; padding: 0 8px 8px; border-left: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); }
+    .bild-pop .bp-macro { margin: 4px 0 6px; }
+    .bild-pop .bp-macro-head { display: flex; align-items: center; gap: 6px; }
+    .bild-pop .bp-knob { color: var(--accent); }
+    .bild-pop input, .bild-pop select { font: inherit; background: none; color: inherit; border: none; border-bottom: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+    .bild-pop select option { background: var(--bg); }
+    .bild-pop .bp-target { display: flex; align-items: center; gap: 6px; padding-left: 26px; opacity: .9; }
+    .bild-pop .bp-num { width: 5ch; }
+    .bild-pop .bp-target span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .bild-pop .bp-status { padding: 2px 8px; opacity: .7; border-top: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); min-height: 18px; }
     .insert-menu { position: absolute; z-index: 8; width: max-content; color: var(--fg); font: 12px/18px system-ui, sans-serif; }
     .insert-menu.searching { min-width: 14rem; background: var(--bg); border: 1px solid; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
     .insert-menu input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid; padding: .3rem .5rem; font: inherit; background: transparent; color: inherit; }

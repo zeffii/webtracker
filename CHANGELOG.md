@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 904 · 2026-12-21
+
+- **Bild, step 2: the popup editor.** The bild node is in the insert menu (Sources). A new one starts with a small patch (oscillator, envelope, level, out). Double-click it, or press Edit patch in its panel, to open its patch: the palette of building blocks on the left (sources, shapes, filters, level and wave, math), the patch in the middle, the selected block's parameters and the macros on the right. Every change rebuilds the instrument at once, so the sound follows the wiring; a wire that would make a loop is refused. The blocks are drawn as circuit symbols (an AC source for an oscillator, an amplifier for a gain, a summing junction for a mix, a filter block with crossed tildes...); a block's name shows when it is hovered or selected, or always with "names" ticked. Macros: give each a short name and targets (a block parameter with the range the knob m1..m8 sweeps).
+
 ## 903 · 2026-12-21
 
 - **A curve's gap holds.** In a gap between two anchors of a lane curve, the parameter now stays where the curve left it (a pattern can still set it), instead of gliding back to the curve's rest value. After the last anchor it still goes back to rest.

@@ -10,6 +10,7 @@ import { addNode, replaceNode, autoLayout, connect, disconnect, duplicateNodes, 
 // to the wiring or the exposed parameters calls onStructure so the instrument is rebuilt
 // and swapped in; a parameter change calls onParam and is heard at once.
 import { GLYPHS, drawFace } from './glyphs.js';
+import { CIRCUIT, circuitBox } from './circuit.js';
 import { LOWER, UPPER } from '../seq/piano.js';
 import { inputsOf, portKind, resolveKinds } from './kinds.js';
 import { compactLayout, COMPACT_ROW } from './tilelayout.js';
@@ -102,7 +103,8 @@ const SHAPE_W = { box: 112, rounded: 100, speaker: 100 };
 // The compact look's layout for a tile (cached on nothing: it is a few comparisons).
 // The compact look keeps the parameter inputs (the '@' ports a node was given) off its face: they are a strip of small dots under the tile that
 // moves with it. The face holds only the node's own signal inputs.
-const stripped = (def, node) => compactLook() && !def.size && def.shape !== 'dot';
+const isCircuit = node => node?.look === 'circuit';   // drawn as a circuit symbol (the bild popup's look; see circuit.js)
+const stripped = (def, node) => compactLook() && !def.size && def.shape !== 'dot' && !isCircuit(node);
 const faceInputs = (node, def) => (stripped(def, node) ? def.inputs : inputsOf(node, def));
 const STRIP_STEP = 11, STRIP_GAP = 7;   // the dots' spacing, and how far under the tile they hang
 const tileOf = (def, node) => compactLayout(def, faceInputs(node, def), def.outputs);
@@ -173,6 +175,7 @@ function drawMsg(ctx, node, w, h, chosen, ink, accent, editing) {
 
 export const nodeBox = (def, node) => {
   if (def.msg) return msgBox(node);
+  if (isCircuit(node)) return circuitBox(Math.max(inputsOf(node, def).length, def.outputs.length, 1));
   if (def.size) return { ...def.size };   // a node that draws its own face (the arp's step mask)
   if (compactLook() && def.shape !== 'dot') { const { w, h } = tileOf(def, node); return { w, h }; }
   const rows = Math.max(faceInputs(node, def).length, def.outputs.length, 1);
@@ -183,10 +186,10 @@ export const portPos = (node, def, side, index) => {
   const { w, h } = nodeBox(def, node);
   if (side === 'in' && stripped(def, node) && index >= def.inputs.length) return { x: node.x + 8 + (index - def.inputs.length) * STRIP_STEP, y: node.y + h + STRIP_GAP };   // a parameter port, in the strip
   const n = side === 'in' ? faceInputs(node, def).length : def.outputs.length;
-  const row = compactLook() && !def.size && def.shape !== 'dot' ? COMPACT_ROW : ROW;
+  const row = compactLook() && !def.size && def.shape !== 'dot' && !isCircuit(node) ? COMPACT_ROW : ROW;
   const y = node.y + (h - n * row) / 2 + row / 2 + index * row;
   let x = side === 'in' ? node.x : node.x + w;
-  if (def.shape === 'circle') {   // keep the dot on the circle's edge
+  if (def.shape === 'circle' && !isCircuit(node)) {   // keep the dot on the circle's edge
     const r = w / 2, dy = y - (node.y + r), dx = Math.sqrt(Math.max(0, r * r - dy * dy));
     x = node.x + r + (side === 'in' ? -dx : dx);
   }
@@ -194,7 +197,7 @@ export const portPos = (node, def, side, index) => {
 };
 const inside = (node, def, x, y) => {
   const { w, h } = nodeBox(def, node);
-  if (def.shape === 'circle' || def.shape === 'dot') return Math.hypot(x - (node.x + w / 2), y - (node.y + h / 2)) <= w / 2 + 2;
+  if ((def.shape === 'circle' || def.shape === 'dot') && !isCircuit(node)) return Math.hypot(x - (node.x + w / 2), y - (node.y + h / 2)) <= w / 2 + 2;
   return x >= node.x && x <= node.x + w && y >= node.y && y <= node.y + h;
 };
 const nodeHit = inside;   // (createPatcher has an `inside` of its own for plain rectangles)
@@ -272,7 +275,7 @@ const toPos = (spec, v) => (isLog(spec) ? Math.log(v / spec.min) / Math.log(spec
 const fmt = v => String(Number(v.toPrecision(4)));
 const VECTOR_EDITORS = new Set(['compass', 'waveseq', 'vecmix', 'vecpath']);   // the node panels made by compassview.js
 
-export function createPatcher({ songPresets = null, getTiming = () => null, onHelp = () => {}, canvas, panel, toolsEl = null, paramPanel = null, exposedDock = null, floatDock = null, onScope = () => {}, onEscape = () => {}, statusEl, doc = document, nodeTypes, onStructure, onParam, onData = () => {}, onContext = () => {}, onNote = () => {}, getSampleIds = () => [], getSample = () => null, getGrainSource = () => null, readLive = () => undefined }) {
+export function createPatcher({ circuit = null, onEditBild = () => {}, songPresets = null, getTiming = () => null, onHelp = () => {}, canvas, panel, toolsEl = null, paramPanel = null, exposedDock = null, floatDock = null, onScope = () => {}, onEscape = () => {}, statusEl, doc = document, nodeTypes, onStructure, onParam, onData = () => {}, onContext = () => {}, onNote = () => {}, getSampleIds = () => [], getSample = () => null, getGrainSource = () => null, readLive = () => undefined }) {
   let oscWave = null;       // the drawn wave of an oscillator, dimmed unless its wave is 'drawn'
   let gateEditor = null;    // the step pattern of a trance gate, redrawn when its length moves
   let dxView = null;        // the bank loader and algorithm view of a DVIIloader
@@ -299,6 +302,7 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
   let tapEditor = null;     // the tap view of a Shiva delay, redrawn when its parameters move
   let tableEditor = null;   // the wavetable panel of the selected node, redrawn when position or mix move
   let instruments = {}, instId = null, selected = null, drag = null, dirty = true;
+  let hoverNode = null;   // the node under the mouse (the circuit look names it)
   const gridOff = { x: 0, y: 0 };   // where the grid's dots sit: panning moves the nodes, so the grid moves with them
   const lastSelected = new Map();   // instrument -> the node that was selected when you left it
   // The scopes: an eye on a node shows what it puts out (a scope beside it: wave, spectrum or xy, 200 or 400 pixels).
@@ -820,6 +824,11 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
       shownNode = node.id;
     }
     const items = [];
+    if (node.type === 'bild') {   // a bild node's patch is edited in its popup (double-clicking the node opens it too)
+      const open = el('button', { type: 'button', textContent: 'Edit patch' });
+      open.addEventListener('click', () => onEditBild(instId, node.id));
+      items.push(el('div', { className: 'pv-row' }, open));
+    }
     // The views (the pictures and editors of a node) are marked, and end up side by side in one strip (see stripped() below and
     // .subui-strip in index.html). The rows of controls stay one to a line.
     const sub = view => { view.classList?.add('subui'); return view; };
@@ -1249,7 +1258,7 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
       const rowOn = el('input', { type: 'checkbox', checked: presetRowShown(node, type), ariaLabel: 'Song presets row' });
       rowOn.addEventListener('change', () => { setPresetRow(node, type, rowOn.checked); renderPanel(); dirty = true; });
       const rowToggle = el('label', { className: 'pr-toggle', title: 'Show this node\'s song presets: kept in the song, recalled from a pattern with 00 and the number (20xx)' }, rowOn, el('span', { textContent: 'song presets' }));
-      items.unshift(el('div', { className: 'prow presets' }, el('span', { textContent: 'selected node preset' }), pick, drop, name, save, rowToggle));
+      items.unshift(el('div', { className: 'prow presets' }, el('span', { textContent: 'selected node preset' }), pick, drop, name, save, ...(songPresets ? [rowToggle] : [])));   // (no song presets in a bild patch: the bild node's are the instrument's)
       if (songPresets && presetRowShown(node, type)) items.splice(1, 0, songPresetRow(node));
     }
     // the preset row and the duplicate and delete buttons live in the bar above the graph, next to Add node
@@ -1334,6 +1343,8 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
   function setHover(e) {
     if (!def()) return null;   // an empty song has no instrument to hover over
     const h = hitTest(desc(), nodeTypes, e.offsetX, e.offsetY), p = h?.kind === 'port' ? h : null;
+    const overNode = h?.kind === 'node' ? h.id : h?.kind === 'port' ? h.node : null;
+    if (overNode !== hoverNode) { hoverNode = overNode; dirty = true; }
     const same = p && hoverPort && p.node === hoverPort.node && p.port === hoverPort.port && p.side === hoverPort.side;
     if (!same) { hoverPort = p; pickWire = 0; dirty = true; armPortTip(p); if (p && (!doc.activeElement || doc.activeElement === doc.body)) canvas.focus?.(); }
     return h;
@@ -1613,7 +1624,10 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
     } else onContext({ x: e.offsetX, y: e.offsetY });
   });
   canvas.addEventListener('dblclick', e => {
-    if (instId && !hitTest(desc(), nodeTypes, e.offsetX, e.offsetY)) onContext({ x: e.offsetX, y: e.offsetY });
+    if (!instId) return;
+    const hit = hitTest(desc(), nodeTypes, e.offsetX, e.offsetY);
+    if (!hit) onContext({ x: e.offsetX, y: e.offsetY });
+    else if (hit.kind === 'node' && desc().nodes.find(n => n.id === hit.id)?.type === 'bild') onEditBild(instId, hit.id);   // a bild node: its patch
   });
 
   canvas.addEventListener('mouseleave', () => { if (drag?.kind === 'rewire') dropWire(drag, true); drag = null; hoverPort = null; dirty = true; hidePortTip(); });
@@ -1957,6 +1971,33 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
     dirty = true;
   }
 
+  // A node in the circuit look: its symbol, its ports as small dots, its name above it when hovered, selected or asked for (the
+  // popup's Names toggle), and its port names beside the dots while hovered.
+  function drawCircuitNode(placed, ink, accent, backdrop, kindOf) {
+    const node = { ...placed, x: snap(placed.x), y: snap(placed.y) }, type = nodeTypes[node.type], { w, h } = nodeBox(type, placed);
+    const chosen = (selected?.kind === 'node' && selected.id === node.id) || group.has(node.id), hovered = hoverNode === node.id;
+    ctx.save();
+    ctx.lineWidth = chosen ? 2 : 1.4; ctx.strokeStyle = chosen ? accent : ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (backdrop) { ctx.fillStyle = backdrop; ctx.fillRect(node.x + 6, node.y + 2, w - 12, h - 4); }   // wires run behind a symbol, not through it
+    (CIRCUIT[node.type] ?? ((c, x, y, bw, bh) => { c.beginPath(); c.rect(x + 8, y + 4, bw - 16, bh - 8); c.stroke(); }))(ctx, node.x, node.y, w, h);
+    ctx.font = '11px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = chosen ? accent : ink;
+    if (hovered || chosen || circuit.names?.()) ctx.fillText(node.id, snap(node.x + w / 2), snap(node.y - 4));
+    ctx.font = '9px ui-monospace, Consolas, monospace'; ctx.textBaseline = 'middle';
+    for (const [side, names] of [['in', inputsOf(node, type)], ['out', type.outputs]]) {
+      names.forEach((name, i) => {
+        const p = portPos(placed, type, side, i);
+        const hov = hoverPort && hoverPort.node === node.id && hoverPort.port === name && hoverPort.side === side;
+        ctx.beginPath(); ctx.arc(p.x, p.y, hov ? 3.6 : 2.6, 0, 2 * Math.PI); ctx.fillStyle = kindColour(kindOf(placed, name)); ctx.fill();
+        if (hovered && names.length > 1) {
+          ctx.fillStyle = ink; ctx.globalAlpha = 0.7; ctx.textAlign = side === 'in' ? 'right' : 'left';
+          ctx.fillText(name.startsWith('@') ? name.slice(1) : name, p.x + (side === 'in' ? -5 : 5), p.y);
+          ctx.globalAlpha = 1;
+        }
+      });
+    }
+    ctx.restore();
+  }
+
   function draw() {
     tidy();
     followLive();
@@ -2036,8 +2077,10 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
       ctx.stroke();
     }
 
+    if (circuit) for (const n of desc().nodes) if (n.look !== 'circuit') Object.defineProperty(n, 'look', { value: 'circuit', enumerable: false, configurable: true });   // (never saved)
     for (const placed of desc().nodes) {
       if (placed.hidden) continue;
+      if (placed.look === 'circuit') { drawCircuitNode(placed, ink, accent, backdrop, kindOf); continue; }
       const node = { ...placed, x: snap(placed.x), y: snap(placed.y) };   // drawn on whole device pixels: a node saved at 108.07 would put its text between two rows of pixels
       const type = nodeTypes[node.type], { w, h } = nodeBox(type, node);
       const compact = compactLook() && !type.size && type.shape !== 'dot', layout = compact ? tileOf(type, node) : null;   // the compact look: flat fill, an outline only when chosen, short port names
@@ -2113,7 +2156,7 @@ export function createPatcher({ songPresets = null, getTiming = () => null, onHe
     ctx.font = '11px ui-monospace, Consolas, monospace'; ctx.textBaseline = 'alphabetic';   // the name's own font and baseline
     const xMid = ((ctx.measureText?.('x') ?? {}).actualBoundingBoxAscent ?? 5.7) / 2;   // how far the middle of a lowercase x sits above the name's baseline
     for (const node of desc().nodes) {
-      if (node.hidden || !nodeTypes[node.type].outputs.length || nodeTypes[node.type].shape === 'dot') continue;
+      if (node.hidden || !nodeTypes[node.type].outputs.length || nodeTypes[node.type].shape === 'dot' || node.look === 'circuit') continue;
       const r = eyeRect(node), on = !!node.scope, cx = r.x + r.w / 2, cy = node.y - 5 - xMid;   // the cornea is the eye's origin, level with the middle of the lowercase letters of the name beside it
       ctx.save();
       ctx.strokeStyle = on ? accent : ink; ctx.fillStyle = on ? accent : ink; ctx.globalAlpha = on ? 1 : 0.3; ctx.lineWidth = 1.25;

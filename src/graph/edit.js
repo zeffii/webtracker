@@ -27,7 +27,7 @@ export function addNode(desc, nodeTypes, type, pos = { x: 20, y: 20 }) {
   let i = 1;
   while (desc.nodes.some(n => n.id === `${type}${i}`)) i++;
   const id = `${type}${i}`;
-  desc.nodes.push({ id, type, x: pos.x, y: pos.y });
+  desc.nodes.push({ id, type, x: pos.x, y: pos.y, ...(def.fresh ? def.fresh() : {}) });   // (a type may start with something of its own: a bild node its patch)
   return id;
 }
 

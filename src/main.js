@@ -13,6 +13,7 @@ import { createBackups, hashOf, idbStore, memoryStore, stamp } from './project/b
 import { createBackupPanel } from './ui/backuppanel.js';
 import { pruneDef } from './graph/edit.js';
 import { createPatcher } from './graph/patcher.js';
+import { createBildEditor } from './ui/bildpop.js';
 import { createInsertMenu } from './graph/menu.js';
 import { createSynthwaveProject } from './project/synthwave.js';
 import { createArpDemoProject } from './project/arpdemo.js';
@@ -706,6 +707,7 @@ function hideHelp() { if (nodeHelp.hidden) return false; nodeHelp.hidden = true;
 $('node-help-close').addEventListener('click', hideHelp);
 const monoOf = new WeakMap();   // a stereo sample's one-channel mix, for the granular scope
 const patcher = createPatcher({
+  onEditBild: (id, node) => bildEditor.open(id, node),
   songPresets,
   onHelp: showHelp,
   // the song's tick, for the lines on time and rate sliders: how long it is, how many make a beat, whether to show them and snap to them
@@ -867,6 +869,16 @@ attachGrip({ grip: $('seq-grip'), key: 'webtracker.arrangementRows', get: () => 
 })();
 
 // The floating insert menu lives over the patcher canvas.
+// The bild node's popup: its patch of building blocks (src/ui/bildpop.js); every change rebuilds the instrument, so it sounds at once.
+const bildEditor = createBildEditor({
+  nodeTypes: NODE_TYPES,
+  project: () => project,
+  onStructure: id => { reloadInstrument(id); presetEdited(id); },
+  onParam: (id, node, name, value) => { presetEdited(id); const address = `${id}.${node}.${name}`; if (engine.registry.slots.has(address)) engine.set(address, value); },
+  onNote: (id, note, on) => { if (!started) return; if (on) engine.noteOn(id, note, 1); else engine.noteOff(id, note); },
+  getTiming: () => (project?.song ? { tickMs: 60000 / (project.song.bpm * project.song.ticksPerBeat), perBeat: project.song.ticksPerBeat, lines: config.get('tickLines'), snap: config.get('tickSnap') } : null),
+  onHelp: showHelp,
+});
 const menu = createInsertMenu({ parent: $('patch-wrap'), nodeTypes: NODE_TYPES, onPick: (type, at, replacing, wire) => (wire != null ? patcher.insertIntoWire(type, wire) : replacing ? patcher.replace(replacing.id, type) : patcher.add(type, at)) });
 $('patch').addEventListener('mousedown', () => menu.close());
 
@@ -3270,6 +3282,7 @@ $('start').addEventListener('click', async () => {
       if (tab === 'arrange' || !tab) T('arrange', () => seqView.draw());
       if (tab === 'patterns' || !tab) T('patterns', () => view.draw());
       if (tab === 'instruments' || !tab) T('patcher', () => patcher.draw()); else if (floatWanted) T('float', () => patcher.live());
+      if (bildEditor.isOpen) T('bild', () => bildEditor.patcher?.draw());
       if (tab === 'dsp') T('dsp', () => dspView?.live());
       if (tab === 'nodeseq') T('nodeseq', () => nsView?.draw());
       if (streams.open) T('streams', () => streams.place());
