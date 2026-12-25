@@ -1124,6 +1124,8 @@ const hit = 'C-2 .. .. ..';
   press('ArrowUp');                                                     // typing a whole cell moved down a row: back up
   press('>');
   assert.equal(kick.rows[0][4], '.', '> clears the cell under the cursor, like Delete');
+  press('1'); press('ArrowUp'); press('.');
+  assert.equal(kick.rows[0][4], '.', '. alone clears the cell too');
   onKey({ key: '2', repeat: true, preventDefault() {} });
   assert.equal(kick.rows[0][4], '.', 'a held key writes once: its repeats are ignored');
   uiConfig.set('editStep', 3);

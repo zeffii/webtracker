@@ -412,7 +412,7 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
   };
 
   el.addEventListener('keydown', e => {
-    const altMove = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === 'Comma' || e.code === 'Period');   // Alt+, / Alt+.: the only Alt keys here (a 16-tick move)
+    const altMove = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === 'Comma' || e.code === 'Period');   // Alt+, / Alt+.: the only Alt keys here (a one-tick move)
     if (!lanes || (e.altKey && !altMove)) return;
     if (dialog) { if (dialog.box.isConnected) return; dialog = null; }   // (a question whose box has gone from the page must not hold the keys)
     if (curves.key(e)) { e.preventDefault(); e.stopPropagation(); draw(); return; }   // an anchor of a lane curve is selected: E, Shift+E, B, [ ], Left/Right, Delete, Esc
@@ -553,16 +553,20 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
         else act('shrink', editor.resize(li, t, -16), 'Shrunk.');
         break;
       }
-      case '.': case ',': {   // move the pattern a tick; Alt: sixteen
-        const delta = (k === '.' ? 1 : -1) * CELL * (e.altKey ? 16 : 1);
+      case '.': case ',': case '>': case '<': {
+        // . alone: the pattern under the cursor goes (it stays in the list), nothing else moves; as . clears a cell in the pattern editor.
+        // Moving it: Alt+, / Alt+. a tick, Shift+< / Shift+> sixteen
+        if (k === '.' && !e.altKey) {
+          if (here()) act('remove', editor.remove(li, t), 'Removed. The pattern stays in the list.');
+          else message = 'No pattern here.';
+          break;
+        }
+        if (k === ',' && !e.altKey) break;
+        const delta = (k === '.' || k === '>' ? 1 : -1) * CELL * (k === '<' || k === '>' ? 16 : 1);
         const moved = editor.move(li, t, delta);
         if (act('move', moved, 'Moved.')) cur.tick = moved.start;
         break;
       }
-      case '>':   // Shift+.: the pattern under the cursor goes (it stays in the list), nothing else moves; as > clears a cell in the pattern editor
-        if (here()) act('remove', editor.remove(li, t), 'Removed. The pattern stays in the list.');
-        else message = 'No pattern here.';
-        break;
       case 'Delete': case 'Backspace':
         if (e.shiftKey) act('pull up', editor.shift(li, rowStart(cur.tick), -1), 'Pulled the patterns from here up 1 tick.');   // Shift: by one tick
         else if (here()) act('remove', editor.remove(li, t), 'Removed. The pattern stays in the list.');

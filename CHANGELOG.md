@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 908 · 2026-12-25
+
+- **The . key alone** removes the pattern under the cursor in the arrangement (it stays in the list; nothing else moves) and clears the cell in the pattern editor (> still clears there too). Moving a pattern: **Alt+, / Alt+.** a tick, **Shift+&lt; / Shift+&gt;** sixteen, as before. Replaces 907's use of >. As native.
+
 ## 907 · 2026-12-25
 
 - **> removes the pattern under the cursor** in the arrangement (it stays in the pattern list; nothing else moves), the same key that clears a cell in the pattern editor. The 16-tick pattern moves that were on &lt; and &gt; are now **Alt+,** and **Alt+.** (plain , and . still move a tick). As native.

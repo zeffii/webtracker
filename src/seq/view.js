@@ -927,7 +927,8 @@ export function createTrackerView({ songPresets = null, showPresets = opts => sh
         break;
       case 'Delete':
       case 'Backspace':
-      case '>':   // Shift+. clears the cell under the cursor, like Delete
+      case '.':   // the . > key, alone or with Shift, clears the cell under the cursor, like Delete
+      case '>':
         write(KINDS[column().token].blank);   // clearing does not advance
         break;
       default: used = e.repeat ? true : typeKey(k);   // a held key is one press: its repeats write nothing and sound nothing more

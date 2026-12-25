@@ -1745,7 +1745,7 @@
           <dt>1</dt><dd><b class="kw">note off</b></dd>
           <dt>`</dt><dd><b class="kw">note cut</b></dd>
           <dt>0–9, A–F</dt><dd><b class="kw">overwrite</b> the character under the cursor (an empty cell fills with zeros)</dd>
-          <dt>Delete, Backspace, &gt;</dt><dd><b class="kw">clear</b> the cell</dd>
+          <dt>Delete, Backspace, . (or &gt;)</dt><dd><b class="kw">clear</b> the cell</dd>
           <dt>Ctrl+Delete</dt><dd><b class="kw">delete</b> the selected cells and <b class="kw">pull</b> the rows below up (inside the pattern only)</dd>
           <dt>Ctrl+Alt+P</dt><dd><b class="kw">floating parameters</b>: a window with the cursor lane's exposed sliders, to move with the mouse or a MIDI knob while the song plays (also the <b>params</b> button in the status bar); drag its title to move it</dd>
           <dt>Ctrl+Alt+R</dt><dd><b class="kw">run</b> the song's script on this pattern (its selection, if there is one); Ctrl+Alt+S opens the Script tab</dd>
@@ -2053,8 +2053,8 @@
           <dt>G</dt><dd>with a block selected: <b class="kw">merge</b> everything inside it into one new pattern in each lane; patterns crossing the block's top or bottom are <b class="kw">cut</b> there; a lane with nothing in the block gets an empty pattern the size of the block</dd>
           <dt>+ −</dt><dd>change this placement's length by 16</dd>
           <dt>Shift+ + −</dt><dd>the <b class="kw">pattern's</b> own length by 16, with all its placements (or double-click its length in the list)</dd>
-          <dt>, .</dt><dd><b class="kw">move</b> up or down a tick (Alt+, Alt+. sixteen)</dd>
-          <dt>&gt;</dt><dd><b class="kw">remove</b> the pattern under the cursor (it stays in the list); nothing else moves</dd>
+          <dt>.</dt><dd><b class="kw">remove</b> the pattern under the cursor (it stays in the list); nothing else moves</dd>
+          <dt>Alt+, Alt+.</dt><dd><b class="kw">move</b> up or down a tick (Shift+&lt; &gt; sixteen)</dd>
           <dt>Delete</dt><dd><b class="kw">remove</b> the pattern; on an empty spot, <b class="kw">pull up</b> the patterns below (16 ticks, or as far as the gap)</dd>
           <dt>Insert, Shift+Insert</dt><dd><b class="kw">push</b> the patterns from here down 16 ticks, or 1 tick</dd>
           <dt>Shift+Delete</dt><dd><b class="kw">pull</b> the patterns from here up 1 tick</dd>
