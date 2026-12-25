@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 910 · 2026-12-25
+
+- **Demo song: techno snippets 2** (`?demo=technosnips2`). The rolling sub is let go at the end of each part; in the first version its last note rang on under everything after it. New fifth part, **goa** (tick 2176, E phrygian dominant): the master lane takes the tempo to 142, a galloping bass, two interlocking resonant lines, one of them three beats long, and a slow lead over them. The first version stays as it was.
+
 ## 909 · 2026-12-25
 
 - **Demo song: techno snippets** (`?demo=technosnips`, and File, Demos in native). Four snippets of sixteen bars at 132 bpm, a bar of tail between them: tribal (hand drums over a rolling sub, one drum three beats long against the kick's four), dub (one chord and its echoes), acid (two lines traded over straight drums) and warehouse (the kick driven hard, struck metal, a two-note riff). The kick is the drum from cloves. Which ticks each snippet runs over is in the Info tab.
