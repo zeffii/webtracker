@@ -115,6 +115,8 @@ export function createEditor(lanes, startLength, { limit = 20, onLength = () => 
     clone: (li, tick) => change('clone pattern', null, () => ops.clonePlacement(at(li), length, tick)),
     slice: (li, tick) => change('slice pattern', null, () => ops.slicePlacement(at(li), length, tick)),
     resize: (li, tick, delta) => change(delta > 0 ? 'extend pattern' : 'shrink pattern', null, () => ops.resizePlacement(at(li), length, tick, delta)),
+    // The pattern itself `rows` long, with its placements (see edit.js setPatternLength).
+    patternLength: (li, puid, rows) => change('pattern length', null, () => ops.setPatternLength(at(li), length, puid, rows)),
     move: (li, tick, delta) => change('move pattern', null, () => ops.movePlacement(at(li), length, tick, delta)),
     // Silences or restores the whole lane. A performance switch, not an edit: it is not undone.
     // Solo on or off for a lane; the others are silenced while any lane is soloed.

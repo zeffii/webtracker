@@ -541,8 +541,17 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
         if (act('clone', editor.clone(li, t), 'Cloned: this placement now has its own copy.')) { const o = here(); if (o) { pickUid = o.puid; pickMoved = true; } }
         break;
       case 's': act('slice', editor.slice(li, t), 'Sliced.'); break;
-      case '+': case '=': act('extend', editor.resize(li, t, 16), 'Extended.'); break;
-      case '-': act('shrink', editor.resize(li, t, -16), 'Shrunk.'); break;
+      // + / -: the placement under the cursor sixteen rows longer or shorter; with Shift (the = and - keys shifted, or the keypad's) the
+      // pattern itself, and every placement of it
+      case '+': case '=': case '-': case '_': {
+        const grow = k === '+' || k === '=', whole = e.shiftKey && (k !== '+' || e.code === 'Equal' || e.code === 'NumpadAdd');
+        if (whole) {
+          const o = here(), p = o && lane().patterns[o.puid];
+          act(grow ? 'lengthen the pattern' : 'shorten the pattern', p && editor.patternLength(li, o.puid, p.rows.length + (grow ? 16 : -16)), `Pattern ${grow ? 'lengthened' : 'shortened'}, with all its placements.`);
+        } else if (grow) act('extend', editor.resize(li, t, 16), 'Extended.');
+        else act('shrink', editor.resize(li, t, -16), 'Shrunk.');
+        break;
+      }
       case '.': case ',': case '>': case '<': {
         const delta = { '.': CELL, ',': -CELL, '>': 16 * CELL, '<': -16 * CELL }[k];
         const moved = editor.move(li, t, delta);
@@ -780,12 +789,38 @@ export function createSequenceView({ el, statusEl, undoEl = null, listEl, transp
       const html = `<div class="ph"><span>${esc(lane().id)}: ${Object.keys(lane().patterns).length} patterns</span><span>len</span></div>${
         Object.entries(lane().patterns).sort((a, b) => a[1].index - b[1].index).map(([puid, p]) => {
           const { cls, style } = colourOf(p);
-          return `<div class="pi${owner && owner.puid === puid ? ' here' : ''}${puid === listPick() ? ' pick' : ''}"><span class="sw${cls ? ` ${cls}` : ''}"${style ? ` style="background:${style}"` : ''}> </span><span>${hex2(p.index)}</span><span class="pn">${esc(p.name)}</span><span class="pl">${p.length}</span></div>`;
+          return `<div class="pi${owner && owner.puid === puid ? ' here' : ''}${puid === listPick() ? ' pick' : ''}" data-puid="${esc(puid)}"><span class="sw${cls ? ` ${cls}` : ''}"${style ? ` style="background:${style}"` : ''}> </span><span>${hex2(p.index)}</span><span class="pn">${esc(p.name)}</span><span class="pl" title="Double-click to set the length: the pattern and every placement that plays it whole (Shift + / - steps it by 16)">${p.length}</span></div>`;
         }).join('') || '<div class="pi">none yet</div>'}`;
       if (html !== lastList) { lastList = html; listEl.innerHTML = html; }
       if (pickMoved) { pickMoved = false; listEl.querySelector?.('.pick')?.scrollIntoView?.({ block: 'nearest' }); }
     }
   };
+
+  // The pattern list's length: a double-click on a pattern's length opens a small box over it; Enter sets the pattern (and its placements)
+  // to that many rows, Esc leaves it.
+  listEl?.addEventListener?.('dblclick', e => {
+    const cell = e.target.closest?.('.pl'), row = cell?.closest('.pi');
+    const puid = row?.dataset.puid, li = cur.lane;
+    if (!puid || !lane().patterns[puid]) return;
+    const box = Object.assign(document.createElement('input'), { className: 'rename-box', value: String(lane().patterns[puid].rows.length), inputMode: 'numeric' });
+    const r = cell.getBoundingClientRect();
+    Object.assign(box.style, { left: `${r.right - 64}px`, top: `${r.top - 3}px`, width: '64px' });
+    let done = false;
+    const close = () => { if (done) return; done = true; box.remove(); el.focus(); };
+    box.addEventListener('keydown', ev => {
+      ev.stopPropagation();
+      if (ev.key === 'Escape') { ev.preventDefault(); close(); }
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      const rows = Math.max(1, Math.min(4096, Math.round(Number(box.value))));
+      close();
+      if (Number.isFinite(rows) && act('set the length', editor.patternLength(li, puid, rows), `Pattern is ${rows} rows, with all its placements.`)) draw();
+      else draw();
+    });
+    box.addEventListener('blur', close);
+    document.body.append(box);
+    box.select();
+  });
 
   const goto = (laneIdx, tick) => { cur.lane = laneIdx; cur.tick = rowStart(tick); typed = ''; sel = null; };
   const setRows = n => { rowCount = Math.max(ROWS.min, Math.min(ROWS.max, Math.round(n))); draw(); return rowCount; };

@@ -204,6 +204,7 @@ const brightness = x => {
     const [rl, rr] = run(90), [ll, lr] = run(-90);
     assert.ok(rr > rl * 2 && Math.abs(rr - ll) < 1e-9 && Math.abs(rl - lr) < 1e-9, 'right is right, left mirrors it');
     console.log('ok: binaural');
+
   }
 }
 
@@ -552,6 +553,17 @@ const firstSound = x => x.findIndex(v => Math.abs(v) > 1e-9);
   assert.equal(ops.resizePlacement(lane, 32, 0, 16), 32);                // arp@0 now runs to tick 31 (the second arp is on top from 16)
   assert.equal(ops.resizePlacement(lane, 32, 16, 16), 0);                // already runs to the song end: clipped, so no change
   assert.equal(ops.resizePlacement(lane, 32, 0, -16), 16);
+
+  // the pattern's own length: placements playing it whole follow, the song's end holds
+  {
+    const l = fresh(), puid = l.placements[0].puid, was = l.patterns[puid].rows.length, others = l.placements.filter(p => p.puid !== puid).map(p => p.length).join();
+    assert.ok(ops.setPatternLength(l, 32, puid, was + 8));
+    assert.equal(l.patterns[puid].rows.length, was + 8);
+    assert.ok(l.placements.filter(p => p.puid === puid).every(p => p.length === Math.min(was + 8, 32 - p.start)), 'whole placements follow');
+    assert.equal(l.placements.filter(p => p.puid !== puid).map(p => p.length).join(), others, 'other patterns untouched');
+    assert.ok(ops.setPatternLength(l, 32, puid, 2) && l.placements.filter(p => p.puid === puid).every(p => p.length === 2), 'shorter cuts them too');
+    assert.equal(ops.setPatternLength(l, 32, puid, 2), false);
+  }
 
   // move: not onto another pattern's start, not outside the song
   lane = fresh();

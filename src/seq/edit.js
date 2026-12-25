@@ -242,6 +242,26 @@ export function resizePlacement(lane, length, tick, delta) {
   return newLen;
 }
 
+// The pattern itself made `rows` rows long (at least 1; growing adds empty rows, shrinking drops the last ones), and its placements
+// with it: each that played the whole pattern plays the whole new length; one cut shorter keeps its length unless the pattern is now
+// shorter still. Placements stay inside the song. True when it changed.
+export function setPatternLength(lane, length, puid, rows) {
+  const pat = lane.patterns[puid];
+  if (!pat || !(rows >= 1)) return false;
+  const before = pat.rows.length;
+  if (rows === before) return false;
+  if (rows > before) while (pat.rows.length < rows) pat.rows.push(blankRow(lane));
+  else pat.rows.length = rows;
+  pat.length = rows;
+  for (const pl of lane.placements) {
+    if (pl.puid !== puid) continue;
+    const wanted = pl.length >= before ? rows : Math.min(pl.length, rows);   // whole stays whole; a cut keeps its cut
+    pl.length = Math.max(1, Math.min(wanted, length - pl.start));
+  }
+  refresh(lane, length);
+  return true;
+}
+
 // Moves the placement by delta ticks. Not onto a tick where another pattern starts.
 export function movePlacement(lane, length, tick, delta) {
   const pl = placementAt(lane, tick);

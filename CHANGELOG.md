@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 906 · 2026-12-25
+
+- **A pattern's own length**, as in native. In the arrangement, Shift + / − makes the pattern under the cursor sixteen rows longer or shorter, together with every placement of it (plain + / − still change only that placement). Or double-click a pattern's length in the pattern list and type the number. Placements that played the whole pattern follow it; one you cut shorter keeps its cut unless the pattern becomes shorter still; nothing runs past the song's end. One undo.
+
 ## 905 · 2026-12-21
 
 - **Binaural node** (Effects, Space, beside head pan). Places a sound around, above and below the head through the ears of a measured dummy head (the MIT KEMAR measurements by Bill Gardner and Keith Martin, MIT Media Lab, 1994): the four nearest measured positions are blended into one pair of impulse responses and the sound is convolved with them, so it carries the ear's own colouring (height, front and back) as well as the time and level differences. Angle, elevation (40 below to straight above), distance and mix; a move fades over a block. Best on headphones. Native wax-core has the same node, sample-identical.
