@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 907 · 2026-12-25
+
+- **> removes the pattern under the cursor** in the arrangement (it stays in the pattern list; nothing else moves), the same key that clears a cell in the pattern editor. The 16-tick pattern moves that were on &lt; and &gt; are now **Alt+,** and **Alt+.** (plain , and . still move a tick). As native.
+
 ## 906 · 2026-12-25
 
 - **A pattern's own length**, as in native. In the arrangement, Shift + / − makes the pattern under the cursor sixteen rows longer or shorter, together with every placement of it (plain + / − still change only that placement). Or double-click a pattern's length in the pattern list and type the number. Placements that played the whole pattern follow it; one you cut shorter keeps its cut unless the pattern becomes shorter still; nothing runs past the song's end. One undo.
