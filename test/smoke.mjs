@@ -7859,6 +7859,35 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     const { cols } = rows({});
     assert.deepEqual(cols.map(c => c.label), ['Note', 'Vel', 'Acc', 'Sld', 'Cut', 'Res', 'Env', 'Dec', 'Acl', 'SlT', 'Wav', 'Drv', 'Cmd']);
   }
+  // the modes: each is its own sound, in tune and in range; leaving `mode` out is the plain one, and accents and note offs work in all
+  {
+    const sq = NODE_TYPES.squelch ?? NODE_TYPES.get?.('squelch');
+    const play = (over, seconds = 1, off = Infinity) => {
+      const params = Float32Array.from(sq.params, p => over[p.name] ?? p.def), slots = sq.params.map((_, i) => i);
+      const node = sq.create({ sampleRate: sr }), L = new Float32Array(120), R = new Float32Array(120), out = [];
+      node.note({ type: 'noteOn', note: over.note ?? 36, vel: 1 });
+      for (let i = 0; i < seconds * sr / 120; i++) {
+        if (i === Math.round(off * sr / 120)) node.note({ type: 'noteOff' });
+        node.process([], [[L, R]], 120, params, slots);
+        out.push(...L);
+      }
+      return Float32Array.from(out);
+    };
+    const all = [0, 1, 2, 3].map(mode => play({ mode }));
+    assert.deepEqual(play({}), all[0], 'without a mode it is the plain ladder');
+    all.forEach((a, mode) => {
+      assert.ok(a.every(Number.isFinite) && peak(a) < 1.5 && rms(a, 2000, 8000) > 0.02, `mode ${mode} is finite and in range`);
+      assert.equal(Math.round(pitchOf(a, 9000) / 5) * 5, 65, `mode ${mode} plays C-2 as C-2`);
+      for (let other = 0; other < mode; other++) assert.ok(rms(a.map((v, i) => v - all[other][i]), 2000, 8000) > 0.01, `modes ${other} and ${mode} differ`);
+      const let_go = play({ mode }, 1, 0.4);
+      assert.ok(rms(let_go, sr * 0.6, sr * 0.7) < 1e-3, `mode ${mode} lets go of a note`);
+      for (const cutoff of [30, 12000]) for (const wave of [0, 1]) for (const note of [12, 108]) {
+        const wild = play({ mode, cutoff, wave, note, res: 1, envmod: 1, drive: 1 }, 0.2);
+        assert.ok(wild.every(Number.isFinite) && peak(wild) < 4, `mode ${mode} stays steady at its limits`);
+      }
+    });
+    assert.ok(rms(all[2], 40000, 46000) < 0.75 * rms(play({ mode: 0 }), 40000, 46000), 'a held note dies away in the stock diode mode');
+  }
   console.log('ok: squelch');
 }
 

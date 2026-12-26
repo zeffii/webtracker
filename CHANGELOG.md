@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 912 · 2026-12-26
+
+- **Squelch has four modes** (new parameter `mode`), for four simulations of its circuit. **Ladder plain** is the squelch as it was and stays the default, so songs sound as before. **Ladder hot** drives the same filter hard, every stage of it. **Diode stock** follows the circuit these bassline machines come from: a softer filter that sings but does not whistle and keeps its bass, accents that charge up over a run, held notes that slowly die away. **Diode mod** is that circuit as people modify it: it whistles, accents and envelope reach further, more dirt.
+
 ## 911 · 2026-12-26
 
 - The **chord palette** (Alt+C in the pattern editor) is now called the **chord pool**: same tool, same key. "Chord Palette" is the name of native Wax's new list of a song's own chords. That list is saved in the song file (`song.chords`), and the web app now keeps it when it saves a song.

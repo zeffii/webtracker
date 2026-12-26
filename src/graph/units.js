@@ -122,7 +122,7 @@ const WAVES = { osc: ['sine', 'saw', 'square', 'triangle', 'pulse', 'half sine',
 const NAMES = {
   osc: { wave: WAVES.osc, track: ONOFF, reset: ONOFF, quality: ['standard', 'clean'] },
   noise: { restart: ONOFF, free: ONOFF, tilt: 'dB/oct' },
-  squelch: { wave: ['saw', 'square'], sld: ONOFF },
+  squelch: { wave: ['saw', 'square'], sld: ONOFF, mode: ['ladder plain', 'ladder hot', 'diode stock', 'diode mod'] },
   tempo: { limit: ONOFF },
   circuit: { algorithm: ['serial', 'front end first', 'device feedback', 'converter first', 'noise first', 'loop first'], oversample: ['1x', '2x', '4x'], slew_on: ONOFF, device_on: ONOFF, miller_on: ONOFF, bandwidth_on: ONOFF, loop_on: ONOFF, converter_on: ONOFF, noise_on: ONOFF, wire_on: ONOFF },
   tape: { type: ['studio reel', 'chrome cassette', 'ferric cassette', 'worn cassette', 'dictaphone', 'dubbed copy'] },
