@@ -10,16 +10,37 @@ import { highlightLive } from './highlight.js';
 //   insert(): puts a clip under the caret (Enter on an empty place); returns whether it did
 //   playTick(): the tick sounding now (with its fraction), or null when the song is stopped
 //   back(): focus the grid again
-export function createLivePanel({ host, context, compile, apply, insert = () => false, playTick, back }) {
+//   config: the settings (codeFontSize: the size of the code's text)
+export function createLivePanel({ host, context, compile, apply, insert = () => false, playTick, back, config }) {
   const root = document.createElement('div');
   root.id = 'live-panel';
   root.hidden = true;
   root.innerHTML = `<div class="lv-head"><span class="lv-title"></span><span class="lv-state"></span></div>
     <div class="lv-box"><pre class="lv-hl" aria-hidden="true"></pre><textarea class="lv-ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Code of the clip"></textarea></div>
     <div class="lv-msg" aria-live="polite"></div>
-    <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Tab</kbd>, <kbd>Esc</kbd> grid &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 eb2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .gain .velocity .gate .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
+    <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Tab</kbd>, <kbd>Esc</kbd> grid &nbsp; <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> text size &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 eb2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .gain .velocity .gate .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
   host.append(root);
   const ta = root.querySelector('.lv-ta'), hl = root.querySelector('.lv-hl'), title = root.querySelector('.lv-title'), state = root.querySelector('.lv-state'), msg = root.querySelector('.lv-msg');
+
+  // The code's text size: Ctrl+plus, Ctrl+minus, Ctrl+0 while it is being edited, Ctrl+wheel over it, or the Config tab.
+  const SIZE = { min: 8, max: 40, normal: 13 };
+  const box = root.querySelector('.lv-box');
+  const showSize = () => { box.style.fontSize = `${config.get('codeFontSize')}px`; };
+  const setSize = px => config.set('codeFontSize', Math.max(SIZE.min, Math.min(SIZE.max, px)));
+  config.onChange(k => { if (k === 'codeFontSize') showSize(); });
+  showSize();
+  box.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();   // (the browser does not zoom the page as well)
+    setSize(config.get('codeFontSize') + (e.deltaY < 0 ? 1 : -1));
+  }, { passive: false });
+  // The key's new size, or null when it is not a size key.
+  function sizeForKey(e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
+    if (e.key === '+' || e.key === '=') return config.get('codeFontSize') + 1;
+    if (e.key === '-' || e.key === '_') return config.get('codeFontSize') - 1;
+    return e.key === '0' ? SIZE.normal : null;
+  }
 
   let ctx = null, result = null, litKey = '', raf = 0;
 
@@ -102,6 +123,8 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   ta.addEventListener('keydown', e => {
     if (!/^F\d+$/.test(e.key)) e.stopPropagation();   // the keys belong to the code while it is being edited (F5 to F8 still play and stop)
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); take(); return; }
+    const size = sizeForKey(e);
+    if (size !== null) { e.preventDefault(); setSize(size); return; }
     if (e.key === 'Escape' || (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey)) { e.preventDefault(); back(); }
   });
 

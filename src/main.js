@@ -419,6 +419,7 @@ engine.liveOf = id => {
 const sendLane = l => engine.setLane({ id: l.id, instrument: l.instrument, columns: l.columns, pages: l.pages, mask: l.mask, auto: l.auto });
 function sendLiveLanes() { for (const l of project?.lanes ?? []) if (l.liveLane) sendLane(l); }
 const livePanel = createLivePanel({
+  config,
   host: $('pane-patterns').querySelector('.pane-main'),
   context: () => {
     const lane = project?.lanes?.[view.lane];

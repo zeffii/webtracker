@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 916 · 2026-12-26
+
+- Code lane editor: the text can be made bigger or smaller with Ctrl+plus and Ctrl+minus (Ctrl+0: back to normal) or Ctrl+wheel, apart from the pattern grid's own size. It is remembered, and is also in Config.
+
 ## 915 · 2026-12-26
 
 - Code lane editor: Tab goes back to the pattern grid, as Esc does (it typed two spaces before), the same as in native Wax. Ctrl+Enter applies the code and stays in it.
