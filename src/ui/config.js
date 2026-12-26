@@ -42,6 +42,7 @@ export const SCHEMA = [
   { key: 'patternTint', label: 'Tint patterns by colour', hint: 'a faint patchwork behind each pattern in the pattern editor (Alt+T)', type: 'bool', def: false },
   { key: 'fontSize', label: 'Pattern editor font size', type: 'int', min: 8, max: 40, def: 13, legacy: ['patternFontSize', v => Number(v)] },
   { key: 'codeFontSize', label: 'Code lane editor font size', hint: 'also Ctrl+plus, Ctrl+minus, Ctrl+0 or Ctrl+wheel in the editor', type: 'int', min: 8, max: 40, def: 13 },
+  { key: 'codeTimeline', label: 'Code lane editor: timeline', hint: 'the notes the code plays, as blocks along the bars, under the code', type: 'bool', def: true },
   { key: 'scopeOn', label: 'Scope overlay', hint: 'one big oscilloscope of the master output over the pattern view (Ctrl+Alt+L, or the strip at the left edge of the pattern view)', type: 'bool', def: false },
   { key: 'scopeLook', label: 'Scope overlay: look', hint: 'trace: two thin beams; phosphor: with a slow glow; xy: left against right', type: 'choice', options: ['trace', 'phosphor', 'xy'], def: 'trace' },
   { key: 'scopeAmt', label: 'Scope overlay: strength', hint: 'how bright the beams are over the notes, in percent', type: 'int', min: 10, max: 100, def: 70 },

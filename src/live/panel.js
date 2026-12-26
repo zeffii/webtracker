@@ -2,6 +2,7 @@
 // coloured by track, and while the song plays the steps sounding now are lit. Ctrl+Enter applies the code (the lane plays it
 // from then on) and the caret stays in it, Tab or Esc goes back to the grid; a mistake keeps the last code that worked playing, and its line is marked.
 import { highlightLive } from './highlight.js';
+import { createTimelineView } from './timelineview.js';
 
 // options:
 //   context(): { lane, clip, puid, placement } for the caret, or null when the caret is not in a code lane
@@ -9,25 +10,38 @@ import { highlightLive } from './highlight.js';
 //   apply(lane, puid, code): the code is taken (the caller sends the lane to the engine and marks the song changed)
 //   insert(): puts a clip under the caret (Enter on an empty place); returns whether it did
 //   playTick(): the tick sounding now (with its fraction), or null when the song is stopped
+//   bar(): { barTicks, beatTicks } of the song
 //   back(): focus the grid again
-//   config: the settings (codeFontSize: the size of the code's text)
-export function createLivePanel({ host, context, compile, apply, insert = () => false, playTick, back, config }) {
+//   config: the settings (codeFontSize: the size of the code's text; codeTimeline: whether the timeline shows)
+export function createLivePanel({ host, context, compile, apply, insert = () => false, playTick, bar, back, config }) {
   const root = document.createElement('div');
   root.id = 'live-panel';
   root.hidden = true;
-  root.innerHTML = `<div class="lv-head"><span class="lv-title"></span><span class="lv-state"></span></div>
+  root.innerHTML = `<div class="lv-head"><span class="lv-title"></span><span class="lv-state"></span><button type="button" class="lv-tl" title="The notes this code plays, as blocks along the bars">timeline</button></div>
     <div class="lv-box"><pre class="lv-hl" aria-hidden="true"></pre><textarea class="lv-ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Code of the clip"></textarea></div>
     <div class="lv-msg" aria-live="polite"></div>
     <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Tab</kbd>, <kbd>Esc</kbd> grid &nbsp; <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> text size &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 eb2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .gain .velocity .gate .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
   host.append(root);
   const ta = root.querySelector('.lv-ta'), hl = root.querySelector('.lv-hl'), title = root.querySelector('.lv-title'), state = root.querySelector('.lv-state'), msg = root.querySelector('.lv-msg');
 
+  // The timeline under the code: what the clip plays, when it is switched on.
+  const time = createTimelineView(), timeButton = root.querySelector('.lv-tl');
+  root.querySelector('.lv-box').after(time.el);
+  timeButton.addEventListener('mousedown', e => e.preventDefault());   // (the caret stays where it is)
+  timeButton.addEventListener('click', () => config.set('codeTimeline', !config.get('codeTimeline')));
+  function showTimeline() {
+    const on = config.get('codeTimeline'), good = result?.error ? (ctx?.clip?.lastGood !== undefined ? compile(ctx.clip.lastGood, ctx.clip) : null) : result;
+    timeButton.classList.toggle('on', on);
+    const height = on && ctx?.clip && good ? time.set(good, { ticks: ctx.clip.rows?.length ?? ctx.clip.length, ...bar(), room: Math.max(80, host.clientHeight * 0.4) }) : 0;
+    time.el.hidden = !height;
+  }
+
   // The code's text size: Ctrl+plus, Ctrl+minus, Ctrl+0 while it is being edited, Ctrl+wheel over it, or the Config tab.
   const SIZE = { min: 8, max: 40, normal: 13 };
   const box = root.querySelector('.lv-box');
   const showSize = () => { box.style.fontSize = `${config.get('codeFontSize')}px`; };
   const setSize = px => config.set('codeFontSize', Math.max(SIZE.min, Math.min(SIZE.max, px)));
-  config.onChange(k => { if (k === 'codeFontSize') showSize(); });
+  config.onChange(k => { if (k === 'codeFontSize') showSize(); else if (k === 'codeTimeline') showTimeline(); });
   showSize();
   box.addEventListener('wheel', e => {
     if (!e.ctrlKey) return;
@@ -60,7 +74,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     else msg.textContent = result ? `${result.tracks.length} track${result.tracks.length === 1 ? '' : 's'}` : '';
     msg.classList.toggle('lv-bad', !!(result?.error || result?.problems?.length));
   }
-  function recompile() { result = ctx?.clip ? compile(applied(), ctx.clip) : null; }
+  function recompile() { result = ctx?.clip ? compile(applied(), ctx.clip) : null; showTimeline(); }
 
   // Follows the caret: the clip under it, or a word on what Enter does.
   function follow() {
@@ -74,6 +88,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
       if (document.activeElement !== ta) ta.value = '';
       ta.disabled = true;
       result = null;
+      showTimeline();
       msg.textContent = 'Enter in the grid puts a clip here.';
       state.textContent = '';
       paint();
@@ -97,6 +112,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
       if (root.hidden || !ctx?.clip) return;
       const t = playTick(), pl = ctx.placement;
       let active = [];
+      time.play(t !== null && pl && t >= pl.start && t < pl.start + pl.length ? t - pl.start : null);
       if (t !== null && pl && t >= pl.start && t < pl.start + pl.length && result?.steps) {
         const rel = t - pl.start;
         active = result.steps.filter(s => s.at <= rel + 1e-6 && rel < s.end).flatMap(s => s.locs.map(([a, b]) => [a, b, s.track]));

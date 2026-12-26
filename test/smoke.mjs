@@ -3,6 +3,7 @@ import { parseChordList } from '../src/nodeseq/nodes.js';
 import * as LP from '../src/live/pattern.js';
 import { compileClip, tagStrings } from '../src/live/compile.js';
 import { livePayload, paramResolver } from '../src/live/lanes.js';
+import { timeline, describe } from '../src/live/timeline.js';
 import { highlightLive } from '../src/live/highlight.js';
 import assert from 'node:assert/strict';
 import { ParamRegistry } from '../src/audio/params.js';
@@ -13002,6 +13003,17 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   // saved and opened again
   const saved = parseProject(serializeProject({ song: { name: 't', bpm: 120, ticksPerBeat: 4, length: 64 }, instruments: { code: { live: true, graph: { nodes: [], connections: [] }, noteColumns: 0, exposed: [] } }, samples: {}, lanes: [{ id: 'code', instrument: 'code', patterns: { a: { name: 'one', index: 0, code: 'const k = s("kick");', rows: Array(48).fill([]) } }, placements: [{ puid: 'a', start: 0, length: 48 }] }] }));
   assert.deepEqual(saved.song.lanes[0].patterns.a, { name: 'one', index: 0, code: 'const k = s("kick");', length: 48 }, 'a clip saves its code and length');
+  // the timeline: a row for each track, a chord's colour in every track that plays it, blocks as long as the notes are held
+  {
+    const names = new Set(['pad', 'arp', 'kick', 'clap']);
+    const clip = compileClip('const pad = chord("<C3:m9 Ab2:maj7>").sound("pad").gate(0.5);\nconst arp = chord("<C3:m9 Ab2:maj7>").arp(4).sound("arp");\nconst drums = s("kick*4, ~ clap");\nconst _off = s("kick");', { ticks: 64, barTicks: 32, machines: names, resolve });
+    const { rows } = timeline(clip);
+    assert.deepEqual(rows.map(r => r.label), ['pad', 'arp', 'drums kick', 'drums clap', '_off'], 'a row for each track, one per machine when it plays several');
+    assert.deepEqual(rows[0].blocks.map(b => [b.at, b.end, b.notes.length, b.chord]), [[0, 16, 5, 'C3:m9'], [32, 48, 4, 'Ab2:maj7']], 'a chord is one block, as long as it is held');
+    assert.ok(rows[0].blocks[0].colour !== rows[0].blocks[1].colour && rows[1].blocks[0].colour === rows[0].blocks[0].colour && rows[1].blocks[4].colour === rows[0].blocks[1].colour, 'each chord has its own colour, also in an arpeggio');
+    assert.ok(rows[4].muted && !rows[4].blocks.length, 'a muted track is an empty row');
+    assert.equal(describe(rows[0], rows[0].blocks[1], { barTicks: 32, beatTicks: 8 }), 'pad  Ab2:maj7  G#2 C-3 D#3 G-3   bar 1, beat 1   2 beats long');
+  }
   // Notes two chords share: each is let go before it starts again, or the new chord would lose it.
   const shared = { ...lane, placements: [{ puid: 'x', start: 0, length: 128 }], patterns: { x: { rows: Array(128).fill([]), code: 'const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>").sound("pad");' } } };
   const sharedPay = livePayload(shared, { songLength: 128, barTicks: 32, instruments: { ...instruments, pad: { graph: { nodes: [] } } }, resolve: paramResolver(instruments, new Map(), []) });

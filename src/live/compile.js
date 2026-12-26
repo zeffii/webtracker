@@ -21,7 +21,7 @@ export function chordNotes(token) {
 export const LIBRARY = {
   s: control('s', String), sound: control('s', String),
   note: control('note', P.toNote), n: control('note', P.toNote),
-  chord: control('notes', chordNotes),
+  chord: pat => P.asPattern(pat).fmap(v => ({ notes: chordNotes(v), chord: String(v) })),   // (its name goes along, for the timeline)
   seq: P.seq, fastcat: P.fastcat, cat: P.cat, slowcat: P.slowcat, stack: P.stack, timecat: P.timecat, silence: P.silence, pure: P.pure, mini: P.mini,
   sine: P.sine, cosine: P.cosine, saw: P.saw, isaw: P.isaw, tri: P.tri, square: P.square, rand: P.rand, ramp: P.ramp,
   fast: curried('fast'), slow: curried('slow'), early: curried('early'), late: curried('late'), degradeBy: curried('degradeBy'),
@@ -110,7 +110,8 @@ export function evaluate(code) {
 // `resolve(machine, name)` gives { slot, min, max } for a parameter ("cutoff" or "filt1.cutoff") of a machine, or throws;
 // `machines` is the set of machine ids there are. Returns { events, steps, problems } with events sorted by time:
 //   { at, type: 'on' | 'off' | 'param', machine, note, vel, track, slot, value }
-// and steps (for the editor): { track, at, end, locs } with `at` and `end` in ticks.
+// and steps (for the editor): { track, at, end, locs } with `at` and `end` in ticks, and for a step that plays also
+// { machine, notes, off, vel, chord } (`off`: when it is let go; `chord`: its name as written).
 export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit = 50000 }) {
   const events = [], steps = [], problems = [];
   const cycles = ticks / barTicks;
@@ -123,7 +124,8 @@ export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit =
       const v = h.value && typeof h.value === 'object' ? h.value : { s: String(h.value) };
       const at = h.whole[0] * barTicks, end = h.whole[1] * barTicks;
       if (at >= ticks) continue;
-      steps.push({ track: t, at, end, locs: h.locs });
+      const step = { track: t, at, end, locs: h.locs };
+      steps.push(step);
       const machine = v.s;
       if (!machine) { problem(track, 'plays no machine: add .sound("name of a machine")'); continue; }
       if (!machines.has(machine)) { problem(track, `"${machine}" is not a machine in this song`); continue; }
@@ -139,9 +141,11 @@ export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit =
       const notes = Array.isArray(v.notes) ? v.notes : [v.note ?? 60];
       const vel = Math.max(0, Math.min(1, (v.velocity ?? 1) * (v.gain ?? 1)));
       const length = Math.max(0.05, (end - at) * (v.gate ?? 1));
+      Object.assign(step, { machine, notes: [], off: Math.min(ticks, at + length), vel, ...(v.chord ? { chord: v.chord } : {}) });
       for (const n0 of notes) {
         const note = Math.round(Number(n0) + Number(v.transpose ?? 0));
         if (!Number.isFinite(note) || note < 0 || note > 127) { problem(track, `note ${n0} is out of range`); continue; }
+        step.notes.push(note);
         events.push({ at, type: 'on', machine, note, vel, track: t });
         events.push({ at: Math.min(ticks, at + length), type: 'off', machine, note, track: t });
       }

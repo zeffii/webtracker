@@ -390,11 +390,16 @@
     /* the code lane editor beside the pattern grid (src/live/panel.js) */
     #pane-patterns .pane-main:has(> #live-panel:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(26rem, 46%); grid-template-rows: auto auto 1fr; column-gap: .6rem; align-items: start; }
     #pane-patterns .pane-main:has(> #live-panel:not([hidden])) > :not(#live-panel) { grid-column: 1; }
-    #live-panel { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; min-width: 0; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+    #live-panel { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; display: flex; flex-direction: column; min-width: 0; font: 13px/1.4 ui-monospace, Consolas, monospace; }
     #live-panel[hidden] { display: none; }
     #live-panel .lv-head { display: flex; gap: 1rem; justify-content: space-between; padding: .1rem .2rem; opacity: .75; }
+    #live-panel .lv-state { margin-left: auto; }
+    #live-panel .lv-tl { font: inherit; background: none; border: 0; padding: 0; color: inherit; opacity: .6; cursor: pointer; }
+    #live-panel .lv-tl.on { color: var(--accent); opacity: 1; }
+    #live-panel .lv-time { display: block; width: 100%; margin-top: 6px; color: var(--fg); }
+    #live-panel .lv-time[hidden] { display: none; }
     #live-panel .lv-dirty { color: var(--accent); }
-    #live-panel .lv-box { position: relative; height: var(--view-h, 60vh); min-height: 14rem; background: var(--panel); border: 1px solid var(--line); }
+    #live-panel .lv-box { position: relative; flex: 1 1 10rem; min-height: 10rem; background: var(--panel); border: 1px solid var(--line); }
     #live-panel .lv-box:focus-within { outline: 1px solid var(--accent); }
     #live-panel .lv-hl, #live-panel .lv-ta { position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: .5rem .6rem; font: inherit; tab-size: 2; white-space: pre; overflow: auto; border: 0; letter-spacing: 0; word-spacing: 0; }
     #live-panel .lv-hl { pointer-events: none; overflow: hidden; color: color-mix(in srgb, var(--fg) 70%, var(--panel)); }

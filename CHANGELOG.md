@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 917 · 2026-12-26
+
+- Code lane editor: a timeline under the code shows what the clip plays. A row for each track, a block for each note as long as it is held, higher notes higher up, louder ones stronger. Each chord has its own colour and name, and an arpeggio takes the colour of the chord it is playing; other tracks have the colour of their code. While the song plays a line moves along it. Pointing at a block says what it is. The "timeline" button above the code switches it off and on.
+- The code lane editor fills the height of the Pattern screen.
+
 ## 916 · 2026-12-26
 
 - Code lane editor: the text can be made bigger or smaller with Ctrl+plus and Ctrl+minus (Ctrl+0: back to normal) or Ctrl+wheel, apart from the pattern grid's own size. It is remembered, and is also in Config.

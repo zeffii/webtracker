@@ -438,6 +438,7 @@ const livePanel = createLivePanel({
     return true;
   },
   playTick: () => (playing ? Atomics.load(engine.transport, 0) + (engine.transport[2] ?? 0) / 65536 : null),
+  bar: () => ({ barTicks: barTicks(), beatTicks: project?.song?.ticksPerBeat ?? 4 }),
   back: () => $('view').focus(),
 });
 // Enter in the grid on a code lane edits the clip under the caret (or puts one there).
