@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 911 · 2026-12-26
+
+- The **chord palette** (Alt+C in the pattern editor) is now called the **chord pool**: same tool, same key. "Chord Palette" is the name of native Wax's new list of a song's own chords. That list is saved in the song file (`song.chords`), and the web app now keeps it when it saves a song.
+
 ## 910 · 2026-12-25
 
 - **Demo song: techno snippets 2** (`?demo=technosnips2`). The rolling sub is let go at the end of each part; in the first version its last note rang on under everything after it. New fifth part, **goa** (tick 2176, E phrygian dominant): the master lane takes the tempo to 142, a galloping bass, two interlocking resonant lines, one of them three beats long, and a slow lead over them. The first version stays as it was.

@@ -6867,6 +6867,8 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   const out = serializeProject({ song: { name: 's', bpm: 100, ticksPerBeat: 4, length: 32, info: 'hello\nhttps://example.com' }, instruments: {}, samples: {}, lanes: [] });
   assert.equal(parseProject(out).song.info, 'hello\nhttps://example.com');
   assert.ok(!serializeProject({ song: { name: 's', bpm: 100, ticksPerBeat: 4, length: 32 }, instruments: {}, samples: {}, lanes: [] }).includes('"info"'), 'no info, no field');
+  const chords = ['C-2 G-3 A#3 D#4', 'F-3 G#3 C-4'];   // native Wax's Chord Palette: not shown here, but never lost
+  assert.deepEqual(parseProject(serializeProject({ song: { name: 's', bpm: 100, ticksPerBeat: 4, length: 32, chords }, instruments: {}, samples: {}, lanes: [] })).song.chords, chords);
 }
 
 // Solo-edit: one placement on its own, rows from 0, nothing else reachable
@@ -9815,7 +9817,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   assert.ok(Math.abs(cross(run({ ...raw, wave1: 3, tuning: 450 }), 8000, 17000) / 220 - 450 / 440) < 0.002, 'tuning sets the pitch of A');
   console.log('ok: fourpole');
 }
-// Chord palette: the chord arithmetic, and Alt+C writing a revoiced chord (and smooth rows) through the editor
+// Chord pool: the chord arithmetic, and Alt+C writing a revoiced chord (and smooth rows) through the editor
 {
   const { detect, voicings, setQuality, candidates, voiceLead, QUALITIES, scaleSet, spell } = await import('../src/seq/chords.js');
   assert.equal(detect([48, 52, 55, 59]).name, 'Cmaj7');
@@ -9869,7 +9871,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   // cancel writes nothing
   put(2, [48, 52, 55]); view.goto(0, 2); onKey({ key: 'c', code: 'KeyC', altKey: true, preventDefault() {} }); run.onCancel();
   assert.deepEqual(read(2), [48, 52, 55]);
-  console.log('ok: chord palette');
+  console.log('ok: chord pool');
 }
 // Machine help: every sampler command has a description, the resets share a row, and a command can be typed into the Cmd cell
 {

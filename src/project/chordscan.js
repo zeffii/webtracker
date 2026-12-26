@@ -4,7 +4,7 @@
 //   2. for each segment, the spectrum of its steady part (the first 40 ms, where the hammers knock, is skipped)
 //   3. notes by harmonic salience: each candidate note is scored by the strength of its first six partials; the best is taken, its
 //      partials are weakened so they are not found again as notes of their own, and the search goes on until what is left is weak
-//   4. the chord's name from the notes, with the same naming the chord palette uses
+//   4. the chord's name from the notes, with the same naming the chord pool uses
 import { fft } from './spectrogram.js';
 import { detectOnsets } from './onsets.js';
 import { detect, suggest, prefersFlats, PC, FLAT_PC } from '../seq/chords.js';

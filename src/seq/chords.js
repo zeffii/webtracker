@@ -1,4 +1,4 @@
-// Chord arithmetic for the chord palette. A note is "st": the semitone count above C-0, the same number the pattern's
+// Chord arithmetic for the chord pool. A note is "st": the semitone count above C-0, the same number the pattern's
 // note cells use (noteSemitones in cells.js), so C-4 is 48. Everything here is pure; the popup and the pattern view use it.
 
 export const PC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

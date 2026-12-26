@@ -1,4 +1,4 @@
-// The chord palette (Alt+C over a row of notes): the chord on a small keyboard, and ways to change it — voicings,
+// The chord pool (Alt+C over a row of notes): the chord on a small keyboard, and ways to change it — voicings,
 // one note at a time, another quality, smooth voice-leading down several rows — each with an ear button that plays the
 // chord for a second. Nothing is written until Enter. opts:
 //   { notes (st, ascending), rows: [{ tick, notes }] (the selected rows, first is `notes`), scale: { key, id }, anchor: { x, y },
@@ -10,7 +10,7 @@ import { PC, QUALITIES, SCALES, spell, detect, voicings, setQuality, candidates,
 const BLACK = [1, 3, 6, 8, 10];
 const EAR = 'M6 9a6 6 0 1 1 12 0c0 3-2.5 4-3.5 6.2-.8 1.7-.8 3.800-3 3.800a3.200 3.200 0 0 1-3.200-3.200 M9.500 9.500a2.500 2.500 0 0 1 5 0c0 1.600-1.500 2-1.500 3.500';
 
-export function showChordPalette(opts, { doc = typeof document === 'undefined' ? null : document } = {}) {
+export function showChordPool(opts, { doc = typeof document === 'undefined' ? null : document } = {}) {
   if (!doc) { opts.onApply(opts.notes); return () => {}; }
   const asc = a => [...a].sort((x, y) => x - y);
   let work = [...opts.notes], voice = 0, tab = 'voicings', scale = { ...opts.scale };
@@ -147,7 +147,7 @@ export function showChordPalette(opts, { doc = typeof document === 'undefined' ?
   };
   doc.body.append(box);
   draw();
-  const layer = popups.open({ name: 'chord palette', element: box, close: cancel, onKey, doc });
+  const layer = popups.open({ name: 'chord pool', element: box, close: cancel, onKey, doc });
   const vw = doc.documentElement.clientWidth, vh = doc.documentElement.clientHeight, w = box.offsetWidth, hh = box.offsetHeight;
   box.style.left = `${Math.max(8, Math.min(opts.anchor.x, vw - w - 8))}px`;
   box.style.top = `${Math.max(8, Math.min(opts.anchor.y, vh - hh - 8))}px`;

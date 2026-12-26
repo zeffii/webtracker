@@ -13,7 +13,7 @@ import { placementAt } from './edit.js';
 import { showContextMenu } from '../ui/ctxmenu.js';
 import { showCurvePopup } from '../ui/curvepop.js';
 import { newCurve, sampleTable } from './curve.js';
-import { showChordPalette } from '../ui/chordpop.js';
+import { showChordPool } from '../ui/chordpop.js';
 import { showPresetPopup } from '../ui/presetpop.js';
 import { presetHex } from '../project/presets.js';
 
@@ -43,7 +43,7 @@ export function cellAt({ widths, x, line, top, len }) {
 // Keyboard-driven view of every lane side by side. The cursor sits on one character
 // of one cell. Edits go straight into the shared pages, so they are heard on the next
 // tick while the song plays. Call load() with the prepared lanes before drawing.
-export function createTrackerView({ songPresets = null, showPresets = opts => showPresetPopup(opts), showMenu = (e, items) => showContextMenu(e, items), showCurve = opts => showCurvePopup(opts), showChord = opts => showChordPalette(opts), random = Math.random, el, statusEl, undoEl = null, transport, onToggle, onBack, onMove, onRow = () => {}, onHelp = () => {}, onNoteColumns = () => 'Cannot change the columns here.', onNote = () => {}, previewMs = () => 0, onSong = () => {}, readParam = () => undefined, follow = () => false }) {
+export function createTrackerView({ songPresets = null, showPresets = opts => showPresetPopup(opts), showMenu = (e, items) => showContextMenu(e, items), showCurve = opts => showCurvePopup(opts), showChord = opts => showChordPool(opts), random = Math.random, el, statusEl, undoEl = null, transport, onToggle, onBack, onMove, onRow = () => {}, onHelp = () => {}, onNoteColumns = () => 'Cannot change the columns here.', onNote = () => {}, previewMs = () => 0, onSong = () => {}, readParam = () => undefined, follow = () => false }) {
   let lanes = null, len = 0, widths = [], editor = null, song = null;
   // Solo-edit: one placement of one pattern, shown on its own with its rows numbered from 0. Nothing else can be reached.
   // lo..hi is its span of song ticks; hi is the song's length when not in solo-edit and lo is 0.
@@ -496,7 +496,7 @@ export function createTrackerView({ songPresets = null, showPresets = opts => sh
       : skipped ? 'Out of range.' : `No ${notes ? 'notes' : 'values'} to change (is there a pattern here?).`;
   };
 
-  // The chord palette (Alt+C): the notes of the selected row (or of the cursor's row) as a chord to revoice, change one note
+  // The chord pool (Alt+C): the notes of the selected row (or of the cursor's row) as a chord to revoice, change one note
   // of, give another quality, or lead smoothly from row to row; the ear buttons play it for a second. Written as one edit.
   let hearing = null;
   const stopHearing = () => { if (!hearing) return; clearTimeout(hearing.timer); for (const m of hearing.notes) onNote(hearing.instrument, m, false); hearing = null; };
@@ -506,7 +506,7 @@ export function createTrackerView({ songPresets = null, showPresets = opts => sh
     hearing = { instrument, notes: notes.map(n => n + 12), timer: setTimeout(stopHearing, 1000) };
   };
   const chordScale = () => { try { return { key: 0, id: 'major', ...JSON.parse(localStorage.getItem('webtracker.chordScale') ?? '{}') }; } catch { return { key: 0, id: 'major' }; } };
-  const chordPalette = () => {
+  const chordPool = () => {
     const r = rect(), lane = lanes[r.lane], li = r.lane;
     const noteCols = lane.columns.map((c, i) => (c.token === 'note' ? i : -1)).filter(i => i >= 0);
     const fromCol = sel ? r.c0 : 0, toCol = sel ? r.c1 : Infinity;
@@ -745,7 +745,7 @@ export function createTrackerView({ songPresets = null, showPresets = opts => sh
       { separator: true },
       { label: 'Interpolate…', hint: 'Ctrl+I', run: go(interpolate) },
       { label: 'Randomize…', hint: 'Ctrl+R', run: go(randomMenu) },
-      ...(hasNotes ? [{ label: 'Chord palette…', hint: 'Alt+C', run: go(chordPalette) }] : []),
+      ...(hasNotes ? [{ label: 'Chord pool…', hint: 'Alt+C', run: go(chordPool) }] : []),
       { separator: true },
       ...(cmdId !== null ? [{ label: `What does ${cell.slice(0, 2)} do?`, run: () => onHelp(r.lane, cmdId) }] : []),
       { label: 'Machine help', hint: 'Ctrl+Alt+H', run: () => onHelp(r.lane, null) },
@@ -767,8 +767,8 @@ export function createTrackerView({ songPresets = null, showPresets = opts => sh
       if (roll) rollOnce(); else message = 'Nothing to roll again: use Ctrl+R first.';
       e.preventDefault(); return;
     }
-    if (lanes && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyC') {   // Alt+C: the chord palette
-      chordPalette(); e.preventDefault(); draw(); return;
+    if (lanes && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyC') {   // Alt+C: the chord pool
+      chordPool(); e.preventDefault(); draw(); return;
     }
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyT') {   // Alt+T: tint the patterns by colour, or not
       const on = !tint; config.set('patternTint', on); message = on ? 'Pattern tint on.' : 'Pattern tint off.';

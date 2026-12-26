@@ -74,7 +74,7 @@ See `ui-frame-layout.png`. One frame for every view; only the centre changes.
 ## Progress notes
 
 Step 3, popup stack (`src/ui/kit/popups.js`): done for everything that pops up over the app. On the
-stack: the context menu, the machine menu, the curve popup, the chord palette, the File menu,
+stack: the context menu, the machine menu, the curve popup, the chord pool, the File menu,
 Backups, machine help, node help, the stream manager, the shortcut list, the bounce dialog, the
 graph's insert menu, the node sequencer palette, and recording (Escape stops it). Each was checked
 in a browser against master: same keys, same results.
