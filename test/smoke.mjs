@@ -13000,6 +13000,37 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   assert.equal(notes.length, 2, 'both events played');
   assert.ok(Math.abs(notes[1].at - 1.5 * tick) <= 128, 'the event half way through tick 1 lands half way through it');
 
+  // every note is let go: at the end of a clip, when the song loop jumps back inside one, and when the code is changed under a held note
+  {
+    const pads = { pad: { graph: { nodes: [] } }, code: { live: true } };
+    const laneOf = (code, length) => livePayload({ id: 'code', placements: [{ puid: 'a', start: 0, length }], patterns: { a: { code, rows: Array(length).fill([]) } } }, { songLength: 64, barTicks: 16, instruments: pads, resolve: paramResolver(pads, new Map(), []) });
+    const start = (code, length, loop) => {
+      const on = new Map();
+      const rt = { note: (inst, msg) => { if (msg.type === 'noteOn') on.set(msg.note, (on.get(msg.note) ?? 0) + 1); else if (msg.type === 'noteOff') on.set(msg.note, Math.max(0, (on.get(msg.note) ?? 0) - 1)); else on.clear(); }, kill() {}, process() {}, clock: null };
+      const sq = new Sequencer({ sampleRate: sr, runtime: rt, params: new Float32Array(16), transport: new Int32Array(8) });
+      sq.setSong({ bpm: 122, ticksPerBeat: 4, length: 64, swing: 0.5, ...(loop ? { loop } : {}) });
+      const put = (c, n) => sq.setLane({ id: 'code', instrument: 'code', columns: [], pages: [new Float32Array(0)], live: laneOf(c, n) });
+      put(code, length);
+      sq.play(0);
+      const tickSamples = sr * 60 / (122 * 4);
+      let played = 0;
+      return { put, to: tick => { for (; played < tick * tickSamples; played += 128) sq.process(outL, outR, 128); return [...on].filter(([, n]) => n > 0).map(([k]) => k).sort((x, y) => x - y).join(' '); } };
+    };
+    const chords = 'const pad = chord("<C3:m9 Bb2:7>").sound("pad");';
+    const end = start(chords, 32);
+    assert.equal(end.to(31), '46 50 53 56', 'the last chord sounds to the end of its clip');
+    assert.equal(end.to(33), '', 'and is let go there');
+    const looped = start(chords, 32, { start: 0, end: 24 });
+    looped.to(23);
+    assert.equal(looped.to(26), '48 51 55 58 62', 'a loop that jumps back in the middle of a chord lets it go');
+    const changed = start(chords, 32);
+    assert.equal(changed.to(4), '48 51 55 58 62');
+    changed.put('const pad = chord("<C3:m Bb2:7>").sound("pad");', 32);
+    assert.equal(changed.to(5), '48 51 55', 'new code lets go of the notes it no longer has, and keeps the others');
+    changed.put('const pad = s("~");', 32);
+    assert.equal(changed.to(6), '', 'and of all of them when it has none');
+  }
+
   // saved and opened again
   const saved = parseProject(serializeProject({ song: { name: 't', bpm: 120, ticksPerBeat: 4, length: 64 }, instruments: { code: { live: true, graph: { nodes: [], connections: [] }, noteColumns: 0, exposed: [] } }, samples: {}, lanes: [{ id: 'code', instrument: 'code', patterns: { a: { name: 'one', index: 0, code: 'const k = s("kick");', rows: Array(48).fill([]) } }, placements: [{ puid: 'a', start: 0, length: 48 }] }] }));
   assert.deepEqual(saved.song.lanes[0].patterns.a, { name: 'one', index: 0, code: 'const k = s("kick");', length: 48 }, 'a clip saves its code and length');

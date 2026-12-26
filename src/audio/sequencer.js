@@ -116,8 +116,10 @@ export class Sequencer {
       all: { type: 'allOff' },
       live: live ?? null,   // a code lane: its clips as events (see live/lanes.js), played between the ticks too
       cursor: 0,
+      held: new Uint8Array(live ? live.targets.length * 128 : 0),   // how many of each note (target * 128 + note) the code lane has started and not let go
     };
-    if (live) { fresh.targets = live.targets; fresh.on.from = -1; fresh.cursor = live.start[Math.min(this.sounding, live.start.length - 1)] ?? 0; }   // (sent again while playing: carries on from the tick sounding)
+    if (live) { fresh.targets = live.targets; fresh.on.from = -1; fresh.cursor = this.liveCursor(live); }
+    if (before?.live) this.handOverHeld(before, fresh);
     // A lane that is replaced while it plays (its machine was rewired, a column changed) keeps what it was sounding, so the
     // note-offs still find their notes; with a different set of note columns everything of that machine is let go instead.
     if (before && before.instrument === instrument) {   // (a meta machine's columns are matched by key when they change, not here)
@@ -148,6 +150,7 @@ export class Sequencer {
     this.songPos = this.tick;
     for (const lane of this.lanes.values()) { this.restoreAmp(lane); lane.autoCur.fill(NaN); }
     this.countdown = 0;
+    this.midSong = false;
     this.subIdx = 0; this.subLen = 0; this.subCountdown = 0;
     this.ns.start();
     this.playing = true;
@@ -171,6 +174,7 @@ export class Sequencer {
 
   // Lets go of everything a lane is sounding, on every machine it plays.
   allOff(lane) {
+    lane.held.fill(0);
     if (lane.targets.length === 0) this.runtime.note(lane.instrument, lane.all);
     else for (const t of lane.targets) this.runtime.note(t, lane.all);
   }
@@ -350,6 +354,48 @@ export class Sequencer {
   // ---- code lanes: events at any point in a tick ----
   liveLanes = [];
   sounding = 0;   // the tick now sounding (fireTick has moved this.tick on to the next one)
+  midSong = false;   // a tick has been played since the song was started, so the next one follows it
+
+  // Where in the tick now sounding the song is, 0 to 1.
+  elapsed() { return this.tickLen > 0 ? Math.max(0, (this.tickLen - this.countdown) / this.tickLen) : 0; }
+
+  // The first event of a code lane that is still to come (a lane sent again while it plays carries on from where the song is).
+  liveCursor(live) {
+    let k = live.start[Math.min(this.sounding, live.start.length - 1)] ?? 0;
+    if (this.playing && this.midSong) { const now = this.sounding + this.elapsed(); while (k < live.at.length && live.at[k] <= now + 1e-9) k++; }
+    return k;
+  }
+
+  // A code lane replaced while it plays: a note it is sounding stays when the new code lets go of it later on, and is let go now when it does not.
+  handOverHeld(before, fresh) {
+    const L = fresh.live;
+    before.held.forEach((count, i) => {
+      if (!count) return;
+      const machine = before.live.targets[i >> 7], note = i & 127, target = L ? L.targets.indexOf(machine) : -1;
+      let k = fresh.cursor, stays = false;
+      if (target >= 0) {
+        while (k < L.at.length && !(L.type[k] !== 2 && L.target[k] === target && L.note[k] === note)) k++;   // the next that happens to this note
+        stays = k < L.at.length && L.type[k] === 1;
+      }
+      if (stays) fresh.held[target * 128 + note] = count;
+      else for (let c = 0; c < count; c++) { before.off.note = note; before.off.implied = false; this.runtime.note(machine, before.off); }
+    });
+  }
+
+  // The song leaves the tick that was sounding: what the code lanes still had to play in it is played (an event in the tick's last
+  // fraction of a sample, such as the notes let go at a clip's end), and when the song jumps, as at the end of the loop, what they hold is let go.
+  leaveTick() {
+    if (!this.midSong) return;
+    for (const lane of this.liveLanes) {
+      this.playLive(lane, this.sounding + 1 - 2e-9);
+      if (this.tick !== this.sounding + 1 && lane.held.some(n => n > 0)) this.releaseHeld(lane);
+    }
+  }
+  releaseHeld(lane) {
+    for (let i = 0; i < lane.held.length; i++) {
+      for (; lane.held[i] > 0; lane.held[i]--) { lane.off.note = i & 127; lane.off.implied = false; this.runtime.note(lane.live.targets[i >> 7], lane.off); }
+    }
+  }
 
   // Plays a code lane's events up to `upTo` (in ticks); a muted tick plays its parameters but not its notes.
   playLive(lane, upTo) {
@@ -360,15 +406,17 @@ export class Sequencer {
       const type = L.type[k];
       if (type === 2) { this.params[L.slot[k]] = L.value[k]; this.touch(L.slot[k]); continue; }
       if (lane.muted && type === 0) continue;
+      const held = L.target[k] * 128 + L.note[k];
       if (type === 0) {
+        lane.held[held]++;
         lane.on.note = L.note[k]; lane.on.vel = L.vel[k]; lane.on.track = L.track[k]; lane.on.col = L.colKeys[L.track[k]];
         this.runtime.note(target, lane.on);
-      } else { lane.off.note = L.note[k]; lane.off.implied = false; this.runtime.note(target, lane.off); }
+      } else { if (lane.held[held] > 0) lane.held[held]--; lane.off.note = L.note[k]; lane.off.implied = false; this.runtime.note(target, lane.off); }
     }
   }
   // After a tick has started: what is due now is played, and the samples until the next event in the tick are returned (Infinity: none).
   liveSpan() {
-    const elapsed = this.tickLen > 0 ? Math.max(0, (this.tickLen - this.countdown) / this.tickLen) : 0;
+    const elapsed = this.elapsed();
     let next = Infinity;
     for (const lane of this.liveLanes) {
       this.playLive(lane, this.sounding + elapsed);
@@ -379,10 +427,12 @@ export class Sequencer {
   }
 
   fireTick() {
+    this.leaveTick();
     const clock = this.runtime.clock;
     if (clock) clock.tickId = (clock.tickId | 0) + 1;   // nodes that count song ticks (the MOD channel) watch this
     for (const lane of this.lanes.values()) this.playRow(lane);
     this.sounding = this.tick;
+    this.midSong = true;
     for (const lane of this.liveLanes) lane.cursor = lane.live.start[Math.min(this.tick, lane.live.start.length - 1)];   // (a jump or a loop: from this tick on)
     if (this.ns.list.length) {   // the Node Sequencer's tick, after the patterns have written their parameters (a cell can start or stop a group)
       const { bpm, tpb } = this.tempo();

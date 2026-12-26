@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 918 · 2026-12-26
+
+- Fixed: the last notes of a code lane's clip were never let go, so its last chord droned on under everything after it and took voices from the machine (a pad sounded breathy and muddled until its machine was rewired). They now end with the clip.
+- The same for a note held when the song loop jumps back inside a clip, and for one held while changed code is applied: notes the new code no longer has are let go at once, the others carry on.
+
 ## 917 · 2026-12-26
 
 - Code lane editor: a timeline under the code shows what the clip plays. A row for each track, a block for each note as long as it is held, higher notes higher up, louder ones stronger. Each chord has its own colour and name, and an arpeggio takes the colour of the chord it is playing; other tracks have the colour of their code. While the song plays a line moves along it. Pointing at a block says what it is. The "timeline" button above the code switches it off and on.
