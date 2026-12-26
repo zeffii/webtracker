@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 914 · 2026-12-26
+
+- Fixed: in a code lane, a note that starts at the moment the same note ends is no longer lost. Chords that share notes with the chord before them (`"<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>"`) now sound whole, and a repeated note plays every time.
+
 ## 913 · 2026-12-26
 
 - Three sparse techno demos, four or five lanes each, with room between the notes: **drum talk** (`?demo=drumtalk`, tribal, 127 bpm), **one line** (`?demo=oneline`, acid, 133 bpm, with the squelch's diode modes) and **one chord** (`?demo=onechord`, dub, 122 bpm). Each lane is a few one-bar pieces put in a four-bar phrase that loops; every eight bars one piece in one lane changes.

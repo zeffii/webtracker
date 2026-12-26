@@ -84,7 +84,7 @@ export function livePayload(lane, { songLength, barTicks, instruments, resolve, 
     }
     tracks = Math.max(tracks, result.tracks.length);
   });
-  const order = [1, 2, 0];   // offs, then parameters, then notes at the same moment
+  const order = [2, 0, 1];   // by type (on, off, parameter): offs, then parameters, then notes at the same moment, so a note two chords share is let go before it starts again
   list.sort((a, b) => a.at - b.at || order[a.type] - order[b.type]);
   const n = list.length;
   const out = {

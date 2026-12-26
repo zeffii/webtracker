@@ -13002,6 +13002,15 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   // saved and opened again
   const saved = parseProject(serializeProject({ song: { name: 't', bpm: 120, ticksPerBeat: 4, length: 64 }, instruments: { code: { live: true, graph: { nodes: [], connections: [] }, noteColumns: 0, exposed: [] } }, samples: {}, lanes: [{ id: 'code', instrument: 'code', patterns: { a: { name: 'one', index: 0, code: 'const k = s("kick");', rows: Array(48).fill([]) } }, placements: [{ puid: 'a', start: 0, length: 48 }] }] }));
   assert.deepEqual(saved.song.lanes[0].patterns.a, { name: 'one', index: 0, code: 'const k = s("kick");', length: 48 }, 'a clip saves its code and length');
+  // Notes two chords share: each is let go before it starts again, or the new chord would lose it.
+  const shared = { ...lane, placements: [{ puid: 'x', start: 0, length: 128 }], patterns: { x: { rows: Array(128).fill([]), code: 'const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>").sound("pad");' } } };
+  const sharedPay = livePayload(shared, { songLength: 128, barTicks: 32, instruments: { ...instruments, pad: { graph: { nodes: [] } } }, resolve: paramResolver(instruments, new Map(), []) });
+  const sounding = new Set(), heard = [];
+  for (let i = 0; i < sharedPay.at.length; i++) {
+    if (i && sharedPay.at[i] > sharedPay.at[i - 1] + 1e-3 && sounding.size) heard.push([...sounding].sort((a, b) => a - b).join(' '));
+    if (sharedPay.type[i] === 0) sounding.add(sharedPay.note[i]); else if (sharedPay.type[i] === 1) sounding.delete(sharedPay.note[i]);
+  }
+  if (heard.join(' | ') !== '48 51 55 58 62 | 44 48 51 55 | 51 55 58 62 | 46 50 53 56') throw new Error(`code lane: chords that share notes sound as ${heard.join(' | ')}`);
   console.log('ok: code lanes');
 }
 
