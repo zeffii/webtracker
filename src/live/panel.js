@@ -1,6 +1,6 @@
 // The code lane editor: beside the pattern grid while the caret is in a code lane, showing the clip under the caret. The code is
 // coloured by track, and while the song plays the steps sounding now are lit. Ctrl+Enter applies the code (the lane plays it
-// from then on), Esc goes back to the grid; a mistake keeps the last code that worked playing, and its line is marked.
+// from then on) and the caret stays in it, Tab or Esc goes back to the grid; a mistake keeps the last code that worked playing, and its line is marked.
 import { highlightLive } from './highlight.js';
 
 // options:
@@ -17,7 +17,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   root.innerHTML = `<div class="lv-head"><span class="lv-title"></span><span class="lv-state"></span></div>
     <div class="lv-box"><pre class="lv-hl" aria-hidden="true"></pre><textarea class="lv-ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Code of the clip"></textarea></div>
     <div class="lv-msg" aria-live="polite"></div>
-    <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Esc</kbd> grid &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 eb2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .gain .velocity .gate .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
+    <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Tab</kbd>, <kbd>Esc</kbd> grid &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 eb2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .gain .velocity .gate .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
   host.append(root);
   const ta = root.querySelector('.lv-ta'), hl = root.querySelector('.lv-hl'), title = root.querySelector('.lv-title'), state = root.querySelector('.lv-state'), msg = root.querySelector('.lv-msg');
 
@@ -102,14 +102,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   ta.addEventListener('keydown', e => {
     if (!/^F\d+$/.test(e.key)) e.stopPropagation();   // the keys belong to the code while it is being edited (F5 to F8 still play and stop)
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); take(); return; }
-    if (e.key === 'Escape') { e.preventDefault(); back(); return; }
-    if (e.key === 'Tab') {   // two spaces (Shift+Tab takes two away at the start of the line)
-      e.preventDefault();
-      const { selectionStart: a, value: v } = ta, lineStart = v.lastIndexOf('\n', a - 1) + 1;
-      if (e.shiftKey) { if (v.slice(lineStart, lineStart + 2) === '  ') { ta.setRangeText('', lineStart, lineStart + 2, 'end'); ta.selectionStart = ta.selectionEnd = Math.max(lineStart, a - 2); } }
-      else ta.setRangeText('  ', a, ta.selectionEnd, 'end');
-      report(); paint();
-    }
+    if (e.key === 'Escape' || (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey)) { e.preventDefault(); back(); }
   });
 
   return {

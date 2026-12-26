@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 915 · 2026-12-26
+
+- Code lane editor: Tab goes back to the pattern grid, as Esc does (it typed two spaces before), the same as in native Wax. Ctrl+Enter applies the code and stays in it.
+
 ## 914 · 2026-12-26
 
 - Fixed: in a code lane, a note that starts at the moment the same note ends is no longer lost. Chords that share notes with the chord before them (`"<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>"`) now sound whole, and a repeated note plays every time.
