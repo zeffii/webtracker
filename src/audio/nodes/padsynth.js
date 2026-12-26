@@ -9,10 +9,10 @@
 //   harmonics  how many are used (1 to 64)
 //   width      0 is mono, 1 the left and right tables (different random phases) as they are
 //   motion     a slow wobble of each side's pitch against the other, up to 12 cents
-// The table is chosen when a note starts, so changes to bandwidth to stretch are heard from the next note. Monophonic, last note wins,
+// The table is chosen when a note starts, so changes to bandwidth to harmonics are heard from the next note. Monophonic, last note wins,
 // with glide.
 import { Adsr } from './adsr.js';
-import { SpreadPlayer, bandOf, bandPitch, spreadTables } from './padcore.js';
+import { SpreadVoice } from './padcore.js';
 
 const SPEC = [
   { name: 'bandwidth', min: 1, max: 400, def: 45 },
@@ -47,14 +47,16 @@ export default {
   glyph: 'padsynth',
   kinds: { pitch: 'control', out: 'stereo' },
   params: SPEC,
-  create({ sampleRate, connected }) {
+  create({ sampleRate, connected, maxBlock = 512, shared = {} }) {
     const pitchOn = connected[0];
-    const amp = new Adsr(sampleRate), player = new SpreadPlayer(sampleRate);
-    let note = 60, pos = 60, velocity = 1, fresh = true, tables = null, band = 0;
+    const amp = new Adsr(sampleRate), osc = new SpreadVoice(sampleRate, maxBlock, shared);
+    let note = 60, pos = 60, velocity = 1, started = false, silent = true;   // started: a note has come since the last block; silent: it came to a silent voice
     return {
+      get busy() { return !amp.idle; },   // the release runs to its end, so the voice's next note starts afresh
       note(msg) {
         if (msg.type === 'noteOn') {
-          if (amp.idle) { pos = msg.note; fresh = true; }   // (a note on a sounding voice only moves the pitch: the table stays)
+          if (amp.idle) { pos = msg.note; silent = true; }   // (a note on a sounding voice only moves the pitch)
+          started = true;
           note = msg.note; velocity = msg.vel ?? 1;
           amp.on();
         } else if (msg.type === 'noteOff' || msg.type === 'allOff') amp.off();
@@ -68,15 +70,12 @@ export default {
         const glideMs = g('glide');
         if (glideMs > 0.5) pos += (note - pos) * (1 - Math.exp(-n / (sampleRate * glideMs * 0.001 / 3)));
         else pos = note;
-        if (fresh) {
-          band = bandOf(note);
-          tables = spreadTables(sampleRate, g('quality'), band, { bandwidth: g('bandwidth'), spread: g('spread'), tilt: g('tilt'), evenodd: g('evenodd'), stretch: g('stretch'), harmonics: g('harmonics') });
-          player.restart();
-          fresh = false;
+        if (started) {
+          osc.start(note, g('quality'), { bandwidth: g('bandwidth'), spread: g('spread'), tilt: g('tilt'), evenodd: g('evenodd'), stretch: g('stretch'), harmonics: g('harmonics') }, silent);
+          started = silent = false;
         }
-        const f0 = 440 * Math.pow(2, (pos + g('tune') - 69) / 12);
-        const speed = (f0 * (pitchOn ? Math.pow(2, inputs[0][0]) : 1)) / bandPitch(band);
-        player.render(tables, n, speed, g('motion'), g('width'), outL, outR);
+        const freq = 440 * Math.pow(2, (pos + g('tune') - 69) / 12);
+        osc.render(n, freq * (pitchOn ? Math.pow(2, inputs[0][0]) : 1), g('motion'), g('width'), outL, outR);
         const level = g('level') * (1 - g('vel') + g('vel') * velocity);
         for (let i = 0; i < n; i++) { const e = amp.next() * level; outL[i] *= e; outR[i] *= e; }
       },

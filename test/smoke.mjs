@@ -12870,6 +12870,23 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   const silent = NODE_TYPES.spreadosc.create({ sampleRate: sr, connected: [] }), l = new Float32Array(128).fill(1), r = new Float32Array(128).fill(1);
   silent.process([], [[l, r]], 128, Float32Array.from(NODE_TYPES.spreadosc.params.map(p => p.def)), Int32Array.from(NODE_TYPES.spreadosc.params.map((_, i) => i)));
   assert.ok(l.every(v => v === 0), 'silent until the first note');
+  // settings changed while a voice sounds are taken up by its next note, faded in; and the voice says it is busy until its release is over
+  for (const type of ['padsynth', 'spreadosc']) {
+    const def = NODE_TYPES[type], at = Object.fromEntries(def.params.map((p, i) => [p.name, i])), slots = Int32Array.from(def.params.map((_, i) => i));
+    const params = Float32Array.from(def.params.map(p => p.def)), node = def.create({ sampleRate: sr, connected: [], maxBlock: 128 });
+    if (type === 'padsynth') { params[at.atk] = 1; params[at.rel] = 200; }
+    params[at.motion] = 0; params[at.bandwidth] = 400;
+    const run = blocks => { const left = []; for (let b = 0; b < blocks; b++) { node.process([], [[l, r]], 128, params, slots); left.push(...l); } return { left: Float64Array.from(left) }; };
+    node.note({ type: 'noteOn', note: 57, vel: 1 });
+    const before = concentration(run(260));
+    params[at.bandwidth] = 3;
+    assert.ok(concentration(run(260)) < 2 * before, `${type}: a held note keeps its sound`);
+    node.note({ type: 'noteOn', note: 57, vel: 1 });
+    const change = run(80);
+    assert.ok(change.left.every((x, i) => i === 0 || Math.abs(x - change.left[i - 1]) < 0.4), `${type}: the change has no click`);
+    assert.ok(concentration(run(260)) > 2 * before, `${type}: the next note has the new settings, though the voice never fell silent`);
+    if (type === 'padsynth') { node.note({ type: 'noteOff', note: 57 }); run(20); assert.ok(node.busy, 'busy in its release'); run(400); assert.ok(!node.busy, 'and then not'); }
+  }
   console.log('ok: pad synth and spread oscillator');
 }
 

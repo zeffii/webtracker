@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 919 · 2026-12-26
+
+- Fixed: Bandwidth, Spread, Tilt, Even/odd, Stretch, Harmonics and Quality of the pad synth and the spread oscillator did nothing while a song played, until the machine was rewired: a voice kept the settings of its first note for good. Now every new note takes the settings as they are.
+- The new sound is made in small pieces and faded in over a fraction of a second, so turning these knobs does not make the audio stumble.
+
 ## 918 · 2026-12-26
 
 - Fixed: the last notes of a code lane's clip were never let go, so its last chord droned on under everything after it and took voices from the machine (a pad sounded breathy and muddled until its machine was rewired). They now end with the clip.

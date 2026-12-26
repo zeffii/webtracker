@@ -9,7 +9,7 @@ export function fftPlan(n) {
   for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b); rev[i] = r; }
   for (let i = 0; i < n / 2; i++) { cos[i] = Math.cos(2 * Math.PI * i / n); sin[i] = -Math.sin(2 * Math.PI * i / n); }
   p = {
-    n,
+    n, rev, cos, sin,   // (the tables, for a transform done in pieces: see nodes/padcore.js)
     run(re, im, inverse = false) {
       for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
       for (let size = 2; size <= n; size <<= 1) {
