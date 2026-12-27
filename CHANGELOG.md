@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 934 · 2026-12-27
+
+- **A demo song: Für Elise.** The whole piece (WoO 59) on the Piano 2, written in the code lane: a clip for each part, used again where it returns, with the phrases named (`turn`, `rise`, `lift`, `back`, `fall`). One cycle is one bar of 3/8. The piano's own lane works the pedal and the master lane eases the tempo. In File > Songs, or `?demo=elise`. The notes were checked against the public-domain Mutopia Project edition.
+
 ## 933 · 2026-12-27
 
 - **Sharps, as in the pattern editor.** "As code" always writes `#`, never flats, and the Strudel tutorial's examples do too. Flats can still be typed.

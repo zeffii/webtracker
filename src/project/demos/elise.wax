@@ -1,0 +1,1172 @@
+{
+ "format": "webtracker",
+ "version": 1,
+ "song": {
+  "name": "elise",
+  "bpm": 138,
+  "ticksPerBeat": 8,
+  "beatsPerBar": 3,
+  "length": 3072,
+  "loop": {
+   "start": 0,
+   "end": 3072
+  },
+  "info": "Beethoven, Für Elise (WoO 59), whole, written in the code lane: a clip for each part of the piece, used again wherever it returns. One cycle is one bar of 3/8. The piano's own lane works the pedal, and the master lane lets the tempo breathe. Notes after the public-domain Mutopia Project edition (CC0)."
+ },
+ "instruments": {
+  "master": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "m",
+      "type": "tempo",
+      "x": 40,
+      "y": 108,
+      "params": {
+       "bpm": 138,
+       "swing": 50,
+       "tpb": 8,
+       "volume": 1,
+       "limit": 0
+      }
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "x": 240,
+      "y": 226,
+      "params": {
+       "gain": 1
+      }
+     },
+     {
+      "id": "bus",
+      "type": "bus-in",
+      "x": 24,
+      "y": 158
+     }
+    ],
+    "connections": []
+   },
+   "noteColumns": 0,
+   "exposed": [
+    {
+     "node": "m",
+     "param": "bpm",
+     "label": "BPM",
+     "bits": 16
+    },
+    {
+     "node": "m",
+     "param": "swing",
+     "label": "Swg"
+    },
+    {
+     "node": "m",
+     "param": "tpb",
+     "label": "TPB"
+    },
+    {
+     "node": "m",
+     "param": "volume",
+     "label": "Vol"
+    }
+   ],
+   "commands": []
+  },
+  "code": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "out",
+      "type": "out",
+      "x": 200,
+      "y": 80,
+      "params": {
+       "gain": 0.5
+      }
+     }
+    ],
+    "connections": []
+   },
+   "noteColumns": 0,
+   "exposed": [],
+   "commands": [],
+   "live": true
+  },
+  "piano": {
+   "graph": {
+    "nodes": [
+     {
+      "id": "synth",
+      "type": "piano2",
+      "x": 60,
+      "y": 120,
+      "params": {
+       "hard": 0.62,
+       "bright": 0.85,
+       "decay": 14,
+       "release": 180,
+       "thump": 0.12,
+       "knock": 0.2,
+       "level": 0.6
+      }
+     },
+     {
+      "id": "poly",
+      "type": "voices",
+      "x": 230,
+      "y": 120
+     },
+     {
+      "id": "rumble",
+      "type": "dcblock",
+      "x": 360,
+      "y": 120,
+      "params": {
+       "freq": 25
+      }
+     },
+     {
+      "id": "room",
+      "type": "hall",
+      "x": 490,
+      "y": 120,
+      "params": {
+       "size": 0.8,
+       "decay": 1.6,
+       "damp": 0.55,
+       "predelay": 12,
+       "mix": 0.14
+      }
+     },
+     {
+      "id": "out",
+      "type": "out",
+      "x": 640,
+      "y": 120,
+      "params": {
+       "gain": 0.45
+      }
+     }
+    ],
+    "connections": [
+     [
+      "synth.out",
+      "poly.in"
+     ],
+     [
+      "poly.out",
+      "rumble.in"
+     ],
+     [
+      "rumble.out",
+      "room.in"
+     ],
+     [
+      "room.out",
+      "out.in"
+     ]
+    ],
+    "voices": 12
+   },
+   "noteColumns": 6,
+   "exposed": [
+    {
+     "node": "synth",
+     "param": "pedal",
+     "label": "Ped"
+    },
+    {
+     "node": "synth",
+     "param": "hard",
+     "label": "Hrd"
+    },
+    {
+     "node": "synth",
+     "param": "decay",
+     "label": "Dec"
+    }
+   ],
+   "commands": []
+  }
+ },
+ "samples": {},
+ "lanes": [
+  {
+   "id": "master",
+   "instrument": "master",
+   "patterns": {
+    "steady": {
+     "name": "steady",
+     "index": 0,
+     "rows": [
+      "008A",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "...."
+     ]
+    },
+    "easing": {
+     "name": "easing",
+     "index": 1,
+     "rows": [
+      "008A",
+      "....",
+      "0087",
+      "....",
+      "0084",
+      "....",
+      "0081",
+      "....",
+      "007E",
+      "....",
+      "007C",
+      "....",
+      "0079",
+      "....",
+      "0076",
+      "....",
+      "0073",
+      "....",
+      "0070",
+      "....",
+      "....",
+      "....",
+      "....",
+      "...."
+     ]
+    },
+    "sunnier": {
+     "name": "sunnier",
+     "index": 2,
+     "rows": [
+      "0092",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "....",
+      "...."
+     ]
+    },
+    "slowing": {
+     "name": "slowing",
+     "index": 3,
+     "rows": [
+      "008A",
+      "....",
+      "0088",
+      "....",
+      "0087",
+      "....",
+      "0085",
+      "....",
+      "0084",
+      "....",
+      "0082",
+      "....",
+      "0080",
+      "....",
+      "007F",
+      "....",
+      "007D",
+      "....",
+      "007B",
+      "....",
+      "007A",
+      "....",
+      "0078",
+      "....",
+      "0077",
+      "....",
+      "0075",
+      "....",
+      "0073",
+      "....",
+      "0072",
+      "....",
+      "0070",
+      "....",
+      "006E",
+      "....",
+      "006D",
+      "....",
+      "006B",
+      "....",
+      "006A",
+      "....",
+      "0068",
+      "....",
+      "....",
+      "....",
+      "....",
+      "...."
+     ]
+    },
+    "closing": {
+     "name": "closing",
+     "index": 4,
+     "rows": [
+      "008A",
+      "....",
+      "0087",
+      "....",
+      "0085",
+      "....",
+      "0082",
+      "....",
+      "0080",
+      "....",
+      "007D",
+      "....",
+      "007B",
+      "....",
+      "0078",
+      "....",
+      "0075",
+      "....",
+      "0073",
+      "....",
+      "0070",
+      "....",
+      "006E",
+      "....",
+      "006B",
+      "....",
+      "0069",
+      "....",
+      "0066",
+      "....",
+      "0063",
+      "....",
+      "0061",
+      "....",
+      "005E",
+      "....",
+      "005C",
+      "....",
+      "0059",
+      "....",
+      "0057",
+      "....",
+      "0054",
+      "....",
+      "....",
+      "....",
+      "....",
+      "...."
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "steady",
+     "start": 0,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 384,
+     "length": 24
+    },
+    {
+     "puid": "easing",
+     "start": 528,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 552,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 720,
+     "length": 24
+    },
+    {
+     "puid": "easing",
+     "start": 864,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 888,
+     "length": 24
+    },
+    {
+     "puid": "sunnier",
+     "start": 1080,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 1320,
+     "length": 24
+    },
+    {
+     "puid": "easing",
+     "start": 1416,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 1464,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 1608,
+     "length": 24
+    },
+    {
+     "puid": "easing",
+     "start": 1752,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 1776,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 1944,
+     "length": 24
+    },
+    {
+     "puid": "easing",
+     "start": 2352,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 2376,
+     "length": 24
+    },
+    {
+     "puid": "slowing",
+     "start": 2448,
+     "length": 48
+    },
+    {
+     "puid": "steady",
+     "start": 2520,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 2664,
+     "length": 24
+    },
+    {
+     "puid": "easing",
+     "start": 2808,
+     "length": 24
+    },
+    {
+     "puid": "steady",
+     "start": 2832,
+     "length": 24
+    },
+    {
+     "puid": "closing",
+     "start": 2952,
+     "length": 48
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "instrument": "code",
+   "patterns": {
+    "opening": {
+     "name": "opening",
+     "index": 0,
+     "code": "// The theme. The two notes before the first bar line stand at the end of bar 0.\nconst turn = \"e5 d#5 e5 b4 d5 c5\";\nconst rise = \"a4@2 ~ c4 e4 a4\";\nconst lift = \"b4@2 ~ e4 g#4 b4\";\nconst back = \"c5@2 ~ e4 e5 d#5\";\nconst fall = \"b4@2 ~ e4 c5 b4\";\nconst pickup = \"~@4 e5 d#5\";\n\nconst am = \"a2 e3 a3 ~@3\";\nconst em = \"e2 e3 g#3 ~@3\";\nconst rest = \"~\";\n\nconst right = note(cat(pickup, turn, rise, lift, back, turn, rise, fall))\n  .velocity(\"0.4 0.36 0.4 0.38 0.42 0.4\").sound(\"piano\");\nconst left = note(cat(rest, rest, am, em, am, rest, am, em))\n  .velocity(0.32).sound(\"piano\");\n",
+     "length": 192
+    },
+    "again": {
+     "name": "again",
+     "index": 1,
+     "code": "// The theme once more, from its last note.\nconst turn = \"e5 d#5 e5 b4 d5 c5\";\nconst rise = \"a4@2 ~ c4 e4 a4\";\nconst lift = \"b4@2 ~ e4 g#4 b4\";\nconst back = \"c5@2 ~ e4 e5 d#5\";\nconst fall = \"b4@2 ~ e4 c5 b4\";\nconst home = \"a4@4 e5 d#5\";\n\nconst am = \"a2 e3 a3 ~@3\";\nconst em = \"e2 e3 g#3 ~@3\";\nconst rest = \"~\";\n\nconst right = note(cat(home, turn, rise, lift, back, turn, rise, fall))\n  .velocity(\"0.4 0.36 0.4 0.38 0.42 0.4\").sound(\"piano\");\nconst left = note(cat(am, rest, am, em, am, rest, am, em))\n  .velocity(0.32).sound(\"piano\");\n",
+     "length": 192
+    },
+    "answer": {
+     "name": "answer",
+     "index": 2,
+     "code": "// The answer walks down four steps, hangs on one note passed from hand to hand, and falls back into the theme.\nconst turn = \"e5 d#5 e5 b4 d5 c5\";\nconst rise = \"a4@2 ~ c4 e4 a4\";\nconst lift = \"b4@2 ~ e4 g#4 b4\";\nconst back = \"c5@2 ~ e4 e5 d#5\";\nconst fall = \"b4@2 ~ e4 c5 b4\";\nconst link = \"a4@2 ~ b4 c5 d5\";\n\nconst am = \"a2 e3 a3 ~@3\";\nconst em = \"e2 e3 g#3 ~@3\";\nconst rest = \"~\";\n\nconst right = note(cat(link,\n    \"e5@3 g4 f5 e5\", \"d5@3 f4 e5 d5\", \"c5@3 e4 d5 c5\",\n    \"b4@2 ~ e4 e5 ~\", \"~ e5 e6 ~ ~ d#5\", \"e5@2 ~ d#5 e5 d#5\",\n    turn, rise, lift, back, turn, rise, fall))\n  .velocity(cat(\"0.4 0.4 0.4 0.4 0.46 0.5\", \"0.6 0.42 0.5 0.46\", \"0.56 0.4 0.46 0.42\", \"0.5 0.36 0.42 0.38\",\n    \"0.4\", \"0.38\", \"0.34\", \"0.36\", \"0.4\", \"0.4\", \"0.4\", \"0.36\", \"0.4\", \"0.42\")).sound(\"piano\");\nconst left = note(cat(am,\n    \"c3 g3 c4 ~@3\", \"g2 g3 b3 ~@3\", \"a2 e3 a3 ~@3\",\n    \"e2 e3 e4 ~@2 e4\", \"e5 ~@2 d#5 e5 ~\", \"~ d#5 e5 ~@3\",\n    rest, am, em, am, rest, am, em))\n  .velocity(\"0.34\").sound(\"piano\");\n",
+     "length": 336
+    },
+    "sunny": {
+     "name": "sunny",
+     "index": 3,
+     "code": "// F major: a brighter tune, then runs in C that thin out to two notes going round.\nconst run  = \"[c5 g5 g4 g5] [a4 g5 b4 g5] [c5 g5 d5 g5]\";\nconst peak = \"[e5 g5 c6 b5] [a5 g5 f5 e5] [d5 g5 f5 d5]\";\n\nconst right = note(cat(\n    \"a4@2 ~ [e4,c5] [f4,c5] [e4,g4,c5]\",\n    \"[f4 a4 c5@14]@4 [f5@3 e5]@2\",\n    \"e5@2 d5@2 [a#5@3 a5]@2\",\n    \"a5 g5 f5 e5 d5 c5\",\n    \"a#4@2 a4@2 [a#4 a4 g4@2 a4@2 a#4@2]@2\",\n    \"c5@4 d5 d#5\",\n    \"e5@3 e5 f5 a4\",\n    \"c5@4 [d5@3 b4]@2\",\n    run, peak, run, peak,\n    \"[e5 f5 e5 d#5] [e5 b4 e5 d#5] [e5 b4 e5 d#5]\",\n    \"e5@3 b4 e5 d#5\", \"e5@3 b4 e5 d#5\",\n    \"e5 d#5 e5 d#5 e5 d#5\"))\n  .velocity(\"0.5 0.46 0.5 0.46 0.52 0.48\").sound(\"piano\");\nconst left = note(cat(\n    \"a2 e3 a3 [a#3,c4] [a3,c4] [g3,a#3,c4]\",\n    \"f3 a3 c4 a3 c4 a3\", \"f3 a#3 d4 a#3 d4 a#3\", \"f3 e4 [f3,g3,a#3] e4 [f3,g3,a#3] e4\",\n    \"f3 a3 c4 a3 c4 a3\", \"f3 a3 c4 a3 c4 a3\", \"e3 a3 c4 a3 [d3,d4] f3\",\n    \"g3 e4 g3 e4 g3 f4\",\n    \"[c4,e4]@2 ~ [f4,g4] [e4,g4] [d4,f4,g4]\", \"[c4,e4,g4]@2 [f3,a3]@2 [g3,b3]@2\",\n    \"c4@2 ~ [f4,g4] [e4,g4] [d4,f4,g4]\", \"[c4,e4,g4]@2 [f3,a3]@2 [g3,b3]@2\",\n    \"[g#3,b3]@2 ~@4\", \"~\", \"~\", \"~\"))\n  .velocity(\"0.34 0.28 0.32 0.28 0.32 0.28\").sound(\"piano\");\n",
+     "length": 384
+    },
+    "return": {
+     "name": "return",
+     "index": 4,
+     "code": "// The way back into the theme.\nconst turn = \"e5 d#5 e5 b4 d5 c5\";\nconst rise = \"a4@2 ~ c4 e4 a4\";\nconst lift = \"b4@2 ~ e4 g#4 b4\";\nconst back = \"c5@2 ~ e4 e5 d#5\";\nconst fall = \"b4@2 ~ e4 c5 b4\";\n\nconst am = \"a2 e3 a3 ~@3\";\nconst em = \"e2 e3 g#3 ~@3\";\nconst rest = \"~\";\n\nconst right = note(cat(rise, lift, back, turn, rise, fall))\n  .velocity(\"0.4 0.36 0.4 0.38 0.42 0.4\").sound(\"piano\");\nconst left = note(cat(am, em, am, rest, am, em))\n  .velocity(0.32).sound(\"piano\");\n",
+     "length": 144
+    },
+    "storm": {
+     "name": "storm",
+     "index": 5,
+     "code": "// The low A keeps beating while dark chords move over it; then one long climb, and a slide all the way down.\nconst beat = \"a2*6\";\nconst dim  = \"[e4,g4,a#4,c#5]\";\nconst turnup = \"[f4,a4,d5]@4 [c#5,e5] [d5,f5]\";\n\nconst right = note(cat(\"a4@2 ~@4\",\n    dim, turnup, \"[g#4,d5,f5]@4 [g#4,d5,f5]@2\", \"[a4,c5,e5]\",\n    \"[f4,d5]@4 [e4,c5] [d4,b4]\", \"[c4,f#4,a4]@4 [c4,a4]@2\", \"[c4,a4] [e4,c5] [d4,b4]\", \"[c4,a4]\",\n    dim, turnup, \"[d5,f5]@4 [d5,f5]@2\", \"[d5,f5]\",\n    \"[g4,d#5]@4 [f4,d5] [d#4,c5]\", \"[d4,f4,a#4]@4 [d4,f4,a4]@2\", \"[d4,f4,g#4]@4 [d4,f4,g#4]@2\", \"[c4,e4,a4]@4 ~@2\", \"[e4,b4]@2 ~@4\",\n    \"[a3 c4 e4] [a4 c5 e5] [d5 c5 b4]\",\n    \"[a4 c5 e5] [a5 c6 e6] [d6 c6 b5]\",\n    \"[a5 c6 e6] [a6 c7 e7] [d7 c7 b6]\",\n    \"[a#6 a6 g#6] [g6 f#6 f6] [e6 d#6 d6]\",\n    \"[c#6 c6 b5] [a#5 a5 g#5] [g5 f#5 f5]\"))\n  .velocity(cat(\"0.4\", \"0.56\", \"0.6\", \"0.62\", \"0.66\", \"0.6\", \"0.54\", \"0.5\", \"0.44\",\n    \"0.58\", \"0.62\", \"0.68\", \"0.72\", \"0.66\", \"0.58\", \"0.5\", \"0.44\", \"0.36\",\n    \"0.3 0.33 0.36\", \"0.38 0.42 0.44\", \"0.46 0.52 0.48\", \"0.46 0.42 0.4\", \"0.38 0.36 0.34\")).sound(\"piano\");\nconst left = note(cat(beat, beat, beat, beat, beat,\n    \"[d2,a2]*6\", \"[d#2,a2]*6\", \"[e2,a2]!4 [e2,g#2]!2\", \"[a1,a2] a2!5\",\n    beat, beat, beat, \"a#2*6\", \"a#2*6\", \"a#2*6\", \"b2*6\", \"c3@4 ~@2\", \"[e3,g#3]@2 ~@4\",\n    \"a1@2 ~@2 [a3,c4,e4]@2\", \"[a3,c4,e4]@2 ~@2 [a3,c4,e4]@2\", \"[a3,c4,e4]@2 ~@2 [a3,c4,e4]@2\", \"[a3,c4,e4]@2 ~@4\", \"~\"))\n  .velocity(\"0.42 0.34 0.36 0.34 0.36 0.34\").sound(\"piano\");\n",
+     "length": 552
+    },
+    "last": {
+     "name": "last",
+     "index": 6,
+     "code": "// The last note.\nconst right = note(\"<a4 ~ ~>\").velocity(0.36).ticks(40).sound(\"piano\");\nconst left = note(\"<[a1,a2] ~ ~>\").velocity(0.32).ticks(40).sound(\"piano\");\n",
+     "length": 72
+    },
+    "turn": {
+     "name": "turn",
+     "index": 7,
+     "code": "// Round once more, and in.\nconst turn = \"e5 d#5 e5 b4 d5 c5\";\n\nconst right = note(turn).velocity(\"0.36 0.34 0.36 0.34 0.38 0.36\").sound(\"piano\");\n",
+     "length": 24
+    }
+   },
+   "placements": [
+    {
+     "puid": "opening",
+     "start": 0,
+     "length": 192
+    },
+    {
+     "puid": "again",
+     "start": 192,
+     "length": 192
+    },
+    {
+     "puid": "answer",
+     "start": 384,
+     "length": 336
+    },
+    {
+     "puid": "answer",
+     "start": 720,
+     "length": 336
+    },
+    {
+     "puid": "sunny",
+     "start": 1056,
+     "length": 384
+    },
+    {
+     "puid": "turn",
+     "start": 1440,
+     "length": 24
+    },
+    {
+     "puid": "return",
+     "start": 1464,
+     "length": 144
+    },
+    {
+     "puid": "answer",
+     "start": 1608,
+     "length": 336
+    },
+    {
+     "puid": "storm",
+     "start": 1944,
+     "length": 552
+    },
+    {
+     "puid": "turn",
+     "start": 2496,
+     "length": 24
+    },
+    {
+     "puid": "return",
+     "start": 2520,
+     "length": 144
+    },
+    {
+     "puid": "answer",
+     "start": 2664,
+     "length": 336
+    },
+    {
+     "puid": "last",
+     "start": 3000,
+     "length": 72
+    }
+   ]
+  },
+  {
+   "id": "piano",
+   "instrument": "piano",
+   "patterns": {
+    "bar": {
+     "name": "pedal bar",
+     "index": 0,
+     "rows": [
+      "...",
+      "... .. ... .. ... .. ... .. ... .. ... .. FF",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "... .. ... .. ... .. ... .. ... .. ... .. 00",
+      "...",
+      "..."
+     ]
+    },
+    "long": {
+     "name": "pedal long",
+     "index": 1,
+     "rows": [
+      "...",
+      "... .. ... .. ... .. ... .. ... .. ... .. FF",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "... .. ... .. ... .. ... .. ... .. ... .. 00",
+      "...",
+      "..."
+     ]
+    },
+    "end": {
+     "name": "pedal end",
+     "index": 2,
+     "rows": [
+      "...",
+      "... .. ... .. ... .. ... .. ... .. ... .. FF",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "... .. ... .. ... .. ... .. ... .. ... .. 00",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "...",
+      "..."
+     ]
+    }
+   },
+   "placements": [
+    {
+     "puid": "bar",
+     "start": 48,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 72,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 96,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 144,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 168,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 192,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 240,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 264,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 288,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 336,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 360,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 384,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 408,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 432,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 456,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 480,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 576,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 600,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 624,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 672,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 696,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 720,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 744,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 768,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 792,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 816,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 912,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 936,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 960,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1008,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1032,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1464,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1488,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1512,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1560,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1584,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1608,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1632,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1656,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1680,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1704,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1800,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1824,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1848,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1896,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 1920,
+     "length": 24
+    },
+    {
+     "puid": "long",
+     "start": 2376,
+     "length": 96
+    },
+    {
+     "puid": "bar",
+     "start": 2520,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2544,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2568,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2616,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2640,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2664,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2688,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2712,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2736,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2760,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2856,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2880,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2904,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2952,
+     "length": 24
+    },
+    {
+     "puid": "bar",
+     "start": 2976,
+     "length": 24
+    },
+    {
+     "puid": "end",
+     "start": 3000,
+     "length": 72
+    }
+   ]
+  }
+ ]
+}
