@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 926 · 2026-12-27
+
+- **The tutorial shows everything as time**: each example has its timeline drawn with it, chords in their colours and moving parameters as curves, with a few words beside it. The quick reference is pictures too. Click any of them to copy the code.
+- Fixed: `.arp(8, "down")`, `"updown"` and `"random"` all went up. A clip that asks for one of these now sounds as it is written.
+
 ## 925 · 2026-12-27
 
 - Pattern language: `.ticks("<8 24 16 32>")` holds each note or chord for that many ticks, however long its step is. `.gate` still takes a part of the step. It is in the tutorial.

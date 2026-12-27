@@ -1,5 +1,5 @@
 // A small markdown renderer for the built-in help texts: headings (#, ##, ###), paragraphs, bullet and numbered lists,
-// fenced code blocks, tables, ::widget args:: lines (placeholders filled in by the page), and inline **bold**, *emphasis* and `code`. Everything is escaped first, so the text cannot add markup.
+// fenced code blocks (what follows the ``` is kept as data-info), tables, ::widget args:: lines (placeholders filled in by the page), and inline **bold**, *emphasis* and `code`. Everything is escaped first, so the text cannot add markup.
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = s => esc(s)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -13,14 +13,14 @@ export function renderMarkdown(text) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
     if (l.startsWith('```')) {
-      const code = []; i++;
+      const code = [], info = l.slice(3).trim(); i++;
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
       i++;
-      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+      out.push(`<pre${info ? ` data-info="${esc(info)}"` : ''}><code>${esc(code.join('\n'))}</code></pre>`);
       continue;
     }
-    const w = /^::([a-z-]+)(?:\s+([^:]*))?::\s*$/.exec(l.trim());   // ::euclid 5 8:: and friends: a placeholder the page fills in with a picture or a widget
-    if (w) { out.push(`<div class="md-widget" data-widget="${esc(w[1])}" data-args="${esc((w[2] ?? '').trim())}"></div>`); i++; continue; }
+    const w = /^::([a-z-]+)(?:\s+(.*?))?::\s*$/.exec(l.trim());   // ::euclid 5 8:: and friends: a placeholder the page fills in with a picture or a widget
+    if (w) { out.push(`<div class="md-widget" data-widget="${esc(w[1])}" data-args="${esc((w[2] ?? '').trim()).replace(/"/g, '&quot;')}"></div>`); i++; continue; }
     if (l.trim().startsWith('|') && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1] ?? '')) {   // a table: a header row, a --- row, then the rows
       const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
       const head = cells(l); i += 2;

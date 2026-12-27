@@ -1,27 +1,34 @@
 // Draws a clip's timeline (timeline.js) under the code of a code lane: bars from left to right, a row for each track and for each parameter
 // that moves, and while the song plays a thin line where it is, the blocks sounding now at full strength. The blocks that the step under the
-// text caret makes are outlined. Pointing at a block or a curve says what it is.
+// text caret makes are outlined. Pointing at a block or a curve says what it is. The tutorial draws its examples with it too.
 import { timeline, rowHeights, curveLine, describe, describeCurve, tidyValue } from './timeline.js';
 
 const HEAD = 15, LABEL = 58, GAP = 4;   // the bar numbers' line, the track names' column, the space between rows
 
-export function createTimelineView() {
+//   plain: without the bar numbers, and with the tracks' names only where there are several rows
+//   zoomed: as big as the text around it (otherwise its own small size), and each note with a firm edge where it starts
+export function createTimelineView({ plain = false, zoomed = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'lv-time';
   let rows = [], ticks = 1, barTicks = 1, beatTicks = 1, heights = [], playhead = null, caret = null, shown = '';
+  const ZOOM_1 = 12;   // the text size, in pixels, at which a zoomed picture has the usual size
+  const zoom = () => (zoomed ? parseFloat(getComputedStyle(canvas).fontSize) / ZOOM_1 : 1);
+  // (everything below is in unzoomed pixels)
+  const head = plain ? 3 : HEAD, label = () => (plain && rows.length < 2 ? 0 : LABEL), width = () => canvas.clientWidth / zoom();
 
   // clip: { steps, tracks, events } as compiled; room: the most pixels the rows may take. Returns the height it needs (0: nothing to show).
-  function set(clip, { ticks: t, barTicks: bar, beatTicks: beat, room }) {
-    rows = timeline(clip).rows; ticks = t; barTicks = bar; beatTicks = beat;
+  const set = (clip, size) => setRows(timeline(clip).rows, size);
+  function setRows(made, { ticks: t, barTicks: bar, beatTicks: beat, room }) {
+    rows = made; ticks = t; barTicks = bar; beatTicks = beat;
     heights = rowHeights(rows, room);
-    const height = rows.length ? Math.ceil(HEAD + heights.reduce((a, h) => a + h + GAP, 0)) : 0;
+    const height = rows.length ? Math.ceil(head + heights.reduce((a, h) => a + h + GAP, 0)) : 0;
     canvas.hidden = !height;
-    canvas.style.height = `${height}px`;
+    canvas.style.height = zoomed ? `${height / ZOOM_1}em` : `${height}px`;
     shown = '';
     draw();
     return height;
   }
-  const xOf = tick => LABEL + (tick / ticks) * (canvas.clientWidth - LABEL - 2);
+  const xOf = tick => label() + (tick / ticks) * (width() - label() - 2);
 
   // Where a note's block lies in its row: { y, h } from the row's top.
   function place(row, note, h) {
@@ -32,7 +39,7 @@ export function createTimelineView() {
   }
 
   function draw() {
-    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+    const z = zoom(), w = canvas.clientWidth / z, h = canvas.clientHeight / z, dpr = (window.devicePixelRatio || 1) * z;
     const key = `${w} ${h} ${dpr} ${playhead} ${caret}`;
     if (!w || !h || key === shown) return;
     shown = key;
@@ -46,15 +53,15 @@ export function createTimelineView() {
     g.fillStyle = fg;
     for (let b = 0; b < bars; b++) {
       g.globalAlpha = 0.6;
-      if (b % every === 0) g.fillText(String(b), xOf(b * barTicks) + 2, HEAD / 2);
+      if (!plain && b % every === 0) g.fillText(String(b), xOf(b * barTicks) + 2, head / 2);
     }
-    let y = HEAD;
+    let y = head;
     rows.forEach((row, i) => {
       const rh = heights[i];
       g.fillStyle = fg;
-      g.globalAlpha = 0.06; g.fillRect(LABEL, y, w - LABEL - 2, rh);
+      g.globalAlpha = 0.06; g.fillRect(label(), y, w - label() - 2, rh);
       g.globalAlpha = row.muted ? 0.35 : 0.75;
-      g.save(); g.beginPath(); g.rect(0, y, LABEL - 4, rh); g.clip(); 
+      g.save(); g.beginPath(); g.rect(0, y, Math.max(0, label() - 4), rh); g.clip(); 
       if (row.points && rh >= 19) {   // a curve's name, and under it the values it moves between
         g.fillText(row.label, 2, y + 6);
         g.globalAlpha = 0.5; g.font = `9px ${css.fontFamily}`; g.fillText(`${tidyValue(row.lo)}-${tidyValue(row.hi)}`, 2, y + 16); g.font = `10px ${css.fontFamily}`;
@@ -62,10 +69,10 @@ export function createTimelineView() {
       g.restore();
       y += rh + GAP;
     });
-    if (beatWidth > 7) { g.globalAlpha = 0.09; for (let t = 0; t < ticks; t += beatTicks) g.fillRect(Math.round(xOf(t)), HEAD, 1, h - HEAD - GAP); }
+    if (beatWidth > 7) { g.globalAlpha = 0.09; for (let t = 0; t < ticks; t += beatTicks) g.fillRect(Math.round(xOf(t)), head, 1, h - head - GAP); }
     g.globalAlpha = 0.3;
-    for (let b = 0; b <= bars; b++) g.fillRect(Math.round(xOf(b * barTicks)), HEAD - 4, 1, h - HEAD - GAP + 4);
-    y = HEAD;
+    for (let b = 0; b <= bars; b++) g.fillRect(Math.round(xOf(b * barTicks)), Math.max(0, head - 4), 1, h - head - GAP + 4);
+    y = head;
     rows.forEach((row, i) => {
       const rh = heights[i];
       let last = '';
@@ -75,7 +82,7 @@ export function createTimelineView() {
         g.fillStyle = b.colour;
         if (row.chords && b.chord) { g.globalAlpha = on ? 0.4 : 0.2; g.fillRect(x, y, bw, rh); }   // the whole chord as one block, its notes over it
         g.globalAlpha = on ? 1 : 0.35 + 0.4 * b.vel;
-        for (const n of b.notes) { const p = place(row, n, rh); g.fillRect(x, y + p.y, bw, Math.max(2, p.h - 1)); }
+        for (const n of b.notes) { const p = place(row, n, rh); g.fillRect(x, y + p.y, bw, Math.max(2, p.h - 1)); if (zoomed && bw > 5) { g.save(); g.globalAlpha = 0.35 + 0.65 * b.vel; g.fillRect(x, y + p.y, 2.5, Math.max(2, p.h - 1)); g.restore(); } }
         if (row.chords && b.chord !== last && bw > 12) {   // a chord's name, where it changes
           g.save(); g.beginPath(); g.rect(x, y, bw, rh); g.clip();
           g.globalAlpha = 0.9; g.fillStyle = fg; g.fillText(b.chord, x + 2, y + rh * 0.35 / 3.7 + 0.5); g.restore();
@@ -92,7 +99,7 @@ export function createTimelineView() {
       }
       y += rh + GAP;
     });
-    if (playhead !== null) { g.globalAlpha = 1; g.fillStyle = css.getPropertyValue('--rec').trim() || '#e05050'; g.fillRect(xOf(playhead), HEAD - 4, 1, h - HEAD - GAP + 4); }
+    if (playhead !== null) { g.globalAlpha = 1; g.fillStyle = css.getPropertyValue('--rec').trim() || '#e05050'; g.fillRect(xOf(playhead), head - 4, 1, h - head - GAP + 4); }
     g.globalAlpha = 1;
   }
 
@@ -110,10 +117,10 @@ export function createTimelineView() {
 
   // What is under a place on the canvas: { row, block } (or { row, tick } on a curve), or null.
   function at(px, py) {
-    let y = HEAD;
+    let y = head;
     for (let i = 0; i < rows.length; i++) {
       if (py >= y && py < y + heights[i]) {
-        const tick = (px - LABEL) / (canvas.clientWidth - LABEL - 2) * ticks;
+        const tick = (px - label()) / (width() - label() - 2) * ticks;
         if (rows[i].points) return tick >= 0 ? { row: rows[i], tick } : null;
         const under = rows[i].blocks.filter(b => tick >= b.at && tick < b.end);
         const near = under.find(b => b.notes.some(n => { const p = place(rows[i], n, heights[i]); return py - y >= p.y - 1 && py - y <= p.y + p.h + 1; }));
@@ -125,13 +132,13 @@ export function createTimelineView() {
     return null;
   }
   canvas.addEventListener('mousemove', e => {
-    const hit = at(e.offsetX, e.offsetY);
+    const hit = at(e.offsetX / zoom(), e.offsetY / zoom());
     canvas.title = !hit ? '' : hit.block ? describe(hit.row, hit.block, { barTicks, beatTicks }) : describeCurve(hit.row, hit.tick, { barTicks, beatTicks });
   });
   new ResizeObserver(() => { shown = ''; draw(); }).observe(canvas);
 
   return {
-    el: canvas, set, draw,
+    el: canvas, set, setRows, draw,
     play(tick) { playhead = tick; draw(); },
     // where the text caret is in the code (null: nowhere)
     caret(at) { caret = at; draw(); },

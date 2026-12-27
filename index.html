@@ -744,9 +744,9 @@
     .tut code { color: var(--accent); } .tut pre { position: relative; margin: .7em 0; padding: 7px 10px; background: var(--panel); overflow-x: auto; cursor: copy; } .tut pre code { color: var(--fg); }
     .tut pre:hover { outline: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); } .tut pre[data-said]::after { content: attr(data-said); position: absolute; top: 6px; right: 9px; color: var(--accent); }
     .tut table { border-collapse: collapse; width: 100%; margin: .8em 0; } .tut th, .tut td { text-align: left; vertical-align: top; padding: 3px 10px 3px 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); } .tut th { opacity: .65; font-weight: 400; }
-    .tut-steps { display: grid; grid-template-columns: 13em 1fr; align-items: center; margin: 5px 0; }
-    .tut-bar { position: relative; height: 1.1em; background: linear-gradient(90deg, color-mix(in srgb, var(--fg) 45%, transparent) 1px, transparent 1px) 0 0 / 25% 100%; border-right: 1px solid color-mix(in srgb, var(--fg) 45%, transparent); }
-    .tut-bar i { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; background: color-mix(in srgb, var(--accent) 35%, transparent); border-left: 3px solid var(--accent); border-right: 1px solid var(--bg); }
+    .tut canvas { display: block; width: 100%; } .tut canvas + pre { margin-top: .2em; }   /* a picture, then the code that makes it */
+    .tut-show { display: grid; grid-template-columns: 15em 1fr; gap: 0 1em; align-items: start; margin: .7em 0; cursor: copy; } .tut-show code { overflow-wrap: anywhere; } .tut-show span { display: block; opacity: .7; }
+    .tut-show[data-said] span { font-size: 0; } .tut-show[data-said] span::after { content: attr(data-said); font-size: var(--help-font, 15px); color: var(--accent); }
     .fw.pcode { width: min(760px, 92vw); } .pc-head { display: flex; gap: 1.2em; } .pc-head button { all: unset; cursor: pointer; opacity: .65; } .pc-head button.on { color: var(--accent); opacity: 1; } .pc-head button:focus-visible { outline: 1px dotted currentColor; outline-offset: 2px; }
     .pc-head .pc-copy { margin-left: auto; opacity: 1; } .pc-head .pc-copy:disabled { opacity: .35; cursor: default; }
     .pc-code { margin: 8px 0; padding: 8px 10px; max-height: 50vh; overflow: auto; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; } .pc-say { white-space: pre-line; opacity: .65; font-size: .9em; }

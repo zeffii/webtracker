@@ -3,6 +3,7 @@ import { parseChordList } from '../src/nodeseq/nodes.js';
 import * as LP from '../src/live/pattern.js';
 import { compileClip, tagStrings } from '../src/live/compile.js';
 import { livePayload, paramResolver } from '../src/live/lanes.js';
+import { compileExample, readShow } from '../src/live/example.js';
 import { timeline, describe, curveLine, describeCurve } from '../src/live/timeline.js';
 import { highlightLive } from '../src/live/highlight.js';
 import { codeFromPattern } from '../src/live/frompattern.js';
@@ -13023,13 +13024,14 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.deepEqual([...new Set(played)].sort(), [...new Set(want)].sort(), `the code plays the pattern:\n${written}`);
   }
   const tutorial = (await import('node:fs')).readFileSync(new URL('../src/live/tutorial.md', import.meta.url), 'utf8').replace(/\r/g, '');
-  const examples = [...tutorial.matchAll(/^```\n([\s\S]*?)^```/gm)].map(m => m[1]);
+  const examples = [...tutorial.matchAll(/^```(\d*)\n([\s\S]*?)^```/gm)].map(m => ({ bars: Number(m[1]), code: m[2] }));
+  examples.push(...[...tutorial.matchAll(/^::show (.*)::$/gm)].map(m => { const { bars, whole } = readShow(m[1]); return { bars, code: whole }; }));
   assert.ok(examples.length > 15);
-  for (const example of examples) {
-    const made = compileClip(example, { ticks: 256, barTicks: 32, machines: new Set(['kick', 'hat', 'clap', 'bass', 'pad', 'arp']), resolve: () => ({ slot: 1, min: 20, max: 20000 }) });
-    assert.equal(made.error, null, example); assert.deepEqual(made.problems, [], example); assert.ok(made.events.length, example);
+  for (const { bars, code } of examples) {   // each has a picture: it says how many bars, compiles, and has notes to draw
+    const made = compileExample(code, bars);
+    assert.ok(bars >= 1, `how many bars: ${code}`);
+    assert.equal(made.error, null, code); assert.deepEqual(made.problems, [], code); assert.ok(timeline(made).rows.some(r => r.blocks.length), code);
   }
-  for (const m of tutorial.matchAll(/^::steps (.*)::$/gm)) assert.ok(LP.mini(m[1]).onsets(0, 1).length, m[1]);
   console.log('ok: a pattern as code, and the tutorial');
 }
 
@@ -13158,6 +13160,11 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").ticks("<8 24 16 32>")'), [8, 24, 16, 32]);
     assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").gate("<0.25 0.75 0.5 1>")'), [8, 24, 16, 32]);
     assert.deepEqual(held('note("c2*4").slow(4).sound("bass").ticks(3).gate(0.5)'), [3, 3, 3, 3], 'ticks counts where a note has both');
+  }
+  {   // an arpeggio goes the way the code says (the word is a string of the code, an object that knows its place)
+    const order = way => compileClip(`const a = chord("C3:m").arp(6, "${way}").sound("bass");`, { ticks: 32, barTicks: 32, machines: new Set(['bass']), resolve }).steps.map(s => s.notes[0] - 48).join(' ');
+    assert.deepEqual(['up', 'down', 'updown'].map(order), ['0 3 7 0 3 7', '7 3 0 7 3 0', '0 3 7 3 0 3']);
+    assert.notEqual(order('random'), order('up'));
   }
   // Notes two chords share: each is let go before it starts again, or the new chord would lose it.
   const shared = { ...lane, placements: [{ puid: 'x', start: 0, length: 128 }], patterns: { x: { rows: Array(128).fill([]), code: 'const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>").sound("pad");' } } };

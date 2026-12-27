@@ -59,7 +59,7 @@ function curves(changes, track) {
 }
 
 // A value in a few characters: 1400, 63.5, 0.25.
-export const tidyValue = v => String(Math.abs(v) >= 100 ? Math.round(v) : Number(v.toPrecision(3)));
+export const tidyValue = v => String(Math.abs(v) >= 100 ? Math.round(v) : Math.abs(v) < 0.001 ? 0 : Number(v.toPrecision(3)));
 
 // A curve's corners as [at, height] (0 the least value, 1 the most) up to `ticks`: level until the next point, or straight to it where the
 // points are a tick apart (a wave is read every tick).

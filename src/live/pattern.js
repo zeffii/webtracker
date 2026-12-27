@@ -156,6 +156,8 @@ export class Pattern {
   // The notes of each chord one after the other, `steps` to a cycle: "up", "down", "updown", "random".
   arp(steps = 8, mode = 'up') {
     steps = num(steps, 'arp');
+    mode = String(mode);   // (a string in a clip's code is an object that knows its place)
+    if (!['up', 'down', 'updown', 'random'].includes(mode)) throw new Error(`arp goes "up", "down", "updown" or "random", not "${mode}"`);
     return new Pattern((b, e) => pure(true).fast(steps).query(b, e).flatMap(step => {
       const at = step.whole[0];
       const chordHaps = this.query(at, at + 1e-6).filter(h => h.value && Array.isArray(h.value.notes));
