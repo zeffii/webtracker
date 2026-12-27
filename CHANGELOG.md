@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 933 · 2026-12-27
+
+- **Sharps, as in the pattern editor.** "As code" always writes `#`, never flats, and the Strudel tutorial's examples do too. Flats can still be typed.
+
 ## 932 · 2026-12-27
 
 - **Chords of your own in the code lane.** `const dark = notes("c3 eb3 ab3 d4")` names a chord by its notes, and `chord("<dark lift C3:m9>")` plays it by that name beside the known ones, with its own colour and label in the timeline. `chord(dark)` works too, as do `.arp`, `.transpose` and the rest. A known chord can be part of one: `notes("f2 C3:m9")` puts a bass note under it. An unknown chord name now says how to make one. In the tutorial, under Chords.

@@ -8,11 +8,9 @@
 // Pure functions, no page: the web app and the native app (through native.js) show the result.
 import { LIBRARY, chordNotes } from './compile.js';
 import { Pattern } from './pattern.js';
-import { prefersFlats } from '../seq/chords.js';
 
 const blank = token => !token || /^\.+$/.test(token);
-const SHARPS = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
-const FLATS = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b'];
+const PITCHES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
 const CELL_NOTES = ['C-', 'C#', 'D-', 'D#', 'E-', 'F-', 'F#', 'G-', 'G#', 'A-', 'A#', 'B-'];
 const CHORD_TYPES = ['maj', 'm', '7', 'maj7', 'm7', '6', 'm6', 'sus2', 'sus4', '7sus4', 'dim', 'dim7', 'm7b5', 'aug', 'add9', 'm(add9)', '9', 'm9', 'maj9', '9sus4', '11', 'm11', 'maj11', '13', 'm13', 'maj13']
   .filter(type => /^\w+$/.test(type));   // (a step can hold no brackets)
@@ -181,10 +179,10 @@ function trackName(machine, taken) {
 }
 
 // The chord's name where one of the known types gives exactly these notes ("C3:m9"), or null.
-function chordName(notes, names) {
+function chordName(notes) {
   const root = notes[0];
   if (notes.length < 3 || root < 12) return null;
-  const at = `${names[root % 12][0].toUpperCase()}${names[root % 12].slice(1)}${Math.floor(root / 12) - 1}`;
+  const at = `${PITCHES[root % 12].toUpperCase()}${Math.floor(root / 12) - 1}`;
   for (const type of CHORD_TYPES) {
     try { if (sameList([...chordNotes(`${at}:${type}`)].sort((a, b) => a - b), notes)) return `${at}:${type}`; } catch { /* not a type it reads */ }
   }
@@ -207,10 +205,10 @@ function tracksOf(rows, columns, chosen) {
 }
 
 // The start of a track's code: which notes, on which machine.
-function writeNotes(track, names, total, barTicks) {
+function writeNotes(track, total, barTicks) {
   const { machine, notes } = track, ordinary = plainStep(machine);
-  const spelled = p => (p < 12 ? String(p) : `${names[p % 12]}${Math.floor(p / 12) - 1}`);
-  const chords = notes.map(n => chordName(n.pitches, names));
+  const spelled = p => (p < 12 ? String(p) : `${PITCHES[p % 12]}${Math.floor(p / 12) - 1}`);
+  const chords = notes.map(n => chordName(n.pitches));
   const sound = ordinary ? `.sound("${machine}")` : `.sound(pure(${JSON.stringify(machine)}))`;
   let call = 'note', after = sound;
   if (ordinary && notes.every(n => sameList(n.pitches, [DEFAULT_NOTE]))) { call = 's'; after = ''; notes.forEach(n => { n.text = machine; }); }
@@ -256,7 +254,6 @@ export function codeFromPattern({ rows: cells, columns, chosen = null, barTicks 
   const pick = kinds => all.filter(ci => wanted.has(ci) && kinds.includes(columns[ci].kind));
   const tracks = tracksOf(rows, columns, pick(['note', 'trig']));
   const params = pick(['param']).map(ci => ({ column: columns[ci], values: columnValues(rows, columns[ci], ci) })).filter(p => p.values.length);
-  const names = prefersFlats(tracks.flatMap(t => t.notes.flatMap(n => n.pitches))) ? FLATS : SHARPS;
   const used = pick(['cmd']).some(ci => rows.some(r => !blank(r[ci])));
   if (used) remarks.push('Cmd values are left out: code sets parameters by name.');
   if (!tracks.length) {   // only parameters: the calls to add to a track
@@ -266,7 +263,7 @@ export function codeFromPattern({ rows: cells, columns, chosen = null, barTicks 
   if (tracks.some(t => t.rings)) remarks.push('The last note stops at the end of the pattern; in the grid it rings on until the next one.');
   const taken = new Set();
   const lines = tracks.map(track => {
-    const parts = [writeNotes(track, names, total, barTicks)];
+    const parts = [writeNotes(track, total, barTicks)];
     const level = valueArgument(track.notes.map(n => ({ at: n.at, value: n.vel })), total, barTicks);
     if (level !== '1') parts.push(`.velocity(${level})`);
     return { track, parts };

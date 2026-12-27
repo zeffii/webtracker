@@ -41,33 +41,33 @@ In a tracker a row always lasts the same time. Here every step you add makes the
 
 ::show 1 | s("hat*2 ~") | `*` repeats a step in its own space.::
 ::show 1 | s("hat!2 ~") | `!` repeats it and takes more space.::
-::show 4 | note("<c2 ab1 eb2 bb1>") | `< >` plays one item per bar, in turn.::
-::show 4 | note("c2 ~ <eb2 g2> ~") | On one step, only that step changes from bar to bar.::
-::show 4 | note("<c2!3 ab1>") | Three bars of one, then a bar of the other.::
+::show 4 | note("<c2 g#1 d#2 a#1>") | `< >` plays one item per bar, in turn.::
+::show 4 | note("c2 ~ <d#2 g2> ~") | On one step, only that step changes from bar to bar.::
+::show 4 | note("<c2!3 g#1>") | Three bars of one, then a bar of the other.::
 
 ## Notes
 
 ```1
-const bass = note("c2 ~ ~ c2 ~ ~ eb2 ~").sound("bass");
+const bass = note("c2 ~ ~ c2 ~ ~ d#2 ~").sound("bass");
 ```
 
 `.sound("...")` says which machine plays. Higher notes sit higher in the picture. `c2` is the pattern editor's `C-2`; sharps are `#` and flats are `b`.
 
-::show 1 | note("c2 eb2 g2 eb2") | As written.::
-::show 1 | note("c2 eb2 g2 eb2").transpose("0 0 0 12") | The last step an octave up.::
+::show 1 | note("c2 d#2 g2 d#2") | As written.::
+::show 1 | note("c2 d#2 g2 d#2").transpose("0 0 0 12") | The last step an octave up.::
 
 ## Chords
 
 Each chord has its own colour, and keeps it everywhere in the clip.
 
 ```4
-const pad = chord("<C3:m9 Ab2:maj7 C3:m9 Bb2:7>").sound("pad");
+const pad = chord("<C3:m9 G#2:maj7 C3:m9 A#2:7>").sound("pad");
 ```
 
 Root, octave, colon, type. The first and third bars are the same chord, so they are the same colour. The lines inside a block are its notes.
 
 ```2
-const arp = chord("<C3:m9 Ab2:maj7>").arp(16, "updown")
+const arp = chord("<C3:m9 G#2:maj7>").arp(16, "updown")
   .sound("arp").gate(0.6);
 ```
 
@@ -81,8 +81,8 @@ const arp = chord("<C3:m9 Ab2:maj7>").arp(16, "updown")
 ### Chords of your own
 
 ```4
-const dark = notes("c3 eb3 ab3 d4");
-const lift = notes("bb2 f3 g3 c4");
+const dark = notes("c3 d#3 g#3 d4");
+const lift = notes("a#2 f3 g3 c4");
 
 const pad = chord("<dark lift dark C3:m9>").sound("pad");
 ```
@@ -90,8 +90,8 @@ const pad = chord("<dark lift dark C3:m9>").sound("pad");
 Name the notes with `notes`, then use the name like any other chord. It gets a colour and a label too.
 
 ```2
-const dark = notes("c3 eb3 ab3 d4");
-const lift = notes("bb2 f3 g3 c4");
+const dark = notes("c3 d#3 g#3 d4");
+const lift = notes("a#2 f3 g3 c4");
 
 const arp = chord("<dark lift>").arp(16, "updown")
   .sound("arp").gate(0.6);
@@ -103,7 +103,7 @@ const arp = chord("<dark lift>").arp(16, "updown")
 ## How long a note is held
 
 ```4
-const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>")
+const pad = chord("<C3:m9 G#2:maj7 D#3:maj7 A#2:7>")
   .sound("pad").ticks("<8 24 16 32>");
 ```
 
@@ -174,7 +174,7 @@ Bars are counted from 0. Chance is fixed: a clip drops the same hits every time 
 
 ```4
 const gallop = "c2 ~ c2 c2";
-const push   = "c2 ~ ~ eb2";
+const push   = "c2 ~ ~ d#2";
 const rest   = "~";
 
 const bass = note(cat(gallop, gallop, push, rest)).sound("bass");
@@ -184,7 +184,7 @@ Name a rhythm once, then say what order the names go in. The names are only text
 
 ```2
 const gallop = "c2 ~ c2 c2";
-const push   = "c2 ~ ~ eb2";
+const push   = "c2 ~ ~ d#2";
 
 const bass = note(cat(seq(gallop, push), gallop)).sound("bass");
 ```
@@ -201,14 +201,14 @@ A phrase that has its own settings starts with `_`, so that it doesn't play by i
 ## Same rhythm, moving notes
 
 ```8
-const riff = "c2 ~ ~ c2 ~ ~ eb2 ~";
+const riff = "c2 ~ ~ c2 ~ ~ d#2 ~";
 const bass = note(riff).sound("bass").gate(0.5);
 ```
 
 The riff alone, for eight bars. Now the same rhythm, with the notes and the filter moving over it:
 
 ```8
-const riff = "c2 ~ ~ c2 ~ ~ eb2 ~";
+const riff = "c2 ~ ~ c2 ~ ~ d#2 ~";
 const bass = note(riff).sound("bass").gate(0.5)
   .transpose("<0 0 3 0 0 -2 0 5>")
   .cutoff(rand.range(300, 1200));
@@ -228,8 +228,8 @@ Right-click a cell in the pattern editor and pick **As code** to get your own pa
 **1. Three phrases: walk, rest, and a walk that leans.**
 
 ```4
-const walk = "c2 ~ ~ c2 ~ ~ eb2 ~";
-const lean = "c2 ~ ~ c2 ~ ~ ~ bb1";
+const walk = "c2 ~ ~ c2 ~ ~ d#2 ~";
+const lean = "c2 ~ ~ c2 ~ ~ ~ a#1";
 const rest = "~";
 
 const kick = s("kick*4").gain(0.9);
@@ -241,8 +241,8 @@ const bass = note(cat(walk, rest, walk, lean))
 **2. Swap one piece.** Only the third bar changes, and only its last note:
 
 ```4
-const walk = "c2 ~ ~ c2 ~ ~ eb2 ~";
-const lean = "c2 ~ ~ c2 ~ ~ ~ bb1";
+const walk = "c2 ~ ~ c2 ~ ~ d#2 ~";
+const lean = "c2 ~ ~ c2 ~ ~ ~ a#1";
 const rest = "~";
 
 const bass = note(cat(walk, rest, lean, lean))
@@ -252,8 +252,8 @@ const bass = note(cat(walk, rest, lean, lean))
 **3. Add hats, a chord every four bars, and one slow filter move:**
 
 ```8
-const walk = "c2 ~ ~ c2 ~ ~ eb2 ~";
-const lean = "c2 ~ ~ c2 ~ ~ ~ bb1";
+const walk = "c2 ~ ~ c2 ~ ~ d#2 ~";
+const lean = "c2 ~ ~ c2 ~ ~ ~ a#1";
 const rest = "~";
 const off  = "~ hat ~ hat";
 const pick = "~ hat ~ [hat hat]";
@@ -287,10 +287,10 @@ This one fits the `groove` clip, which is eight bars long.
 ::show 1 | s("kick*4, [~ hat]*4") | Both at once::
 ::show 2 | s(cat("kick*4", "kick ~")) | One phrase per bar::
 ::show 1 | s(seq("kick*4", "kick ~")) | Both in one bar::
-::show 2 | note("c2 eb2 g2 ~") | As written::
-::show 2 | note("c2 eb2 g2 ~").fast(2) | Twice as fast::
-::show 2 | note("c2 eb2 g2 ~").slow(2) | Half as fast::
-::show 2 | note("c2 eb2 g2 ~").rev() | Backwards::
+::show 2 | note("c2 d#2 g2 ~") | As written::
+::show 2 | note("c2 d#2 g2 ~").fast(2) | Twice as fast::
+::show 2 | note("c2 d#2 g2 ~").slow(2) | Half as fast::
+::show 2 | note("c2 d#2 g2 ~").rev() | Backwards::
 ::show 1 | note("c2 c2").gate(0.5) | Held for part of the step::
 ::show 1 | note("c2 c2").ticks(8) | Held for 8 ticks::
 ::show 1 | s("hat*8").velocity("[0.2 1]*4") | Note loudness (`.gain` is the whole track's)::
@@ -307,7 +307,7 @@ These make no sound, so there is nothing to draw.
 | `plays no machine` | A `note` or `chord` line has no `.sound("...")`. |
 | `a ] is missing` | A bracket was opened and not closed. |
 | `no node of "kick" has a parameter "cutoff"` | That machine has no such control. |
-| `.fast is not a function` | A bare string has no functions. Wrap it: `mini("c2 eb2").fast(2)`. |
+| `.fast is not a function` | A bare string has no functions. Wrap it: `mini("c2 d#2").fast(2)`. |
 | `far too many steps` | A `*` or `.fast()` is much too high. |
 | No error and no sound | The line needs a `const name =` in front, or its name starts with `_`. |
 
@@ -325,4 +325,4 @@ One rhythm is spelled differently on strudel.cc. There, `(3,8)` gives this, whic
 | Tempo | The song's BPM | `setcpm(127/4)` for 127 BPM |
 | Stop | F8 | Ctrl+. |
 | Note length | `.ticks(8)` or `.gate(0.25)` | `.clip(0.25)` |
-| A chord by its notes | `const dark = notes("c3 eb3 ab3")` | `const dark = "[c3,eb3,ab3]"`, played with `note(dark)` |
+| A chord by its notes | `const dark = notes("c3 d#3 g#3")` | `const dark = "[c3,d#3,g#3]"`, played with `note(dark)` |

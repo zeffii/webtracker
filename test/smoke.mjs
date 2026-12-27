@@ -12991,7 +12991,7 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   const beat = put(32, 2, [0, 8, 16, 24].map(t => [t, 0, 'C-4']));
   assert.equal(code(beat, voices(1, 'kick')), 'const kick = s("kick*4");');
   assert.equal(code(put(8, 2, [[0, 0, 'C-4']]), voices(1, 'kick')), 'const kick = s("kick*4");', 'a pattern of a beat is repeated to fill the bar');
-  assert.equal(code(put(64, 6, [['C-3', 0, 0], ['D#3', 0, 2], ['G-3', 0, 4], ['G#2', 32, 0], ['C-3', 32, 2], ['D#3', 32, 4]].map(([n, t, c]) => [t, c, n])), voices(3)), 'const bass = chord("<C3:m Ab2:maj>").sound("bass");', 'columns with one rhythm are chords, by name');
+  assert.equal(code(put(64, 6, [['C-3', 0, 0], ['D#3', 0, 2], ['G-3', 0, 4], ['G#2', 32, 0], ['C-3', 32, 2], ['D#3', 32, 4]].map(([n, t, c]) => [t, c, n])), voices(3)), 'const bass = chord("<C3:m G#2:maj>").sound("bass");', 'columns with one rhythm are chords, by name');
   assert.equal(code(put(64, 2, [[0, 0, 'C-2'], [48, 0, '===']]), voices(1)), 'const bass = note("c2@3 ~").slow(2).sound("bass");', 'a note over a bar line');
   const swept = [...Array(32).keys()].map(t => [t, 2, hex2(100 + 3 * t)]);
   assert.match(code(put(32, 3, [[0, 0, 'C-2'], ...swept]), [...voices(1), cutoff]), /\.cutoff\(mini\(".*"\)\.held\(\)\)/, 'a parameter that moves under a note is followed');

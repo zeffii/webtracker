@@ -18,7 +18,7 @@ export function chordNotes(token) {
   return chordMidi(s, { octave: 3 });
 }
 
-// A chord of one's own: const dark = notes("c3 eb3 ab3 d4"). It is played by its name, chord("<dark C3:m9>"), or as itself, chord(dark).
+// A chord of one's own: const dark = notes("c3 d#3 g#3 d4"). It is played by its name, chord("<dark C3:m9>"), or as itself, chord(dark).
 export class OwnChord {
   constructor(notes, name) { this.notes = notes; this.name = name; }   // name: the notes as written, until evaluate() knows the const it is in
 }
@@ -26,7 +26,7 @@ export class OwnChord {
 // The notes of a chord of one's own: a list of them, or text with spaces or commas between. A chord's name stands for all its notes ("f1 C3:m9").
 function ownChord(...given) {
   const words = given.flat().flatMap(part => String(part).replace(/[[\],]/g, ' ').trim().split(/\s+/)).filter(Boolean);
-  if (!words.length) throw new Error('notes needs the notes of the chord: notes("c3 eb3 g3")');
+  if (!words.length) throw new Error('notes needs the notes of the chord: notes("c3 d#3 g3")');
   const all = words.flatMap(word => (word.includes(':') ? chordNotes(word) : [P.toNote(word)]));
   return new OwnChord([...new Set(all)].sort((a, b) => a - b), words.join(' '));
 }
@@ -37,7 +37,7 @@ const chordPattern = own => pat => P.asPattern(pat).fmap(v => {
   if (made) return { notes: made.notes, chord: made.name };   // (its name goes along, for the timeline)
   let notes;
   try { notes = chordNotes(v); } catch (err) {
-    throw new Error(`${err.message}. A chord is a name such as C3:m9, or one of your own: const ${/^[A-Za-z_]\w*$/.test(String(v)) ? v : 'dark'} = notes("c3 eb3 g3")`);
+    throw new Error(`${err.message}. A chord is a name such as C3:m9, or one of your own: const ${/^[A-Za-z_]\w*$/.test(String(v)) ? v : 'dark'} = notes("c3 d#3 g3")`);
   }
   return { notes, chord: String(v) };
 });
