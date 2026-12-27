@@ -109,7 +109,7 @@ export function evaluate(code) {
 // What a clip plays over `ticks` ticks from its start (one cycle is `barTicks` ticks): notes, their ends, parameter changes.
 // `resolve(machine, name)` gives { slot, min, max } for a parameter ("cutoff" or "filt1.cutoff") of a machine, or throws;
 // `machines` is the set of machine ids there are. Returns { events, steps, problems } with events sorted by time:
-//   { at, type: 'on' | 'off' | 'param', machine, note, vel, track, slot, value }
+//   { at, type: 'on' | 'off' | 'param', machine, note, vel, track, slot, value, name } (`name`: the parameter's, as the code has it)
 // and steps (for the editor): { track, at, end, locs } with `at` and `end` in ticks, and for a step that plays also
 // { machine, notes, off, vel, chord } (`off`: when it is let go; `chord`: its name as written).
 export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit = 50000 }) {
@@ -135,8 +135,8 @@ export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit =
         let target;
         try { target = resolve(machine, name); } catch (err) { problem(track, err.message); continue; }
         const sig = v[`~${key}`];
-        if (sig) signals.set(`${machine}\u0000${name}`, { target, sig, spans: [...(signals.get(`${machine}\u0000${name}`)?.spans ?? []), [at, end]] });
-        events.push({ at, type: 'param', machine, slot: target.slot, value: clamp(Number(value), target.min, target.max), track: t });
+        if (sig) signals.set(`${machine}\u0000${name}`, { target, sig, name, spans: [...(signals.get(`${machine}\u0000${name}`)?.spans ?? []), [at, end]] });
+        events.push({ at, type: 'param', machine, slot: target.slot, value: clamp(Number(value), target.min, target.max), track: t, name });
       }
       const notes = Array.isArray(v.notes) ? v.notes : [v.note ?? 60];
       const vel = Math.max(0, Math.min(1, (v.velocity ?? 1) * (v.gain ?? 1)));
@@ -151,10 +151,10 @@ export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit =
       }
       if (events.length > limit) { problem(track, `more than ${limit} events in one clip: make it shorter or simpler`); break; }
     }
-    for (const { target, sig, spans } of signals.values()) {   // a signal moves its parameter every tick while the track's events sound
+    for (const { target, sig, name, spans } of signals.values()) {   // a signal moves its parameter every tick while the track's events sound
       for (const [a, b] of spans) for (let k = Math.ceil(a + 1e-6); k < Math.min(b, ticks); k++) {
         const x = sig.valueAt(k / barTicks);
-        if (x !== undefined) events.push({ at: k, type: 'param', slot: target.slot, value: clamp(Number(x), target.min, target.max), track: t });
+        if (x !== undefined) events.push({ at: k, type: 'param', slot: target.slot, value: clamp(Number(x), target.min, target.max), track: t, name });
       }
     }
   });

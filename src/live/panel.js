@@ -1,6 +1,7 @@
 // The code lane editor: beside the pattern grid while the caret is in a code lane, showing the clip under the caret. The code is
 // coloured by track, and while the song plays the steps sounding now are lit. Ctrl+Enter applies the code (the lane plays it
 // from then on) and the caret stays in it, Tab or Esc goes back to the grid; a mistake keeps the last code that worked playing, and its line is marked.
+// The timeline under the code follows the text as it is typed (the draft), before any of it is applied.
 import { highlightLive } from './highlight.js';
 import { createTimelineView } from './timelineview.js';
 
@@ -31,7 +32,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   timeButton.addEventListener('mousedown', e => e.preventDefault());   // (the caret stays where it is)
   timeButton.addEventListener('click', () => config.set('codeTimeline', !config.get('codeTimeline')));
   function showTimeline() {
-    const on = config.get('codeTimeline'), good = result?.error ? (ctx?.clip?.lastGood !== undefined ? compile(ctx.clip.lastGood, ctx.clip) : null) : result;
+    const on = config.get('codeTimeline'), good = shownResult();
     timeButton.classList.toggle('on', on);
     const height = on && ctx?.clip && good ? time.set(good, { ticks: ctx.clip.rows?.length ?? ctx.clip.length, ...bar(), room: Math.max(80, host.clientHeight * 0.4) }) : 0;
     time.el.hidden = !height;
@@ -63,10 +64,34 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
 
   let ctx = null, result = null, litKey = '', raf = 0;
 
+  // The draft: the text while it differs from the applied code, compiled a moment after each change only to be drawn. While it cannot be
+  // read (a bracket still open) the last draft that could stays, and what is wrong is said when the typing pauses.
+  const DRAFT_MS = 80, SAY_MS = 700;
+  let draft = null, draftSays = '', draftTimer = 0, sayTimer = 0;
+  function dropDraft() { clearTimeout(draftTimer); clearTimeout(sayTimer); draft = null; draftSays = ''; }
+  function readDraft() {
+    clearTimeout(draftTimer); clearTimeout(sayTimer);
+    draftSays = '';
+    if (clean()) { dropDraft(); showTimeline(); return; }
+    draftTimer = setTimeout(() => {
+      if (!ctx?.clip || clean()) return;
+      const made = compile(ta.value, ctx.clip);
+      if (!made.error) { draft = made; showTimeline(); paint(); }
+      const wrong = made.error ? `${made.error.line ? `line ${made.error.line}: ` : ''}${made.error.message}` : made.problems.map(p => `${p.track}: ${p.message}`).join(' · ');
+      if (wrong) sayTimer = setTimeout(() => { draftSays = wrong; report(); }, SAY_MS);
+    }, DRAFT_MS);
+  }
+  // What the timeline and the colours show: the draft, or else the code that plays.
+  function shownResult() {
+    if (draft && !clean()) return draft;
+    if (!result?.error) return result;
+    return ctx?.clip?.lastGood !== undefined ? compile(ctx.clip.lastGood, ctx.clip) : null;
+  }
+
   const applied = () => (ctx?.clip ? ctx.clip.code ?? '' : '');
   const clean = () => ctx?.clip && ta.value === applied();
   function paint(active = []) {
-    const tracks = clean() ? (result?.error && ctx.clip.lastGood !== undefined ? compile(ctx.clip.lastGood, ctx.clip).tracks : result?.tracks ?? []) : [];
+    const tracks = ctx?.clip ? shownResult()?.tracks ?? [] : [];
     hl.innerHTML = highlightLive(ta.value, { tracks, active: clean() ? active : [], errorLine: clean() ? result?.error?.line ?? null : null });
     hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
   }
@@ -74,6 +99,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     if (!ctx?.clip) { state.textContent = ''; msg.textContent = ''; return; }
     state.textContent = clean() ? '' : 'edited · Ctrl+Enter applies';
     state.classList.toggle('lv-dirty', !clean());
+    if (!clean()) { msg.textContent = draftSays; msg.classList.remove('lv-bad'); return; }   // (dim: nothing is wrong with what plays)
     if (result?.error) msg.textContent = `${result.error.line ? `line ${result.error.line}: ` : ''}${result.error.message}${ctx.clip.lastGood !== undefined ? ' (the last code that worked keeps playing)' : ''}`;
     else if (result?.problems?.length) msg.textContent = result.problems.map(p => `${p.track}: ${p.message}`).join(' · ');
     else msg.textContent = result ? `${result.tracks.length} track${result.tracks.length === 1 ? '' : 's'}` : '';
@@ -101,13 +127,13 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     }
     ta.disabled = false;
     title.textContent = `${ctx.lane.id} · ${ctx.clip.name}`;
-    if (!same || document.activeElement !== ta) ta.value = applied();
+    if (!same || document.activeElement !== ta) { ta.value = applied(); dropDraft(); }
     recompile();
     report();
     paint();
     loop();
   }
-  function hide() { ctx = null; root.hidden = true; cancelAnimationFrame(raf); raf = 0; }
+  function hide() { dropDraft(); ctx = null; root.hidden = true; cancelAnimationFrame(raf); raf = 0; }
 
   // While playing: the steps sounding now in the clip shown, lit.
   function loop() {
@@ -132,6 +158,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   function take() {
     if (!ctx?.clip) return;
     apply(ctx.lane, ctx.puid, ta.value);
+    dropDraft();
     recompile();
     if (!result.error) ctx.clip.lastGood = ta.value;
     report();
@@ -139,7 +166,11 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     paint();
   }
 
-  ta.addEventListener('input', () => { report(); paint(); });
+  ta.addEventListener('input', () => { readDraft(); report(); paint(); });
+  // the step under the caret is marked in the timeline
+  const showCaret = () => time.caret(document.activeElement === ta ? ta.selectionStart : null);
+  for (const event of ['input', 'keyup', 'mouseup', 'focus', 'blur']) ta.addEventListener(event, showCaret);
+  document.addEventListener('selectionchange', () => { if (document.activeElement === ta) showCaret(); });
   ta.addEventListener('scroll', () => { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; });
   ta.addEventListener('keydown', e => {
     if (!/^F\d+$/.test(e.key)) e.stopPropagation();   // the keys belong to the code while it is being edited (F5 to F8 still play and stop)

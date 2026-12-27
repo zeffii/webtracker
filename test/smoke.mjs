@@ -3,7 +3,7 @@ import { parseChordList } from '../src/nodeseq/nodes.js';
 import * as LP from '../src/live/pattern.js';
 import { compileClip, tagStrings } from '../src/live/compile.js';
 import { livePayload, paramResolver } from '../src/live/lanes.js';
-import { timeline, describe } from '../src/live/timeline.js';
+import { timeline, describe, curveLine, describeCurve } from '../src/live/timeline.js';
 import { highlightLive } from '../src/live/highlight.js';
 import { codeFromPattern } from '../src/live/frompattern.js';
 import assert from 'node:assert/strict';
@@ -13138,6 +13138,20 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.ok(rows[0].blocks[0].colour !== rows[0].blocks[1].colour && rows[1].blocks[0].colour === rows[0].blocks[0].colour && rows[1].blocks[4].colour === rows[0].blocks[1].colour, 'each chord has its own colour, also in an arpeggio');
     assert.ok(rows[4].muted && !rows[4].blocks.length, 'a muted track is an empty row');
     assert.equal(describe(rows[0], rows[0].blocks[1], { barTicks: 32, beatTicks: 8 }), 'pad  Ab2:maj7  G#2 C-3 D#3 G-3   bar 1, beat 1   2 beats long');
+  }
+  {   // a parameter that moves is a curve under its track's notes; one that stays put is not; and a block knows where it was written
+    const text = 'const bass = note("c2 ~ eb2 ~").sound("bass").cutoff("<400 900>").res(3);\nconst sweep = note("c2").sound("bass").cutoff(saw.range(100, 200));';
+    const { rows } = timeline(compileClip(text, { ticks: 64, barTicks: 32, machines: new Set(['bass']), resolve: (m, n) => ({ slot: n === 'cutoff' ? 1 : 2, min: 0, max: 20000 }) }));
+    assert.deepEqual(rows.map(r => r.label), ['bass', 'cutoff', 'sweep', 'cutoff']);
+    assert.deepEqual([rows[1].points, rows[1].lo, rows[1].hi], [[[0, 400], [32, 900]], 400, 900]);
+    assert.deepEqual(curveLine(rows[1], 64), [[0, 0], [32, 0], [32, 1], [64, 1]], 'a value holds until the next');
+    assert.ok(rows[3].points.length > 60, 'a wave is followed tick by tick');
+    assert.equal(describeCurve(rows[1], 41, { barTicks: 32, beatTicks: 8 }), 'cutoff  900   bar 1, beat 2');
+    assert.ok(rows[0].blocks[1].locs.some(([a, b]) => text.slice(a, b) === 'eb2'));
+  }
+  for (const slip of ['s("bass*99999999")', 's("bass(3,99999999)")', 's("bass!99999999")', 's("bass").fast(1e9)']) {   // a slip of the keyboard is a message, at once
+    const made = compileClip(`const a = ${slip};`, { ticks: 64, barTicks: 32, machines: new Set(['bass']), resolve });
+    assert.ok(made.error || made.problems.length, slip);
   }
   // Notes two chords share: each is let go before it starts again, or the new chord would lose it.
   const shared = { ...lane, placements: [{ puid: 'x', start: 0, length: 128 }], patterns: { x: { rows: Array(128).fill([]), code: 'const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>").sound("pad");' } } };

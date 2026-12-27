@@ -21,8 +21,12 @@ export class Hap {
   withSpan(f) { return new Hap(this.whole && f(this.whole), f(this.part), this.value, this.locs); }
 }
 
+// Limits, so a slip of the keyboard (kick*99999) is a message and not a program that hangs.
+const MOST_CYCLES = 60000, MOST_STEPS = 1024;
+
 // Splits a span at the cycle boundaries, so each piece lies in one cycle.
 function cycleSpans(b, e) {
+  if (e - b > MOST_CYCLES) throw new Error('far too many steps: a * or .fast() is too high');
   const out = [];
   for (let c = floor(b); c < e - EPS; c++) out.push([Math.max(b, c), Math.min(e, c + 1)]);
   return out;
@@ -333,13 +337,14 @@ export function mini(source) {
       if (c === '*') { i++; p = p.fast(number()); }
       else if (c === '/') { i++; p = p.slow(number()); }
       else if (c === '@') { i++; w = number(); }
-      else if (c === '!') { i++; times = /[\d]/.test(text[i] ?? '') ? number() : 2; }
+      else if (c === '!') { i++; times = /[\d]/.test(text[i] ?? '') ? number() : 2; if (times > MOST_STEPS) fail(`!${times} is too many (${MOST_STEPS} at most)`); }
       else if (c === '?') { i++; p = p.degradeBy(/[\d.]/.test(text[i] ?? '') ? number() : 0.5); }
       else if (c === '(') {
         i++; ws(); const k = number(); ws(); if (text[i] !== ',') fail('(k,n) needs a comma'); i++; ws(); const n = number(); ws();
         let r = 0;
         if (text[i] === ',') { i++; ws(); r = number(); ws(); }
         if (text[i] !== ')') fail('a ) is missing'); i++;
+        if (n > MOST_STEPS) fail(`${n} steps are too many (${MOST_STEPS} at most)`);
         p = euclid(p, k, n, r);
       } else break;
     }

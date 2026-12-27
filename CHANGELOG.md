@@ -2,6 +2,13 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 922 · 2026-12-27
+
+- Code lane editor: **the timeline follows the code as you type**, before Ctrl+Enter applies it; what you hear only changes when you apply. While a line can't be read yet (a bracket still open) the last picture stays, and what is wrong is said when you pause.
+- **The notes made by the step under the text caret are outlined** in the timeline. On a parameter's value, the notes that read it.
+- **Parameters that move have a curve** under their track's notes, with the range they move in; pointing at it gives the value there.
+- A slip such as `kick*99999` is a message now (it could hang the page).
+
 ## 921 · 2026-12-27
 
 - Fixed: **Tilt** of the pad synth and the spread oscillator did about a tenth of what it says. It is now the full -12 to +12 dB per octave, so a song that uses it sounds darker or brighter than before: divide its value by 11 to have the old sound back. The djembe demos (2 to 7b) have that done and sound the same.
