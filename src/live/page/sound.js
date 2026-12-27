@@ -14,7 +14,7 @@ let clip = null;                    // what plays: { code, ticks }
 
 async function start() {
   const engine = new Engine();
-  const [text] = await Promise.all([fetch(SONG).then(r => { if (!r.ok) throw new Error(`the demo song: ${r.status}`); return r.text(); }), engine.start()]);
+  const [text] = await Promise.all([fetch(SONG, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(`the demo song: ${r.status}`); return r.text(); }), engine.start()]);
   const project = parseProject(text);
   ensureMaster(project);
   engine.liveOf = id => (id === band?.codeLane.id && clip ? payload() : null);

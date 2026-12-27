@@ -115,7 +115,7 @@
       "params": {
        "wave": 0,
        "reset": 1,
-       "tune": -12,
+       "tune": -24,
         "phase": 0.25
       },
       "x": 210,

@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 929 · 2026-12-27
+
+- **codelane2**: the kick another octave lower (it settles at 65 Hz). The Strudel page always fetches the song's latest version.
+
 ## 928 · 2026-12-27
 
 - Demo **codelane2**: codelane1 with its kick an octave lower. The Strudel tutorial and its page use it.
