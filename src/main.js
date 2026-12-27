@@ -381,6 +381,15 @@ const songPresets = {
   // who a new preset can be for, from the pattern popup: the instrument, and each node whose panel shows its preset row
   scopes: id => [null, ...(project?.instruments[id]?.graph.nodes ?? []).filter(n => NODE_TYPES[n.type] && !NODE_TYPES[n.type].master && presets.presetRowShown(n, NODE_TYPES[n.type])).map(n => n.id)],
 };
+// The windows to read in (tutorial, machine help, a pattern as code) share a text size: Ctrl+wheel over one, or the Config tab.
+const showHelpSize = () => document.documentElement.style.setProperty('--help-font', `${config.get('helpFontSize')}px`);
+config.onChange(k => { if (k === 'helpFontSize') showHelpSize(); });
+showHelpSize();
+document.addEventListener('wheel', e => {
+  if (!e.ctrlKey || !e.target.closest?.('.fw, .mh')) return;
+  e.preventDefault();   // (the browser does not zoom the page as well)
+  config.set('helpFontSize', Math.max(8, Math.min(40, config.get('helpFontSize') + (e.deltaY < 0 ? 1 : -1))));
+}, { passive: false });
 const help = createMachineHelp({ onInsert: (id, row) => view.typeCommand(id, row?.value ?? null) });
 const toggleHelp = () => { if (project) help.toggle(project.lanes[view.lane]); };
 const view = createTrackerView({

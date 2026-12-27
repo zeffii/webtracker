@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 924 · 2026-12-27
+
+- Bigger text in the tutorial, the machine help and a pattern as code. Ctrl+wheel over any of them changes it for all three; it is remembered, and is also in Config.
+
 ## 923 · 2026-12-27
 
 - Tutorial: new parts on watching the timeline, how long a chord is held, named phrases, and keeping a rhythm while its notes move. It starts with the three things you need first.

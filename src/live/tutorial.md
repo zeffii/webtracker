@@ -1,6 +1,6 @@
 # Strudel in Wax
 
-Strudel is a way to write rhythm as short strings of text. Wax's code lanes speak a small version of it. Click an example to copy it, then paste it into a clip.
+Strudel is a way to write rhythm as short strings of text. Wax's code lanes speak a small version of it. Click an example to copy it, then paste it into a clip. Ctrl+wheel makes this text bigger or smaller.
 
 You can get a long way with three things, and learn the rest when you need it:
 
