@@ -13153,6 +13153,12 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     const made = compileClip(`const a = ${slip};`, { ticks: 64, barTicks: 32, machines: new Set(['bass']), resolve });
     assert.ok(made.error || made.problems.length, slip);
   }
+  {   // .ticks holds a note for so many ticks, however long its step; .gate for a part of the step
+    const held = text => compileClip(`const a = ${text};`, { ticks: 128, barTicks: 32, machines: new Set(['bass']), resolve }).steps.map(s => s.off - s.at);
+    assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").ticks("<8 24 16 32>")'), [8, 24, 16, 32]);
+    assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").gate("<0.25 0.75 0.5 1>")'), [8, 24, 16, 32]);
+    assert.deepEqual(held('note("c2*4").slow(4).sound("bass").ticks(3).gate(0.5)'), [3, 3, 3, 3], 'ticks counts where a note has both');
+  }
   // Notes two chords share: each is let go before it starts again, or the new chord would lose it.
   const shared = { ...lane, placements: [{ puid: 'x', start: 0, length: 128 }], patterns: { x: { rows: Array(128).fill([]), code: 'const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>").sound("pad");' } } };
   const sharedPay = livePayload(shared, { songLength: 128, barTicks: 32, instruments: { ...instruments, pad: { graph: { nodes: [] } } }, resolve: paramResolver(instruments, new Map(), []) });

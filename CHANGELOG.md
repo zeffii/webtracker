@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 925 · 2026-12-27
+
+- Pattern language: `.ticks("<8 24 16 32>")` holds each note or chord for that many ticks, however long its step is. `.gate` still takes a part of the step. It is in the tutorial.
+
 ## 924 · 2026-12-27
 
 - Bigger text in the tutorial, the machine help and a pattern as code. Ctrl+wheel over any of them changes it for all three; it is remembered, and is also in Config.

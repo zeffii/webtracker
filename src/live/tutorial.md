@@ -105,19 +105,21 @@ const arp = chord("<C3:m9 Ab2:maj7>").arp(16, "updown")
 
 ## How long a chord is held
 
-A chord lasts its whole step unless you say otherwise. `.gate` takes a part of the step, and it can be different for each chord. With a bar of 32 ticks (4 beats of 8), these are held for 8, 24, 16 and 32 ticks:
+A chord lasts its whole step unless you say otherwise. `.ticks` says how long it is held in the tracker's own ticks, and it can be different for each chord. A bar is 32 ticks here (4 beats of 8):
+
+```
+const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>")
+  .sound("pad").ticks("<8 24 16 32>");
+```
+
+`.gate` says the same as a part of the step, so this sounds just like the one above:
 
 ```
 const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>")
   .sound("pad").gate("<0.25 0.75 0.5 1>");
 ```
 
-To count in ticks, write the chord and the gap after it so that they add up to the bar. Here the first is held for 8 ticks and the second for 20:
-
-```
-const pad = chord("<[C3:m9@8 ~@24] [Ab2:maj7@20 ~@12]>")
-  .sound("pad");
-```
+They differ when the steps get shorter: `.gate(0.5)` stays half of each step, and `.ticks(8)` stays 8 ticks. When a note has both, `.ticks` counts.
 
 The machine's own release still rings after that. Turn its `rel` down for a clean gap.
 
@@ -303,6 +305,7 @@ The site, strudel.cc, has built-in sounds and many more functions. Most short st
 | Sounds | The machines in your song | Samples such as `bd`, `sd`, `hh` |
 | Tempo | The song's BPM | `setcpm(127/4)` for 127 BPM |
 | Stop | F8 | Ctrl+. |
+| Hold a note for 8 ticks | `.ticks(8)` | No ticks; `.clip(0.25)` holds a quarter of the step |
 | Hold a note over the next step | `c2@2` | `c2@2` or `c2 _` |
 | The usual 3-over-8 rhythm | `(3,8,5)` | `(3,8)` |
 
@@ -329,6 +332,7 @@ The last row is a quirk: Wax spreads the hits just as evenly but starts from a d
 | `.every(4, fast(2))` | Change the first bar of every four |
 | `.during("4-12")` | Only from bar 4 up to bar 12 |
 | `.gain`, `.velocity`, `.gate` | Track level, note loudness, note length (1 is the whole step) |
+| `.ticks(8)` | Held for 8 ticks, whatever the step |
 | `.sometimesBy(0.2, f)` | Change about one note in five |
 | `const _name` | A track that doesn't play by itself |
 | `.transpose(12)` | Up 12 semitones |
