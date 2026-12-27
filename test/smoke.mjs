@@ -5,6 +5,7 @@ import { compileClip, tagStrings } from '../src/live/compile.js';
 import { livePayload, paramResolver } from '../src/live/lanes.js';
 import { timeline, describe } from '../src/live/timeline.js';
 import { highlightLive } from '../src/live/highlight.js';
+import { codeFromPattern } from '../src/live/frompattern.js';
 import assert from 'node:assert/strict';
 import { ParamRegistry } from '../src/audio/params.js';
 import { NODE_TYPES } from '../src/audio/nodes/index.js';
@@ -12954,6 +12955,72 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   const old = parseProject(serializeProject({ song: { name: 't', bpm: 120, ticksPerBeat: 4, length: 16 }, instruments: { a: { graph: { nodes: [{ id: 'n', type: 'note', x: 1, y: 2, data: { text: 'hi' } }, { id: 'out', type: 'out' }], connections: [] } } }, samples: {}, lanes: [] }));
   assert.equal(old.instruments.a.graph.nodes[0].type, 'msg', 'a message saved under its first name, note, loads as msg');
   console.log('ok: messages on the graph');
+}
+
+// A pattern as code (src/live/frompattern.js): the code, compiled, plays what the pattern plays; and every example of the tutorial compiles.
+{
+  const NOTE = ['C-', 'C#', 'D-', 'D#', 'E-', 'F-', 'F#', 'G-', 'G#', 'A-', 'A#', 'B-'], hex2 = v => v.toString(16).toUpperCase().padStart(2, '0');
+  const cutoff = { kind: 'param', machine: 'bass', node: 'filt', param: 'cutoff', plain: true, min: 20, max: 20000, log: true, denom: 255 };
+  const voices = (n, machine = 'bass') => Array.from({ length: n }, (_, nc) => [{ kind: 'note', nc, machine }, { kind: 'vel', nc, machine }]).flat();
+  const compile = (code, ticks) => compileClip(code, { ticks, barTicks: 32, machines: new Set(['bass', 'kick']), resolve: () => ({ slot: 1, min: 20, max: 20000 }) });
+  const code = (rows, columns, extra = {}) => codeFromPattern({ rows, columns, barTicks: 32, ...extra }).code;
+  const put = (length, width, cells) => { const rows = Array.from({ length }, () => Array(width).fill('..')); for (const [t, c, token] of cells) rows[t][c] = token; return rows; };
+
+  const beat = put(32, 2, [0, 8, 16, 24].map(t => [t, 0, 'C-4']));
+  assert.equal(code(beat, voices(1, 'kick')), 'const kick = s("kick*4");');
+  assert.equal(code(put(8, 2, [[0, 0, 'C-4']]), voices(1, 'kick')), 'const kick = s("kick*4");', 'a pattern of a beat is repeated to fill the bar');
+  assert.equal(code(put(64, 6, [['C-3', 0, 0], ['D#3', 0, 2], ['G-3', 0, 4], ['G#2', 32, 0], ['C-3', 32, 2], ['D#3', 32, 4]].map(([n, t, c]) => [t, c, n])), voices(3)), 'const bass = chord("<C3:m Ab2:maj>").sound("bass");', 'columns with one rhythm are chords, by name');
+  assert.equal(code(put(64, 2, [[0, 0, 'C-2'], [48, 0, '===']]), voices(1)), 'const bass = note("c2@3 ~").slow(2).sound("bass");', 'a note over a bar line');
+  const swept = [...Array(32).keys()].map(t => [t, 2, hex2(100 + 3 * t)]);
+  assert.match(code(put(32, 3, [[0, 0, 'C-2'], ...swept]), [...voices(1), cutoff]), /\.cutoff\(mini\(".*"\)\.held\(\)\)/, 'a parameter that moves under a note is followed');
+  assert.equal(code(put(32, 3, [[0, 2, '80'], [16, 2, 'FF']]), [...voices(1), cutoff], { chosen: [2] }), '.cutoff(mini("640 20000").held())', 'a parameter alone');
+  assert.equal(code(put(32, 2, []), voices(1)), '', 'an empty pattern has no code');
+
+  let seed = 7;
+  const random = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
+  for (let round = 0; round < 400; round++) {
+    const length = [8, 16, 32, 64, 24, 48, 20, 96][random(8)], count = 1 + random(3), grid = [1, 2, 4][random(3)], together = random(2) === 0, columns = [...voices(count), cutoff];
+    const cells = [];
+    for (let t = 0; t < length; t += grid) {
+      const all = random(3) === 0;
+      for (let nc = 0; nc < count; nc++) {
+        if (!(together ? all : random(3) === 0)) continue;
+        cells.push([t, 2 * nc, !together && random(5) === 0 ? '===' : `${NOTE[random(12)]}${2 + random(3)}`]);
+        if (random(3) === 0) cells.push([t, 2 * nc + 1, hex2(random(256))]);
+      }
+      if (random(6) === 0) cells.push([t, 2 * count, hex2(random(256))]);
+    }
+    let rows = put(length, columns.length, cells);
+    const written = code(rows, columns);
+    if (!written.startsWith('const')) continue;
+    if (32 % length === 0) rows = Array.from({ length: 32 / length }, () => rows).flat();
+    const ticks = Math.ceil(rows.length / 32) * 32, made = compile(written, ticks), want = [];
+    assert.equal(made.error, null, written); assert.deepEqual(made.problems, [], written);
+    for (let nc = 0; nc < count; nc++) {
+      let vel = 255, open = null;
+      const close = t => { if (open) want.push([...open.slice(0, 2), t, open[2]].join(' ')); open = null; };
+      rows.forEach((row, t) => {
+        if (row[2 * nc + 1] !== '..') vel = parseInt(row[2 * nc + 1], 16);
+        const token = row[2 * nc];
+        if (token === '..') return;
+        close(t);
+        if (token !== '===') open = [(Number(token[2]) + 1) * 12 + NOTE.indexOf(token.slice(0, 2)), t, vel];
+      });
+      close(rows.length);
+    }
+    const near = x => Math.round(x * 1000) / 1000;
+    const played = made.steps.flatMap(s => s.notes.map(n => [n, near(s.at), near(s.off), Math.round(s.vel * 255)].join(' ')));
+    assert.deepEqual([...new Set(played)].sort(), [...new Set(want)].sort(), `the code plays the pattern:\n${written}`);
+  }
+  const tutorial = (await import('node:fs')).readFileSync(new URL('../src/live/tutorial.md', import.meta.url), 'utf8').replace(/\r/g, '');
+  const examples = [...tutorial.matchAll(/^```\n([\s\S]*?)^```/gm)].map(m => m[1]);
+  assert.ok(examples.length > 15);
+  for (const example of examples) {
+    const made = compileClip(example, { ticks: 256, barTicks: 32, machines: new Set(['kick', 'hat', 'clap', 'bass', 'pad', 'arp']), resolve: () => ({ slot: 1, min: 20, max: 20000 }) });
+    assert.equal(made.error, null, example); assert.deepEqual(made.problems, [], example); assert.ok(made.events.length, example);
+  }
+  for (const m of tutorial.matchAll(/^::steps (.*)::$/gm)) assert.ok(LP.mini(m[1]).onsets(0, 1).length, m[1]);
+  console.log('ok: a pattern as code, and the tutorial');
 }
 
 // Code lanes (src/live/): the pattern language, a clip compiled to events, the events laid along the song, played between the

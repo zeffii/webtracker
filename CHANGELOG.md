@@ -2,6 +2,12 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 920 · 2026-12-27
+
+- **As code**: right-click a cell in the pattern editor and pick *As code* to see that column (or the whole pattern) written in the code lanes' language, with a button to copy it. Notes, velocities, triggers and parameters are translated tick for tick; columns that play together become chords, by name where they have one. What code can't say is noted underneath. Cmd values are left out.
+- **Tutorial**: a button above the code of a code lane opens the Strudel tutorial in a window you can leave open beside the code. Its examples copy with a click.
+- Pattern language: `.held()` makes a parameter follow a string all the time a note sounds, not only where the note starts: `.cutoff(mini("300 900 600 2000").held())`.
+
 ## 919 · 2026-12-26
 
 - Fixed: Bandwidth, Spread, Tilt, Even/odd, Stretch, Harmonics and Quality of the pad synth and the spread oscillator did nothing while a song played, until the machine was rewired: a voice kept the settings of its first note for good. Now every new note takes the settings as they are.

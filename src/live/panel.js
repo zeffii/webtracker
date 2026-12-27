@@ -12,12 +12,13 @@ import { createTimelineView } from './timelineview.js';
 //   playTick(): the tick sounding now (with its fraction), or null when the song is stopped
 //   bar(): { barTicks, beatTicks } of the song
 //   back(): focus the grid again
+//   tutorial(): open or close the tutorial's window
 //   config: the settings (codeFontSize: the size of the code's text; codeTimeline: whether the timeline shows)
-export function createLivePanel({ host, context, compile, apply, insert = () => false, playTick, bar, back, config }) {
+export function createLivePanel({ host, context, compile, apply, insert = () => false, playTick, bar, back, tutorial, config }) {
   const root = document.createElement('div');
   root.id = 'live-panel';
   root.hidden = true;
-  root.innerHTML = `<div class="lv-head"><span class="lv-title"></span><span class="lv-state"></span><button type="button" class="lv-tl" title="The notes this code plays, as blocks along the bars">timeline</button></div>
+  root.innerHTML = `<div class="lv-head"><span class="lv-title"></span><span class="lv-state"></span><button type="button" class="lv-tut" title="How to write this language, with examples to copy">tutorial</button><button type="button" class="lv-tl" title="The notes this code plays, as blocks along the bars">timeline</button></div>
     <div class="lv-box"><pre class="lv-hl" aria-hidden="true"></pre><textarea class="lv-ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Code of the clip"></textarea></div>
     <div class="lv-msg" aria-live="polite"></div>
     <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Tab</kbd>, <kbd>Esc</kbd> grid &nbsp; <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> text size &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 eb2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .gain .velocity .gate .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
@@ -35,6 +36,10 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     const height = on && ctx?.clip && good ? time.set(good, { ticks: ctx.clip.rows?.length ?? ctx.clip.length, ...bar(), room: Math.max(80, host.clientHeight * 0.4) }) : 0;
     time.el.hidden = !height;
   }
+
+  const tutorialButton = root.querySelector('.lv-tut');
+  tutorialButton.addEventListener('mousedown', e => e.preventDefault());
+  tutorialButton.addEventListener('click', tutorial);
 
   // The code's text size: Ctrl+plus, Ctrl+minus, Ctrl+0 while it is being edited, Ctrl+wheel over it, or the Config tab.
   const SIZE = { min: 8, max: 40, normal: 13 };

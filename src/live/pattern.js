@@ -104,6 +104,8 @@ export class Pattern {
       return moved.part[0] >= b - EPS && moved.part[0] < e - EPS ? [moved] : [];
     }));
   }
+  // For a parameter: it follows this pattern all the time a note sounds, not only where the note starts.
+  held() { return new Pattern((b, e) => this.query(b + 1e-7, e + 1e-7), { signal: true }); }
   // The pattern sampled n times a cycle (for a signal: n even steps).
   segment(n) { n = num(n, 'segment'); return pure(true).fast(n).withStructureOf(this); }
 

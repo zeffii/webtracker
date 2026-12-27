@@ -104,8 +104,10 @@ import { createScratch, sendEdits } from './script/scratch.js';
 import { placementAt } from './seq/edit.js';
 import { renderIslands } from './project/islandrender.js';
 import { createPerfMeter } from './ui/perfmeter.js';
-import { livePayload, paramResolver, compiled as liveCompiled, starterCode, isLiveMachine } from './live/lanes.js';
+import { livePayload, paramResolver, isPlainName, compiled as liveCompiled, starterCode, isLiveMachine } from './live/lanes.js';
 import { createLivePanel } from './live/panel.js';
+import { createPatternCode } from './live/patterncode.js';
+import { createTutorialWindow } from './live/tutorialwindow.js';
 const perf = createPerfMeter();
 
 const engine = new Engine();
@@ -389,6 +391,7 @@ const view = createTrackerView({
   onRow: tick => { if (started) engine.playRow(tick); },
   onMove: (lane, tick) => { seqView.goto(lane, tick); followLane(lane); help.update(project?.lanes?.[lane]); livePanel?.follow(); },
   onHelp: (lane, id) => help.show(project.lanes[lane], id),
+  onCode: (lane, tick, from, to) => showAsCode(project.lanes[lane], tick, from, to),
   // Ctrl+Alt+Up / Down (nothing selected): one more or one fewer note column (a Note and a Vol) for the machine of the cursor lane
   onNoteColumns: (lane, dir) => {
     const def = project.instruments[lane.instrument];
@@ -416,6 +419,17 @@ engine.liveOf = id => {
   try { return livePayload(lane, { songLength: project.song.length, barTicks: barTicks(), instruments: project.instruments, resolve: liveResolve(), epoch: engine.registry.slots.size }); }
   catch (err) { console.error(err); return null; }
 };
+// "As code" in the pattern editor's menu: the columns from..to of the pattern under the cursor, written in the pattern language.
+const patternCode = createPatternCode(), tutorial = createTutorialWindow();
+function showAsCode(lane, tick, from, to) {
+  const pattern = lane.patterns[placementAt(lane, tick).puid], { instruments } = project;
+  const columns = lane.columns.map(c => {
+    const machine = c.target ?? lane.instrument;
+    return { ...c, machine, plain: c.kind === 'param' && isPlainName(instruments, engine.registry.slots, machine, c.node, c.param) };
+  });
+  const chosen = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  patternCode.show({ title: `${lane.id} · ${pattern.name ?? ''} · as code`, rows: pattern.rows, columns, chosen, barTicks: barTicks() });
+}
 const sendLane = l => engine.setLane({ id: l.id, instrument: l.instrument, columns: l.columns, pages: l.pages, mask: l.mask, auto: l.auto });
 function sendLiveLanes() { for (const l of project?.lanes ?? []) if (l.liveLane) sendLane(l); }
 const livePanel = createLivePanel({
@@ -440,6 +454,7 @@ const livePanel = createLivePanel({
   playTick: () => (playing ? Atomics.load(engine.transport, 0) + (engine.transport[2] ?? 0) / 65536 : null),
   bar: () => ({ barTicks: barTicks(), beatTicks: project?.song?.ticksPerBeat ?? 4 }),
   back: () => $('view').focus(),
+  tutorial: () => tutorial.toggle(),
 });
 // Enter in the grid on a code lane edits the clip under the caret (or puts one there).
 $('view').addEventListener('keydown', e => {

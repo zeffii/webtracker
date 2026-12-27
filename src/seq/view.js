@@ -43,7 +43,7 @@ export function cellAt({ widths, x, line, top, len }) {
 // Keyboard-driven view of every lane side by side. The cursor sits on one character
 // of one cell. Edits go straight into the shared pages, so they are heard on the next
 // tick while the song plays. Call load() with the prepared lanes before drawing.
-export function createTrackerView({ songPresets = null, showPresets = opts => showPresetPopup(opts), showMenu = (e, items) => showContextMenu(e, items), showCurve = opts => showCurvePopup(opts), showChord = opts => showChordPool(opts), random = Math.random, el, statusEl, undoEl = null, transport, onToggle, onBack, onMove, onRow = () => {}, onHelp = () => {}, onNoteColumns = () => 'Cannot change the columns here.', onNote = () => {}, previewMs = () => 0, onSong = () => {}, readParam = () => undefined, follow = () => false }) {
+export function createTrackerView({ songPresets = null, showPresets = opts => showPresetPopup(opts), showMenu = (e, items) => showContextMenu(e, items), showCurve = opts => showCurvePopup(opts), showChord = opts => showChordPool(opts), random = Math.random, el, statusEl, undoEl = null, transport, onToggle, onBack, onMove, onRow = () => {}, onHelp = () => {}, onCode = null, onNoteColumns = () => 'Cannot change the columns here.', onNote = () => {}, previewMs = () => 0, onSong = () => {}, readParam = () => undefined, follow = () => false }) {
   let lanes = null, len = 0, widths = [], editor = null, song = null;
   // Solo-edit: one placement of one pattern, shown on its own with its rows numbered from 0. Nothing else can be reached.
   // lo..hi is its span of song ticks; hi is the song's length when not in solo-edit and lo is 0.
@@ -746,6 +746,7 @@ export function createTrackerView({ songPresets = null, showPresets = opts => sh
       { label: 'Interpolate…', hint: 'Ctrl+I', run: go(interpolate) },
       { label: 'Randomize…', hint: 'Ctrl+R', run: go(randomMenu) },
       ...(hasNotes ? [{ label: 'Chord pool…', hint: 'Alt+C', run: go(chordPool) }] : []),
+      ...(onCode && !lane.liveLane && lane.instrument !== 'master' && patternSpan(cur.tick) ? [{ label: 'As code…', run: () => onCode(r.lane, cur.tick, r.c0, r.c1) }] : []),
       { separator: true },
       ...(cmdId !== null ? [{ label: `What does ${cell.slice(0, 2)} do?`, run: () => onHelp(r.lane, cmdId) }] : []),
       { label: 'Machine help', hint: 'Ctrl+Alt+H', run: () => onHelp(r.lane, null) },

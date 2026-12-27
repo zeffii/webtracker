@@ -32,6 +32,9 @@ export function paramResolver(instruments, slots, meta) {
   };
 }
 
+// Whether a parameter's bare name finds this node (it is the first of the machine's nodes that has one).
+export const isPlainName = (instruments, slots, machine, node, param) => instruments[machine]?.graph?.nodes?.find(n => slots.has(`${machine}.${n.id}.${param}`))?.id === node;
+
 // Compiled clips, by everything the result depends on.
 const cache = new Map();
 export function compiled(code, { ticks, barTicks, machines, resolve, epoch = 0 }) {
