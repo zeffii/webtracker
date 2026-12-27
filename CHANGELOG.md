@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 921 · 2026-12-27
+
+- Fixed: **Tilt** of the pad synth and the spread oscillator did about a tenth of what it says. It is now the full -12 to +12 dB per octave, so a song that uses it sounds darker or brighter than before: divide its value by 11 to have the old sound back. The djembe demos (2 to 7b) have that done and sound the same.
+
 ## 920 · 2026-12-27
 
 - **As code**: right-click a cell in the pattern editor and pick *As code* to see that column (or the whole pattern) written in the code lanes' language, with a button to copy it. Notes, velocities, triggers and parameters are translated tick for tick; columns that play together become chords, by name where they have one. What code can't say is noted underneath. Cmd values are left out.

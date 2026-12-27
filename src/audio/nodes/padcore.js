@@ -14,7 +14,7 @@ const BAND_MAX = 10;
 const RATIO_TOP = 1.4143;   // the highest note of a band is this far above the pitch the table was made at
 const TABLE_RMS = 0.5;
 const SEEDS = [0x2545f491, 0x9e3779b9];   // left, right: the random phases
-const DB_PER_OCTAVE = 0.015051499783199059;   // log10(2) / 20: a gain of 10^(tilt * log2(n) / 20) is n ^ (tilt * this)
+const DB_PER_OCTAVE = 0.16609640474436813;   // log2(10) / 20: a gain of 10^(tilt * log2(n) / 20) is n ^ (tilt * this)
 const CACHE_MAX = 24;
 const cache = new Map();
 

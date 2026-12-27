@@ -12866,6 +12866,16 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     return near(1) / near(9);
   };
   assert.ok(concentration(play('padsynth', { atk: 1, bandwidth: 3, motion: 0 }, 57, 260)) > 2 * concentration(play('padsynth', { atk: 1, bandwidth: 400, motion: 0 }, 57, 260)), 'a narrow bandwidth is more tonal');
+  // the tilt is in dB per octave: 6.02 less an octave up halves the second harmonic against the first
+  const octaveUp = sound => {
+    const n = 16384, re = new Float64Array(n), im = new Float64Array(n);
+    for (let i = 0; i < n; i++) re[i] = sound.left[9000 + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n));
+    fftPlan(n).run(re, im);
+    const level = hz => { const centre = Math.round((hz * n) / sr); let e = 0; for (let k = centre - 15; k <= centre + 15; k++) e += re[k] * re[k] + im[k] * im[k]; return Math.sqrt(e); };
+    return level(440) / level(220);
+  };
+  const plain = { atk: 1, bandwidth: 5, motion: 0 }, halved = octaveUp(play('padsynth', { ...plain, tilt: -6.0206 }, 57, 260)) / octaveUp(play('padsynth', plain, 57, 260));
+  assert.ok(Math.abs(halved - 0.5) < 0.02, `a tilt of -6 dB per octave (${halved.toFixed(3)})`);
   const osc = play('spreadosc', {});
   assert.ok(finite(osc.left) && Math.max(...osc.left.map(Math.abs)) > 0.05, 'the spread oscillator sounds at once');
   const silent = NODE_TYPES.spreadosc.create({ sampleRate: sr, connected: [] }), l = new Float32Array(128).fill(1), r = new Float32Array(128).fill(1);
