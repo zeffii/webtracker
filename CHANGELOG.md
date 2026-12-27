@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 923 · 2026-12-27
+
+- Tutorial: new parts on watching the timeline, how long a chord is held, named phrases, and keeping a rhythm while its notes move. It starts with the three things you need first.
+
 ## 922 · 2026-12-27
 
 - Code lane editor: **the timeline follows the code as you type**, before Ctrl+Enter applies it; what you hear only changes when you apply. While a line can't be read yet (a bracket still open) the last picture stays, and what is wrong is said when you pause.

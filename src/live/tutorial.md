@@ -2,6 +2,12 @@
 
 Strudel is a way to write rhythm as short strings of text. Wax's code lanes speak a small version of it. Click an example to copy it, then paste it into a clip.
 
+You can get a long way with three things, and learn the rest when you need it:
+
+- Words are steps that share the bar.
+- `~` is a gap.
+- `cat(a, b)` plays one bar after another.
+
 ## Your first code lane
 
 The demo song `codelane1` has all the machines these examples use: `kick`, `hat`, `clap`, `bass`, `pad` and `arp`.
@@ -19,9 +25,19 @@ That is a kick on every beat. `s("...")` plays machines by name, and each `const
 
 Leave the song playing while you edit. Ctrl+Enter swaps the new code in, and the steps light up as they sound. If you make a mistake, the last code that worked keeps playing.
 
+## Watch the timeline
+
+You don't have to work out a rhythm in your head. The timeline under the code draws it while you type, before Ctrl+Enter makes it sound. The **timeline** button above the code shows or hides it.
+
+- Put the cursor on a step, such as `kick` or `C3:m9`, and the notes it makes are outlined.
+- A parameter that moves is drawn as a curve under its track, with the range it covers. Point at it to read a value.
+- While a bracket is still open the last picture stays. Pause, and the line below says what is wrong.
+
+A good way in: loop `s("kick ~ kick ~")`, change one word at a time, and see what moved.
+
 ## One bar, split up
 
-In a tracker you pick a row. Here you list the steps, and they share the bar equally. Four steps are four beats, eight steps are eighths and three steps are triplets.
+In a tracker a row always lasts the same time. Here the steps share the bar equally, so adding one makes all the others shorter. Four steps are four beats, eight steps are eighths and three steps are triplets.
 
 ::steps kick ~ kick ~::
 ::steps kick*4::
@@ -87,9 +103,27 @@ const arp = chord("<C3:m9 Ab2:maj7>").arp(16, "updown")
 
 `.transpose(12)` moves any of these up an octave.
 
+## How long a chord is held
+
+A chord lasts its whole step unless you say otherwise. `.gate` takes a part of the step, and it can be different for each chord. With a bar of 32 ticks (4 beats of 8), these are held for 8, 24, 16 and 32 ticks:
+
+```
+const pad = chord("<C3:m9 Ab2:maj7 Eb3:maj7 Bb2:7>")
+  .sound("pad").gate("<0.25 0.75 0.5 1>");
+```
+
+To count in ticks, write the chord and the gap after it so that they add up to the bar. Here the first is held for 8 ticks and the second for 20:
+
+```
+const pad = chord("<[C3:m9@8 ~@24] [Ab2:maj7@20 ~@12]>")
+  .sound("pad");
+```
+
+The machine's own release still rings after that. Turn its `rel` down for a clean gap.
+
 ## From a pattern you already have
 
-Right-click a cell in the pattern editor and pick **As code**. The window shows that column written in this language, or the whole pattern if you prefer. Copy it, go to a code lane and paste. It is also a quick way to learn how a rhythm you know is spelled.
+Right-click a cell in the pattern editor and pick **As code**. The window shows that column written in this language, or the whole pattern if you prefer. Copy it, go to a code lane and paste. It is also a quick way to learn how a rhythm you know is spelled, and the part between the quotes makes a good phrase (see Named phrases).
 
 ## Loudness, feel and filters
 
@@ -153,11 +187,60 @@ The chance is fixed. The same clip drops the same hits every time it plays, so a
 
 To mute a track, put an underscore in front of its name: `const _hats = ...`.
 
+## Named phrases
+
+Keep a rhythm you like under a name, then say what order the names go in. `cat` plays one phrase per bar and starts over at the end:
+
+```
+const gallop = "c2 ~ c2 c2";
+const push   = "c2 ~ ~ eb2";
+const rest   = "~";
+
+const bass = note(cat(gallop, gallop, push, rest)).sound("bass");
+```
+
+The phrases are only text, so they make no sound until something plays them. `seq` squeezes several into one bar, also inside `cat`:
+
+```
+const gallop = "c2 ~ c2 c2";
+const push   = "c2 ~ ~ eb2";
+const bass = note(cat(seq(gallop, push), gallop)).sound("bass");
+```
+
+A phrase with its own loudness or settings needs a machine, so it would play by itself as well. Start its name with `_` to stop that:
+
+```
+const _fill = s("kick hat hat kick").velocity("0.9 0.4");
+const beat = cat(s("kick*4"), s("kick*4"), s("kick*4"), _fill);
+```
+
+A phrase belongs to its clip. Copy it across to use it in another one.
+
+## Same rhythm, moving notes
+
+Leave the phrase alone and move what is on top of it. Here the rhythm never changes, the riff shifts up or down on some bars, and the filter jumps about at random:
+
+```
+const riff = "c2 ~ ~ c2 ~ ~ eb2 ~";
+const bass = note(riff).sound("bass").gate(0.5)
+  .transpose("<0 0 3 0 0 -2 0 5>")
+  .cutoff(rand.range(300, 1200));
+```
+
+The random values are the same every time the clip plays. `.velocity(rand.range(0.5, 1))` does the same for loudness.
+
+`.sometimes` changes about half of the notes, and `.sometimesBy(0.2, ...)` about one in five. This lifts a few of them an octave:
+
+```
+const bass = note("c2*8").sound("bass").gate(0.5)
+  .sometimesBy(0.2, transpose(12));
+```
+
 ## Puzzle pieces: a driving track
 
-Name each one-bar piece once, then use `cat` to say what order they go in. `cat` plays one piece per bar and starts over at the end.
+This puts named phrases to work in a whole groove.
 
-**1. Start with two pieces and a silence.** The rest is a piece like the others, and it gives the bass room:
+**1. Start with two pieces and a silence.** The rest is a phrase like the others, and it gives the bass room:
 
 ```
 const walk = "c2 ~ ~ c2 ~ ~ eb2 ~";
@@ -207,6 +290,7 @@ Put this one in the `groove` clip, which is eight bars long, so the filter gets 
 | `a ] is missing` | A bracket was opened and not closed. |
 | `no node of "kick" has a parameter "cutoff"` | That machine has no such control. |
 | `.fast is not a function` | A bare string has no functions. Wrap it: `mini("c2 eb2").fast(2)`. |
+| `far too many steps` | A `*` or `.fast()` is much too high, such as `kick*999999`. |
 | No error and no sound | The line needs a `const name =` in front, or the name starts with `_`. |
 
 ## Strudel on its own site
@@ -238,13 +322,17 @@ The last row is a quirk: Wax spreads the hits just as evenly but starts from a d
 | `a(3,8)` | 3 hits spread over 8 steps |
 | `a?`, `a?0.3` | Dropped half the time, 30% of the time |
 | `a, b` | Both at once |
-| `cat(x, y)` | One piece per bar |
+| `cat(x, y)` | One phrase per bar |
+| `seq(x, y)` | Both in one bar |
 | `stack(x, y)` | Pieces together |
 | `.fast(2)`, `.slow(2)`, `.rev()` | Faster, slower, backwards |
 | `.every(4, fast(2))` | Change the first bar of every four |
 | `.during("4-12")` | Only from bar 4 up to bar 12 |
-| `.gain`, `.velocity`, `.gate` | Track level, note loudness, note length |
+| `.gain`, `.velocity`, `.gate` | Track level, note loudness, note length (1 is the whole step) |
+| `.sometimesBy(0.2, f)` | Change about one note in five |
+| `const _name` | A track that doesn't play by itself |
 | `.transpose(12)` | Up 12 semitones |
 | `.swing(0.12)`, `.humanize(0.2)` | Late off-beats, loose timing |
 | `.cutoff(800)` | Any parameter of the machine |
+| `mini("300 900").held()` | A parameter that also moves while a note is held |
 | `sine.range(200, 2000).slow(4)` | A smooth sweep over four bars |
