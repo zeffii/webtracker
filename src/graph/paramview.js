@@ -7,6 +7,7 @@
 //   step, big, fine   how far one Left/Right, Shift+Left/Right and Ctrl+Left/Right move it, in position
 //   display / hex     the value in real units, and the pattern cell's hex while the parameter is exposed ('' if not)
 //   wired             a wire into its port drives it: the row is drawn dimmed
+//   idle              what it needs is switched off, so it does nothing now: greyed, still editable
 //   text()            the value as it is typed (in the parameter's own units); type(text) sets it, false if it cannot read it
 //
 // Keys (the owner calls key(e) from whatever has the focus): Up/Down choose a row, Left/Right change it (Shift more,
@@ -25,6 +26,7 @@ export function createParamView({ doc = document, el: host, side = 'right', show
   const paint = (row, i) => {
     const bar = host.querySelectorAll?.('.pv-bar')[i];
     if (!bar) return;
+    bar.parentElement?.classList?.toggle('idle', !!row.idle);
     bar.style.setProperty('--p', `${clamp01(row.pos()) * 100}%`);
     bar.querySelector('.pv-val').textContent = row.display();
     const hex = row.hex();

@@ -479,6 +479,7 @@ export function createPatcher({ circuit = null, onEditBild = () => {}, songPrese
         if (type.editor === 'chord') chordView?.refresh();
         if (speaksPortUnits(type.type)) rangeView?.refresh();
         if (type.editor === 'dx' && spec.name === 'voice') dxView?.refresh();
+        if (type.params.some(p => p.needs === spec.name)) paramView?.refresh();   // the rows that need this one are greyed or not
         if (entry()) exposedView?.refresh();   // repaint in place: rebuilding the dock would drop a drag that is under way
       };
       const names = choices(uType, uName);
@@ -517,6 +518,7 @@ export function createPatcher({ circuit = null, onEditBild = () => {}, songPrese
         big: spec.int ? Math.max(1, Math.round(span / 10)) / span : 0.05,
         fine: spec.int ? 1 / span : 0.001,
         wired: G().connections.some(([, to]) => to === `${node.id}.@${spec.name}`),
+        get idle() { return !!spec.needs && !((readLive(id, node.id, spec.needs) ?? node.params?.[spec.needs] ?? type.params.find(p => p.name === spec.needs).def) > 0); },
         get exposed() { return !!entry(); },
         get bits() { return entry()?.bits ?? 8; },
         get ported() { return (node.ports ?? []).includes(spec.name); },
@@ -1762,7 +1764,7 @@ export function createPatcher({ circuit = null, onEditBild = () => {}, songPrese
   }
   function drawEnvelopes(node, type, box, ink) {
     const value = name => node.params?.[name] ?? type.params.find(p => p.name === name)?.def ?? 0;
-    const groups = type.adsr.map(g => ({ a: value(g.atk), d: value(g.dec), s: value(g.sus), r: value(g.rel) }));
+    const groups = type.adsr.filter(g => !g.needs || value(g.needs) > 0).map(g => ({ a: value(g.atk), d: value(g.dec), s: value(g.sus), r: value(g.rel) }));
     const widest = Math.max(...groups.map(g => g.a + g.d * 0.67 + g.r * 0.67));
     const total = widest * 1.33, hold = total * 0.25;   // the sustain stage is drawn a quarter as long as the rest
     const { x: x0, y: y0 } = envRect(box);

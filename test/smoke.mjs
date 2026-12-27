@@ -12899,6 +12899,17 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.ok(concentration(run(260)) > 2 * before, `${type}: the next note has the new settings, though the voice never fell silent`);
     if (type === 'padsynth') { node.note({ type: 'noteOff', note: 57 }); run(20); assert.ok(node.busy, 'busy in its release'); run(400); assert.ok(!node.busy, 'and then not'); }
   }
+  // the optional filter: off it changes nothing whatever its settings; on, its envelope opens it, or closes it with a negative amount
+  const rms = (sound, from, to) => { let e = 0; for (let i = from * 128; i < to * 128; i++) e += sound.left[i] ** 2; return Math.sqrt(e / ((to - from) * 128)); };
+  const steady = { atk: 1, sus: 1, motion: 0 }, open = play('padsynth', steady);
+  assert.deepEqual(play('padsynth', { ...steady, cutoff: 100, res: 1, fenv: -8, keytrack: 1, fatk: 1 }).left, open.left, 'a filter that is off leaves the sound as it is');
+  const closed = { ...steady, filter: 1, cutoff: 60, keytrack: 0, res: 0 };
+  assert.ok(rms(play('padsynth', { ...closed, fenv: 0 }), 5, 20) < 0.1 * rms(open, 5, 20), 'a low cutoff closes the sound');
+  const opening = play('padsynth', { ...closed, fenv: 8, fatk: 100, fsus: 1 }, 57, 60), late = rms(opening, 50, 60) / rms(play('padsynth', steady, 57, 60), 50, 60);
+  assert.ok(rms(opening, 0, 4) < 0.3 * rms(opening, 50, 60) && Math.abs(late - 1) < 0.05, `the filter envelope opens it (${late.toFixed(3)} of the open sound)`);
+  const closing = play('padsynth', { ...steady, filter: 1, cutoff: 8000, keytrack: 0, fenv: -8, fatk: 100, fsus: 1 }, 57, 60);
+  assert.ok(rms(closing, 50, 60) < 0.2 * rms(closing, 0, 10), 'and a negative amount closes it');
+  assert.ok(finite(play('padsynth', { ...steady, filter: 1, cutoff: 20000, res: 1, fenv: 8, keytrack: 1 }, 110, 60).left), 'finite at the far end of its settings');
   console.log('ok: pad synth and spread oscillator');
 }
 

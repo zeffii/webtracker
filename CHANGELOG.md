@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 931 · 2026-12-27
+
+- **The pad synth has an optional filter with its own envelope.** `filter` on `padsynth` switches a 24 dB per octave low-pass on; `cutoff`, `res` and `keytrack` set it, `fenv` is how many octaves its envelope (`fatk`, `fdec`, `fsus`, `frel`) moves the cutoff, up or down. A new `cut` input (octaves) takes an lfo. It starts off, and every existing song sounds exactly as before. Switching it while a note sounds is a short crossfade.
+- While the filter is off its controls are greyed (still editable) and its envelope is not drawn. A node type says so with `needs: 'filter'` on a parameter, for others to use.
+
 ## 930 · 2026-12-27
 
 - The Strudel tutorial's window stands out from the page: a slightly different ground, and a hatched shadow to the southeast.
