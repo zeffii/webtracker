@@ -32,7 +32,7 @@ function drawExamples(body) {
 }
 
 export function createTutorialWindow() {
-  const win = createFloatWindow({ key: 'webtracker.tutorialPos', name: 'tutorial', className: 'tut' });
+  const win = createFloatWindow({ key: 'webtracker.tutorialPos', name: 'tutorial', className: 'tut fw-lifted' });
   let loaded = false;
   async function load() {
     win.body.textContent = 'Loading…';

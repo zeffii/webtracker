@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 930 · 2026-12-27
+
+- The Strudel tutorial's window stands out from the page: a slightly different ground, and a hatched shadow to the southeast.
+
 ## 929 · 2026-12-27
 
 - **codelane2**: the kick another octave lower (it settles at 65 Hz). The Strudel page always fetches the song's latest version.

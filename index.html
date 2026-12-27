@@ -735,6 +735,13 @@
     /* floating windows (ui/kit/floatwin.js): the tutorial and "as code" */
     .fw { position: fixed; top: 90px; right: 24px; display: flex; flex-direction: column; z-index: 35; max-width: calc(100vw - 16px); background: var(--bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--fg) 55%, transparent); box-shadow: 0 6px 24px -8px #0006; font: var(--help-font, 15px)/1.45 ui-monospace, Consolas, monospace; }
     .fw[hidden] { display: none; }
+    /* .fw-lifted: clearly above the page: its own ground, a little toward the accent, and a hatched shadow 12px to the southeast. The shadow is the
+       window's own background, seen past its bar and body and cut to shape, so it moves and resizes with it. */
+    .fw-lifted { --drop: 12px; --ground: color-mix(in srgb, var(--bg) 88%, var(--accent)); --edge: 1px solid color-mix(in srgb, var(--fg) 55%, transparent);
+      box-sizing: border-box; padding: 0 var(--drop) var(--drop) 0; border: 0; box-shadow: none;
+      background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--fg) 60%, var(--bg)) 0 1px, var(--bg) 1px 4px);
+      clip-path: polygon(0 0, calc(100% - var(--drop)) 0, calc(100% - var(--drop)) var(--drop), 100% var(--drop), 100% 100%, var(--drop) 100%, var(--drop) calc(100% - var(--drop)), 0 calc(100% - var(--drop))); }
+    .fw-lifted .fw-bar { background: var(--ground); border: var(--edge); } .fw-lifted .fw-body { background: var(--ground); border: var(--edge); border-top: 0; }
     .fw-bar { display: flex; padding: 3px 6px; cursor: move; touch-action: none; border-bottom: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
     .fw-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fw-close { all: unset; cursor: pointer; padding: 0 5px; }

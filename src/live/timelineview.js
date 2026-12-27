@@ -136,6 +136,7 @@ export function createTimelineView({ plain = false, zoomed = false } = {}) {
     canvas.title = !hit ? '' : hit.block ? describe(hit.row, hit.block, { barTicks, beatTicks }) : describeCurve(hit.row, hit.tick, { barTicks, beatTicks });
   });
   new ResizeObserver(() => { shown = ''; draw(); }).observe(canvas);
+  new MutationObserver(() => { shown = ''; draw(); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });   // (another theme, other colours)
 
   return {
     el: canvas, set, setRows, draw,
