@@ -4,14 +4,14 @@
 //   ::show 4 | CODE | WORDS::       a small one on a line: the code and a few words, and the picture beside them
 import { createFloatWindow, copyText } from '../ui/kit/floatwin.js';
 import { renderMarkdown } from '../ui/markdown.js';
-import { exampleRows, readShow, BAR_TICKS, BEAT_TICKS } from './example.js';
+import { compileExample, exampleRows, readShow, BAR_TICKS, BEAT_TICKS } from './example.js';
 import { createTimelineView } from './timelineview.js';
 
 const TEXT = new URL('./tutorial.md', import.meta.url);
 
 function picture(code, bars, options) {
   const view = createTimelineView({ zoomed: true, ...options });
-  view.setRows(exampleRows(code, bars), { ticks: bars * BAR_TICKS, barTicks: BAR_TICKS, beatTicks: BEAT_TICKS, room: Infinity });
+  view.setRows(exampleRows(compileExample(code, bars)), { ticks: bars * BAR_TICKS, barTicks: BAR_TICKS, beatTicks: BEAT_TICKS, room: Infinity });
   return view.el;
 }
 
@@ -43,6 +43,7 @@ export function createTutorialWindow() {
     } catch { win.body.textContent = 'The tutorial could not be loaded.'; return; }
     loaded = true;
     drawExamples(win.body);
+    win.body.querySelector('h1').insertAdjacentHTML('afterend', '<p><a href="strudel.html" target="_blank">Open it as a page</a>, where the examples play and can be changed.</p>');
   }
   win.body.addEventListener('click', async e => {
     const example = e.target.closest('[data-copy]');

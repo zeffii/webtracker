@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 927 · 2026-12-27
+
+- New page, `strudel.html`: the Strudel tutorial with sound. Every example plays with the real engine, can be changed on the spot (the picture follows the typing, Ctrl+Enter plays the change), and there is a box for your own code. It shows the same text as the tutorial inside Wax, which links to it.
+- Chords and tracks in the code lanes' pictures are no longer coloured purple or pink.
+
 ## 926 · 2026-12-27
 
 - **The tutorial shows everything as time**: each example has its timeline drawn with it, chords in their colours and moving parameters as curves, with a few words beside it. The quick reference is pictures too. Click any of them to copy the code.

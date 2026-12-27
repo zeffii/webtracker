@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Static hosting cannot send the headers the audio engine needs: a service worker adds them, and the page reloads once.
+    if (!window.crossOriginIsolated && 'serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('coi-serviceworker.js').then(reg => {
+        if (reg.active && !navigator.serviceWorker.controller) location.reload();
+        else reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', e => { if (e.target.state === 'activated') location.reload(); }));
+      }).catch(() => {});
+    }
+  </script>
+  <title>Strudel in Wax</title>
+  <meta name="description" content="Writing rhythm and chords as short strings of text, each one drawn as time and playable.">
+  <link rel="icon" href="icon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="src/live/page/page.css">
+</head>
+<body>
+  <!-- The text is src/live/tutorial.md, the same as in the tutorial inside Wax; the page is built by src/live/page/. -->
+  <div class="page">
+    <nav id="contents" aria-label="Contents"></nav>
+    <main>
+      <h1>Strudel in Wax</h1>
+      <p>Rhythm and chords as short strings of text. Press play on anything, change it, and watch what moves. Ctrl+Enter plays a change without stopping.</p>
+      <h2>Your own</h2>
+      <div id="own"></div>
+      <h2>The basics</h2>
+      <div id="tutorial"></div>
+      <p><a href="index.html?demo=codelane1">Open the song these examples come from in Wax</a></p>
+    </main>
+  </div>
+  <script type="module" src="src/live/page/page.js"></script>
+</body>
+</html>

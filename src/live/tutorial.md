@@ -1,6 +1,8 @@
 # Strudel in Wax
 
-Every picture is time, from left to right: a line for each beat, a brighter one for each bar, and a block for as long as a note is held. A faint block is a soft note. Click an example to copy it. Ctrl+wheel makes all of this bigger or smaller.
+Every picture is time, from left to right: a line for each beat, a stronger one for each bar, and a block for as long as a note is held. A faint block is a soft note.
+
+Click an example to copy it. Ctrl+wheel makes all of this bigger or smaller.
 
 You can get a long way with three things:
 
@@ -120,12 +122,12 @@ const bass = note("c2*8").sound("bass")
 
 A wave between two values, slowed down to four bars.
 
-::show 1 | note("c2").cutoff(sine.range(0, 9)) | sine::
-::show 1 | note("c2").cutoff(saw.range(0, 9)) | saw::
-::show 1 | note("c2").cutoff(isaw.range(0, 9)) | isaw, a falling saw::
-::show 1 | note("c2").cutoff(tri.range(0, 9)) | tri::
-::show 1 | note("c2").cutoff(square.range(0, 9)) | square::
-::show 1 | note("c2*8").cutoff(rand.range(0, 9)) | rand, never still::
+::show 1 | note("c2").cutoff(sine.range(200, 3000)) | sine::
+::show 1 | note("c2").cutoff(saw.range(200, 3000)) | saw::
+::show 1 | note("c2").cutoff(isaw.range(200, 3000)) | isaw, a falling saw::
+::show 1 | note("c2").cutoff(tri.range(200, 3000)) | tri::
+::show 1 | note("c2").cutoff(square.range(200, 3000)) | square::
+::show 1 | note("c2*8").cutoff(rand.range(200, 3000)) | rand, never still::
 
 ```1
 const bass = note("c2").sound("bass")

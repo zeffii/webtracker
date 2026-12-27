@@ -14,16 +14,23 @@ const resolve = (machine, name) => {
 
 export const compileExample = (code, bars) => compileClip(code, { ticks: bars * BAR_TICKS, barTicks: BAR_TICKS, machines: MACHINES, resolve });
 
-// The rows of its picture (timeline.js). In a line's example the one track's name says nothing, so its machines' names are enough.
-export function exampleRows(code, bars) {
-  const { rows } = timeline(compileExample(code, bars));
+// The rows of its picture (timeline.js), from what compileExample made. In a line's example the one track's name says nothing, so its
+// machines' names are enough.
+export function exampleRows(made) {
+  const { rows } = timeline(made);
   for (const row of rows) row.label = row.label.replace(/^part ?/, '') || 'notes';
   return rows;
+}
+
+// An expression as a line that plays: { code, before } (`before`: what stands in front of it). A note or chord with no machine gets one.
+export function wholeLine(expression) {
+  const sound = /^s\(|\.sound\(/.test(expression) ? '' : expression.startsWith('chord') ? `.sound("${expression.includes('.arp(') ? 'arp' : 'pad'}")` : '.sound("bass")';
+  const before = 'const part = ';
+  return { code: `${before}${expression}${sound};`, before };
 }
 
 // A "::show BARS | CODE | WORDS::" line of the tutorial: { bars, code (as shown), whole (as a line that plays, to copy), words }.
 export function readShow(args) {
   const [bars, code, words = ''] = args.split(' | ').map(part => part.trim());
-  const sound = /^s\(|\.sound\(/.test(code) ? '' : code.startsWith('chord') ? `.sound("${code.includes('.arp(') ? 'arp' : 'pad'}")` : '.sound("bass")';
-  return { bars: Number(bars), code, whole: `const part = ${code}${sound};`, words };
+  return { bars: Number(bars), code, whole: wholeLine(code).code, words };
 }

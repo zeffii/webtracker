@@ -5,11 +5,12 @@
 //
 // Pure functions, no page: the web app draws the result on a canvas (timelineview.js), the native app with its own drawing.
 
-export const TRACK_HEX = ['#e8c547', '#8fd14f', '#3fc9b0', '#4aa8f0', '#9b8cf2', '#e070c8', '#f06a6a', '#f0a050'];   // (index.html's .lv-t0 to .lv-t7)
+export const TRACK_HEX = ['#e8c547', '#8fd14f', '#3fc9b0', '#4aa8f0', '#f0a050', '#b8c4d0', '#f06a6a', '#6f94d2'];   // (index.html's .lv-t0 to .lv-t7)
 
-// The nth chord's colour: each a golden angle round the colour wheel from the last, so neighbours in a progression look different.
+// The nth chord's colour: each a golden step round the colour wheel from the last, so neighbours in a progression look different. The wheel
+// goes from red (355) round to blue (265): purple and pink are left out.
 export function chordHex(n) {
-  const h = (205 + n * 137.5) % 360, s = 0.62, l = 0.64, a = s * Math.min(l, 1 - l);
+  const h = (355 + (0.778 + n * 0.618034) % 1 * 270) % 360, s = 0.62, l = 0.64, a = s * Math.min(l, 1 - l);
   const channel = k => { const x = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(x - 3, 9 - x, 1)))).toString(16).padStart(2, '0'); };
   return `#${channel(0)}${channel(8)}${channel(4)}`;
 }

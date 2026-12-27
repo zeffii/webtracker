@@ -8,8 +8,7 @@
 import { Engine } from '../audio/engine.js';
 import { parseProject } from '../project/file.js';
 import { ensureMaster } from '../instruments.js';
-import { prepareSong } from '../seq/lane.js';
-import { ensurePool, slotsOf, sampleMessage, syncSamplerStereo } from '../project/ops.js';
+import { openOnEngine } from './open.js';
 
 let engine = null, starting = null, current = null;
 
@@ -17,20 +16,6 @@ async function getEngine() {
   if (engine) return engine;
   starting ??= (async () => { const e = new Engine(); await e.start(); engine = e; return e; })();
   try { return await starting; } catch (err) { starting = null; throw err; }
-}
-
-// What the page's own openProject does, without the screens.
-function open(e, { song, instruments, samples }) {
-  e.reset();
-  ensurePool(samples, e.ctx.sampleRate);
-  for (const [id, def] of Object.entries(instruments)) {
-    syncSamplerStereo(def, samples);
-    e.loadInstrument(id, def.graph);
-    for (const node of Object.keys(def.samples ?? {})) slotsOf(def.samples[node]).forEach((sampleId, slot) => { if (samples[sampleId]) e.sendToNode(id, node, sampleMessage(samples[sampleId], slot)); });
-  }
-  const lanes = prepareSong(song, instruments, e.registry);
-  e.setSong(song);
-  for (const { id, instrument, columns, pages, mask, auto } of lanes) e.setLane({ id, instrument, columns, pages, mask, auto });
 }
 
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -117,7 +102,7 @@ export class WaxPlayer extends HTMLElement {
       const e = await getEngine();
       if (!wasCurrent || from === null && this.resumeAt === 0) {
         e.stop();
-        open(e, { ...project, song: { ...project.song, loop: this.hasAttribute('loop') ? project.song.loop : { off: true } } });
+        openOnEngine(e, { ...project, song: { ...project.song, loop: this.hasAttribute('loop') ? project.song.loop : { off: true } } });
       }
       current = this;
       this.state = 'playing'; this.paint();
