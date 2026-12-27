@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 932 · 2026-12-27
+
+- **Chords of your own in the code lane.** `const dark = notes("c3 eb3 ab3 d4")` names a chord by its notes, and `chord("<dark lift C3:m9>")` plays it by that name beside the known ones, with its own colour and label in the timeline. `chord(dark)` works too, as do `.arp`, `.transpose` and the rest. A known chord can be part of one: `notes("f2 C3:m9")` puts a bass note under it. An unknown chord name now says how to make one. In the tutorial, under Chords.
+
 ## 931 · 2026-12-27
 
 - **The pad synth has an optional filter with its own envelope.** `filter` on `padsynth` switches a 24 dB per octave low-pass on; `cutoff`, `res` and `keytrack` set it, `fenv` is how many octaves its envelope (`fatk`, `fdec`, `fsus`, `frel`) moves the cutoff, up or down. A new `cut` input (octaves) takes an lfo. It starts off, and every existing song sounds exactly as before. Switching it while a note sounds is a short crossfade.

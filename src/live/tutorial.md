@@ -78,6 +78,28 @@ const arp = chord("<C3:m9 Ab2:maj7>").arp(16, "updown")
 ::show 1 | chord("C3:m9").arp(8, "updown") | Up and down.::
 ::show 1 | chord("C3:m9").arp(8, "random") | In any order.::
 
+### Chords of your own
+
+```4
+const dark = notes("c3 eb3 ab3 d4");
+const lift = notes("bb2 f3 g3 c4");
+
+const pad = chord("<dark lift dark C3:m9>").sound("pad");
+```
+
+Name the notes with `notes`, then use the name like any other chord. It gets a colour and a label too.
+
+```2
+const dark = notes("c3 eb3 ab3 d4");
+const lift = notes("bb2 f3 g3 c4");
+
+const arp = chord("<dark lift>").arp(16, "updown")
+  .sound("arp").gate(0.6);
+```
+
+::show 1 | chord(notes("c3 g3 d4")).arp(8, "up") | Without a name.::
+::show 1 | chord(notes("f2 C3:m9")) | A known chord with a bass note under it.::
+
 ## How long a note is held
 
 ```4
@@ -303,3 +325,4 @@ One rhythm is spelled differently on strudel.cc. There, `(3,8)` gives this, whic
 | Tempo | The song's BPM | `setcpm(127/4)` for 127 BPM |
 | Stop | F8 | Ctrl+. |
 | Note length | `.ticks(8)` or `.gate(0.25)` | `.clip(0.25)` |
+| A chord by its notes | `const dark = notes("c3 eb3 ab3")` | `const dark = "[c3,eb3,ab3]"`, played with `note(dark)` |

@@ -13186,6 +13186,17 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     if (sharedPay.type[i] === 0) sounding.add(sharedPay.note[i]); else if (sharedPay.type[i] === 1) sounding.delete(sharedPay.note[i]);
   }
   if (heard.join(' | ') !== '48 51 55 58 62 | 44 48 51 55 | 51 55 58 62 | 46 50 53 56') throw new Error(`code lane: chords that share notes sound as ${heard.join(' | ')}`);
+  {   // chords of one's own: notes("...") in a const, played by name or as itself
+    const { compileClip } = await import('../src/live/compile.js');
+    const options = { ticks: 128, barTicks: 32, machines: new Set(['pad']), resolve: () => { throw new Error('none'); } };
+    const heard = code => { const r = compileClip(code, options); return { ...r, chords: r.steps.map(x => [x.chord, x.notes?.join(' ')]) }; };
+    const own = heard('const pad = chord("<dark lift dark C3:maj>").sound("pad");\nconst dark = notes("d4 c3, eb3 ab3");\nconst lift = notes("f1 C3:m7");');
+    assert.deepEqual(own.chords, [['dark', '48 51 56 62'], ['lift', '29 48 51 55 58'], ['dark', '48 51 56 62'], ['C3:maj', '48 52 55']]);
+    assert.deepEqual(own.tracks.map(t => t.name), ['pad'], 'a chord is not a track');
+    assert.deepEqual(heard('const dark = notes("c3 g3");\nconst pad = chord(cat(dark, notes("e3 b3"))).sound("pad").transpose(12);').chords.slice(0, 2), [['dark', '60 67'], ['e3 b3', '64 71']]);
+    assert.match(heard('const pad = chord("drak").sound("pad");').problems[0].message, /const drak = notes/, 'an unknown name says how to make it');
+    assert.equal(heard('const notes = "C3:maj";\nconst pad = chord(notes).sound("pad");').chords[0][1], '48 52 55', 'a clip with a const called notes still runs');
+  }
   console.log('ok: code lanes');
 }
 

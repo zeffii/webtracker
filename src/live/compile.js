@@ -18,10 +18,34 @@ export function chordNotes(token) {
   return chordMidi(s, { octave: 3 });
 }
 
+// A chord of one's own: const dark = notes("c3 eb3 ab3 d4"). It is played by its name, chord("<dark C3:m9>"), or as itself, chord(dark).
+export class OwnChord {
+  constructor(notes, name) { this.notes = notes; this.name = name; }   // name: the notes as written, until evaluate() knows the const it is in
+}
+
+// The notes of a chord of one's own: a list of them, or text with spaces or commas between. A chord's name stands for all its notes ("f1 C3:m9").
+function ownChord(...given) {
+  const words = given.flat().flatMap(part => String(part).replace(/[[\],]/g, ' ').trim().split(/\s+/)).filter(Boolean);
+  if (!words.length) throw new Error('notes needs the notes of the chord: notes("c3 eb3 g3")');
+  const all = words.flatMap(word => (word.includes(':') ? chordNotes(word) : [P.toNote(word)]));
+  return new OwnChord([...new Set(all)].sort((a, b) => a - b), words.join(' '));
+}
+
+// The chord() of a clip. `own` finds a chord the clip made itself by its name; it is asked when the pattern plays, when all of them are known.
+const chordPattern = own => pat => P.asPattern(pat).fmap(v => {
+  const made = v instanceof OwnChord ? v : own.get(String(v));
+  if (made) return { notes: made.notes, chord: made.name };   // (its name goes along, for the timeline)
+  let notes;
+  try { notes = chordNotes(v); } catch (err) {
+    throw new Error(`${err.message}. A chord is a name such as C3:m9, or one of your own: const ${/^[A-Za-z_]\w*$/.test(String(v)) ? v : 'dark'} = notes("c3 eb3 g3")`);
+  }
+  return { notes, chord: String(v) };
+});
+
 export const LIBRARY = {
   s: control('s', String), sound: control('s', String),
   note: control('note', P.toNote), n: control('note', P.toNote),
-  chord: pat => P.asPattern(pat).fmap(v => ({ notes: chordNotes(v), chord: String(v) })),   // (its name goes along, for the timeline)
+  chord: chordPattern(new Map()), notes: ownChord,
   seq: P.seq, fastcat: P.fastcat, cat: P.cat, slowcat: P.slowcat, stack: P.stack, timecat: P.timecat, silence: P.silence, pure: P.pure, mini: P.mini,
   sine: P.sine, cosine: P.cosine, saw: P.saw, isaw: P.isaw, tri: P.tri, square: P.square, rand: P.rand, ramp: P.ramp,
   fast: curried('fast'), slow: curried('slow'), early: curried('early'), late: curried('late'), degradeBy: curried('degradeBy'),
@@ -87,7 +111,9 @@ function statementLines(code, name) {
 // A track is a const holding a pattern; its name starting with _ mutes it.
 export function evaluate(code) {
   const names = declaredNames(code);
-  const lib = { ...LIBRARY, __s: tagged };
+  const ownChords = new Map();   // name -> OwnChord, filled once the code has run
+  const lib = { ...LIBRARY, chord: chordPattern(ownChords), __s: tagged };
+  if (names.includes('notes')) delete lib.notes;   // (clips older than notes() may have a const of that name)
   let scope;
   try {
     const run = new Function(...Object.keys(lib), `"use strict";\n${tagStrings(code)}\n;return { ${names.join(', ')} };`);   // eslint-disable-line no-new-func
@@ -98,6 +124,7 @@ export function evaluate(code) {
   const tracks = [];
   for (const name of names) {
     const value = scope[name];
+    if (value instanceof OwnChord) { value.name = name; ownChords.set(name, value); }
     if (!(value instanceof P.Pattern)) continue;
     tracks.push({ name, muted: name.startsWith('_'), lines: statementLines(code, name), pattern: value });
   }
