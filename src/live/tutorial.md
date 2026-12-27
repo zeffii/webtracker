@@ -16,7 +16,7 @@ You can get a long way with three things:
 const kick = s("kick*4");
 ```
 
-1. Open the demo song `codelane1`: `?demo=codelane1` in the web app, File > Demos in native Wax.
+1. Open the demo song `codelane2`: `?demo=codelane2` in the web app, File > Demos in native Wax.
 2. In the sequence view, put the cursor on `intro` in the `code` lane and press Shift+L to loop it.
 3. Open the Pattern screen and press Enter to edit the code.
 4. Paste the line above over everything, press Ctrl+Enter, then F5 to play.

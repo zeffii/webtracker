@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 928 · 2026-12-27
+
+- Demo **codelane2**: codelane1 with its kick an octave lower. The Strudel tutorial and its page use it.
+
 ## 927 · 2026-12-27
 
 - New page, `strudel.html`: the Strudel tutorial with sound. Every example plays with the real engine, can be changed on the spot (the picture follows the typing, Ctrl+Enter plays the change), and there is a box for your own code. It shows the same text as the tutorial inside Wax, which links to it.

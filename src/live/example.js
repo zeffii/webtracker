@@ -1,4 +1,4 @@
-// The tutorial's examples as something to draw: code compiled as a clip of a song with the machines of the demo song codelane1, in bars of
+// The tutorial's examples as something to draw: code compiled as a clip of a song with the machines of the demo song codelane2, in bars of
 // four beats of eight ticks. Used by the web's tutorial window and, through native.js, the native one.
 import { compileClip } from './compile.js';
 import { timeline } from './timeline.js';

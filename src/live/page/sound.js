@@ -1,4 +1,4 @@
-// Plays the Strudel page's examples: Wax's own engine with the demo song codelane1, whose code lane is given the example as its one clip,
+// Plays the Strudel page's examples: Wax's own engine with the demo song codelane2, whose code lane is given the example as its one clip,
 // looped. One example plays at a time. The engine starts with the first press of play (a browser allows no sound before a click).
 import { Engine } from '../../audio/engine.js';
 import { parseProject } from '../../project/file.js';
@@ -7,7 +7,7 @@ import { openOnEngine } from '../../player/open.js';
 import { livePayload, paramResolver } from '../lanes.js';
 import { BAR_TICKS } from '../example.js';
 
-const SONG = new URL('../../project/demos/codelane1.wax', import.meta.url);
+const SONG = new URL('../../project/demos/codelane2.wax', import.meta.url);
 
 let starting = null, band = null;   // band: { engine, project, codeLane, settings } once the engine runs
 let clip = null;                    // what plays: { code, ticks }

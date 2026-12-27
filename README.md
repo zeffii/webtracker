@@ -285,7 +285,7 @@ Noise colours (m237): `tilt` in dB/oct (-6 brown, -3 pink, 0 white, +3 blue, +6 
 
 ## The Strudel page
 
-`strudel.html` is the code lanes' tutorial as a page: every example drawn as time, playable with the real engine, and editable. Its text is `src/live/tutorial.md`, the same file the tutorial window inside Wax (web and native) shows, so a change there changes all three. The page itself is `src/live/page/` (`page.js` builds it, `example-card.js` is one example, `sound.js` plays them with the machines of the demo song `codelane1`).
+`strudel.html` is the code lanes' tutorial as a page: every example drawn as time, playable with the real engine, and editable. Its text is `src/live/tutorial.md`, the same file the tutorial window inside Wax (web and native) shows, so a change there changes all three. The page itself is `src/live/page/` (`page.js` builds it, `example-card.js` is one example, `sound.js` plays them with the machines of the demo song `codelane2`).
 
 ## The player
 
