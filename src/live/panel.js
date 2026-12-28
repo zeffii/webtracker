@@ -2,6 +2,7 @@
 // coloured by track, and while the song plays the steps sounding now are lit. Ctrl+Enter applies the code (the lane plays it
 // from then on) and the caret stays in it, Tab or Esc goes back to the grid; a mistake keeps the last code that worked playing, and its line is marked.
 // The timeline under the code follows the text as it is typed (the draft), before any of it is applied.
+import { isCommentKey, toggleCommentIn } from './comment.js';
 import { highlightLive } from './highlight.js';
 import { createTimelineView } from './timelineview.js';
 
@@ -22,7 +23,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   root.innerHTML = `<div class="lv-head"><span class="lv-title"></span><span class="lv-state"></span><button type="button" class="lv-tut" title="How to write this language, with examples to copy">tutorial</button><button type="button" class="lv-tl" title="The notes this code plays, as blocks along the bars">timeline</button></div>
     <div class="lv-box"><pre class="lv-hl" aria-hidden="true"></pre><textarea class="lv-ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Code of the clip"></textarea></div>
     <div class="lv-msg" aria-live="polite"></div>
-    <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Tab</kbd>, <kbd>Esc</kbd> grid &nbsp; <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> text size &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 d#2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .at(&quot;4 16 24&quot;) for the ticks to play on, .gain .velocity .hold .dur .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
+    <div class="lv-keys"><kbd>Ctrl</kbd> <kbd>Enter</kbd> apply &nbsp; <kbd>Tab</kbd>, <kbd>Esc</kbd> grid &nbsp; <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> text size &nbsp; <kbd>Ctrl</kbd> <kbd>/</kbd> comment out &nbsp; <kbd>Enter</kbd> in the grid: edit the clip <span class="lv-help" title="One cycle is one bar. Each const that holds a pattern with a machine is a track: s(&quot;kick*4&quot;) plays the machine kick, note(&quot;c2 d#2&quot;).sound(&quot;bass&quot;) notes on bass, chord(&quot;&lt;F#3:m7 D3:maj7&gt;&quot;) chords. Strings: ~ rest, [a b] one step, &lt;a b&gt; one per cycle, *2 /2, (3,8) Euclidean, ? sometimes, @2 wider, !2 twice. Then .at(&quot;4 16 24&quot;) for the ticks to play on, .gain .velocity .hold .dur .transpose .slow .fast .rev .every(4, fast(2)) .during(&quot;4-12&quot;) .swing .humanize .arp(8, &quot;updown&quot;), and any parameter of the machine by name: .cutoff(800), .p(&quot;filt1.cutoff&quot;, saw.range(200, 2000).slow(8)). A name starting with _ mutes the track.">(?)</span></div>`;
   host.append(root);
   const ta = root.querySelector('.lv-ta'), hl = root.querySelector('.lv-hl'), title = root.querySelector('.lv-title'), state = root.querySelector('.lv-state'), msg = root.querySelector('.lv-msg');
 
@@ -181,6 +182,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   ta.addEventListener('keydown', e => {
     if (!/^F\d+$/.test(e.key)) e.stopPropagation();   // the keys belong to the code while it is being edited (F5 to F8 still play and stop)
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); take(); return; }
+    if (isCommentKey(e)) { e.preventDefault(); toggleCommentIn(ta); return; }
     const size = sizeForKey(e);
     if (size !== null) { e.preventDefault(); setSize(size); return; }
     if (e.key === 'Escape' || (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey)) { e.preventDefault(); back(); }

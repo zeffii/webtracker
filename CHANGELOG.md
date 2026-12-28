@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 941 · 2026-12-28
+
+- **Code lane editor: Ctrl+/** comments out the line of the caret or the selected lines with `//`, and brings them back. Ctrl+Z undoes it. It works in the longer examples of the tutorial page too.
+- A `const` inside `/* ... */` no longer stops the clip with an error.
+
 ## 940 · 2026-12-28
 
 - **Code lane: `.dur(4)`** holds a note for 4 ticks. It was called `.ticks`, which still works. The tutorial says dur everywhere.

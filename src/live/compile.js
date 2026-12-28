@@ -84,8 +84,13 @@ const tagged = (at, text) => { const s = new String(text); s.loc = at; return s;
 // The names a piece of code declares at its top level (const, let, var at the start of a line).
 export function declaredNames(code) {
   const names = [];
-  for (const m of code.matchAll(/^[ \t]*(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=/gm)) if (!names.includes(m[1])) names.push(m[1]);
+  for (const m of blankComments(code).matchAll(/^[ \t]*(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=/gm)) if (!names.includes(m[1])) names.push(m[1]);
   return names;
+}
+
+// The code with its comments as spaces, every other character in its place: a const that is commented out is none.
+function blankComments(code) {
+  return code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, part => (part[0] === '/' ? part.replace(/[^\n]/g, ' ') : part));
 }
 
 // The 1-based line of an error thrown from code made by new Function, or null.
@@ -96,12 +101,12 @@ function errorLine(err) {
 
 // Where each track's statement sits in the code (its first and last line, 1-based), for colouring it in the editor.
 function statementLines(code, name) {
-  const lines = code.split('\n');
+  const lines = blankComments(code).split('\n'), written = code.split('\n');
   const first = lines.findIndex(l => new RegExp(`^[ \\t]*(?:const|let|var)[ \\t]+${name.replace(/\$/g, '\\$')}[ \\t]*=`).test(l));
   if (first < 0) return null;
   let last = first;
   for (let k = first + 1; k < lines.length; k++) {
-    if (/^[ \t]*(?:const|let|var)[ \t]/.test(lines[k]) || !lines[k].trim()) break;
+    if (/^[ \t]*(?:const|let|var)[ \t]/.test(lines[k]) || !written[k].trim()) break;   // (a line commented out inside the statement does not end it)
     last = k;
   }
   return [first + 1, last + 1];

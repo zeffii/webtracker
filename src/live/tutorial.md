@@ -62,6 +62,8 @@ const kick = s("kick*4");
 3. Open the Pattern screen and press Enter to edit the code.
 4. Paste the line above over everything and press F5 to play. While it plays, Ctrl+Enter makes a change heard.
 
+Ctrl+/ comments out the line of the cursor, or every selected line, and brings it back. Use it to try a line without one of its settings.
+
 The same picture is drawn under your own code while you type. Put the cursor on a step to see its notes outlined. A mistake never stops the music: the last code that worked keeps playing.
 
 ## One bar, split up
@@ -165,6 +167,11 @@ A loop is one bar long, unless you give its length in ticks:
 A length written before `.at` stays with its own note:
 
 ::show 1 | note("c2 c2 c2").dur("1 3 8").at("4 16 24") | 1, 3 and 8 ticks, in that order.::
+
+A setting that should change from hit to hit goes after `.at`. Before it, one note has one value, and every hit repeats that:
+
+::show 1 | note("c2").cutoff("300 900 2000").at("4 16 24") | Before: all three at 300.::
+::show 1 | note("c2").at("4 16 24").cutoff("300 900 2000") | After: each reads the value of its own moment.::
 
 ## How long a note is held
 

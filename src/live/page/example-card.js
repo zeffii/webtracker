@@ -2,6 +2,7 @@
 // While it plays, a line moves through the picture, the steps that sound light up in the code, and Ctrl+Enter swaps changed code in.
 import { copyText } from '../../ui/kit/floatwin.js';
 import { compileExample, exampleRows, wholeLine, BAR_TICKS, BEAT_TICKS } from '../example.js';
+import { isCommentKey, toggleCommentIn } from '../comment.js';
 import { highlightLive } from '../highlight.js';
 import { createTimelineView } from '../timelineview.js';
 import * as sound from './sound.js';
@@ -86,6 +87,7 @@ export function createExampleCard({ code: original, bars, words = '', line = fal
   box.addEventListener('input', () => { read(); onChange(box.value); });
   box.addEventListener('keydown', e => {
     if (e.key === 'Escape') box.blur();
+    if (!line && isCommentKey(e)) { e.preventDefault(); toggleCommentIn(box); return; }
     if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     if (playing !== card) { play(); return; }

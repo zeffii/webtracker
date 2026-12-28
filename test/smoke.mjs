@@ -13175,6 +13175,24 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").hold("<0.25 0.75 0.5 1>")'), [8, 24, 16, 32]);
     assert.deepEqual(held('note("c2*4").slow(4).sound("bass").ticks(3).gate(0.5)'), [3, 3, 3, 3], 'ticks counts where a note has both');
   }
+  {   // Ctrl+/ comments lines out and back in, keeping what was selected
+    const { toggleComment } = await import('../src/live/comment.js');
+    const toggled = (code, from, to = from) => {
+      const c = toggleComment(code, from, to);
+      if (!c) return null;
+      const all = code.slice(0, c.start) + c.text + code.slice(c.end);
+      return `${all.slice(0, c.from)}[${all.slice(c.from, c.to)}]${all.slice(c.to)}`;
+    };
+    assert.equal(toggled('a\n  .b()\nc', 5), 'a\n  // .[]b()\nc', 'the line of the caret, the mark at its indent');
+    assert.equal(toggled('a\n  // .b()\nc', 8), 'a\n  .[]b()\nc', 'and back');
+    assert.equal(toggled('  a\n\n    b\nc', 0, 11), '[  // a\n\n  //   b\n]c', 'several lines, not the blank one, nor the line the selection only reaches');
+    assert.equal(toggled('// a\nb', 0, 6), '[// // a\n// b]', 'with one line still in, all of them go out');
+    assert.equal(toggled('//a\n// b', 0, 8), '[a\nb]');
+    assert.equal(toggled('a\n\nb', 2), null);
+    const { evaluate } = await import('../src/live/compile.js');
+    const names = code => evaluate(code).tracks.map(t => [t.name, ...t.lines].join(' '));
+    assert.deepEqual(names('/*\nconst b = s("x");\n*/\n// const c = s("y");\nconst e = s("k")\n  // .fast(2)\n  .slow(2);'), ['e 5 7'], 'a track that is commented out is none');
+  }
   {   // .at plays on the ticks named: the first event of the loop on the first, and round again
     const run = (text, ticks = 64) => compileClip(`const a = ${text}.sound("bass");`, { ticks, barTicks: 32, machines: new Set(['bass']), resolve });
     const played = (text, ticks) => run(text, ticks).steps.map(s => `${s.at}:${s.notes[0]}/${s.off - s.at}`).join(' ');
