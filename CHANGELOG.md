@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 936 · 2026-12-28
+
+- **The Strudel tutorial starts with the one rule behind the language**: a string is one bar, and what is in it shares that bar out. In pictures, then one whole line taken apart, then how to start from a pattern of your own with As code.
+
 ## 935 · 2026-12-28
 
 - **Code typed in a code lane is never left out.** It went into the song only on Ctrl+Enter, although the timeline drew it already: Play then played nothing, and Save left it out. Now it is applied as well when the song starts, when it is saved, and when the box is left. While the song plays, Ctrl+Enter is still how a change is heard at once. With a mistake in it the last code that worked keeps playing.

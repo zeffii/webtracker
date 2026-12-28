@@ -4,11 +4,52 @@ Every picture is time, from left to right: a line for each beat, a stronger one 
 
 Click an example to copy it. Ctrl+wheel makes all of this bigger or smaller.
 
-You can get a long way with three things:
+## The one rule
 
-::show 1 | s("kick kick kick") | Words are steps. They share the bar.::
-::show 1 | s("kick ~ kick kick") | `~` is a gap.::
-::show 2 | s(cat("kick*4", "kick ~ kick kick")) | `cat` plays one bar after another.::
+**A string is one bar, and what is in it shares that bar out.** Nearly everything else follows from that. Two bars of each:
+
+::show 2 | note("c3 g3") | `a b` Both in every bar, half each.::
+::show 2 | note("<c3 g3>") | `<a b>` They take turns, one per bar.::
+::show 2 | note("c3*6") | `a*6` Six times in the bar.::
+::show 2 | note("c3(3,8)") | `a(3,8)` Three hits spread over eight steps.::
+::show 2 | note("c3 ~ [g3 g3] ~") | `~` is a gap, `[ ]` fits several into the space of one.::
+
+They combine. Read it from the inside out:
+
+::show 2 | note("<c3 g3>*6") | `<a b>*6` Take turns, six times a bar.::
+
+The rule is the same for everything you can put in a string: notes, chords, how long, how loud, a knob.
+
+::show 2 | note("c3*6").ticks("<2 4>*6") | How long: 2 ticks, 4 ticks, in turn.::
+::show 2 | note("c3*6").velocity("<0.9 0.4>*6") | How loud: hard, soft, in turn.::
+::show 2 | note("c3*6").velocity("0.9 0.4") | Hard for half a bar, soft for the other half.::
+
+### A whole line, taken apart
+
+```2
+const pad = chord("<C#3:m9 E3:maj7>(6,24)")
+  .sound("pad").ticks("<2 4>*6");
+```
+
+| Part | What it says |
+| --- | --- |
+| `const pad =` | A track, called pad. |
+| `chord("...")` | The string holds chords. (`note` for notes, `s` for just a machine's name.) |
+| `<C#3:m9 E3:maj7>` | These two take turns, one per bar. |
+| `(6,24)` | Six hits spread over 24 steps. |
+| `.sound("pad")` | The machine called pad plays it. |
+| `.ticks("<2 4>*6")` | Held for 2 ticks, then 4, in turn, six times a bar. |
+
+## Start from your own pattern
+
+The quickest way in is a rhythm you already know:
+
+1. Play or type it in the pattern editor, as you always do.
+2. Right-click it and pick **As code**.
+3. Copy the code and paste it into a clip of a code lane.
+4. Change one number and watch the picture under the code. Then change another.
+
+You know what it should sound like, so you can see at once what each part does.
 
 ## Your first code lane
 
@@ -19,9 +60,9 @@ const kick = s("kick*4");
 1. Open the demo song `codelane2`: `?demo=codelane2` in the web app, File > Demos in native Wax.
 2. In the sequence view, put the cursor on `intro` in the `code` lane and press Shift+L to loop it.
 3. Open the Pattern screen and press Enter to edit the code.
-4. Paste the line above over everything, press Ctrl+Enter, then F5 to play.
+4. Paste the line above over everything and press F5 to play. While it plays, Ctrl+Enter makes a change heard.
 
-The same picture is drawn under your own code while you type, before Ctrl+Enter makes it sound. Put the cursor on a step to see its notes outlined. A mistake never stops the music: the last code that worked keeps playing.
+The same picture is drawn under your own code while you type. Put the cursor on a step to see its notes outlined. A mistake never stops the music: the last code that worked keeps playing.
 
 ## One bar, split up
 
