@@ -145,9 +145,11 @@ export class Pattern {
   gain(v) { return this.set('gain', v); }
   velocity(v) { return this.set('velocity', v); }
   vel(v) { return this.velocity(v); }
-  gate(v) { return this.set('gate', v); }
-  legato(v) { return this.gate(v); }
-  // How long a note is held in the song's ticks, whatever its step's length (in place of gate, a part of the step). Wax's own: Strudel has no ticks.
+  // How much of its step a note is held: 0.5 is half of it, 2 runs on into the next. (gate: its first name; legato: Tidal's and Strudel's.)
+  hold(v) { return this.set('hold', v); }
+  gate(v) { return this.hold(v); }
+  legato(v) { return this.hold(v); }
+  // How long a note is held in the song's ticks, whatever its step's length (in place of hold, a part of the step). Wax's own: Strudel has no ticks.
   ticks(v) { return this.set('ticks', v); }
   transpose(n) { return this.set('transpose', n); }
   note(v) { return this.set('note', mapPattern(asPattern(v), toNote)); }

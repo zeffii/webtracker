@@ -8,7 +8,7 @@ const TEXT = new URL('../tutorial.md', import.meta.url);
 const OWN = 'webtracker.strudelOwn';   // the text of the "Your own" box
 const FIRST = `const kick = s("kick*4");
 const hats = s("[~ hat]*4").gain(0.6);
-const bass = note("<c2*8 c2*8 g#1*8 a#1*8>").sound("bass").gate(0.5)
+const bass = note("<c2*8 c2*8 g#1*8 a#1*8>").sound("bass").hold(0.5)
   .cutoff(sine.range(300, 1500).slow(4));
 const pad  = chord("<C3:m9 C3:m9 G#2:maj7 A#2:7>").sound("pad").gain(0.5);`;
 

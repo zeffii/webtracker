@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 938 · 2026-12-28
+
+- **Code lane: `.hold(0.5)`** holds a note for half its step. It was called `.gate`, which still works, as does `.legato`. The tutorial says hold everywhere. A machine's own parameter of that name (arp, gate, mosh, snarl) is `.p("hold", 80)`.
+
 ## 937 · 2026-12-28
 
 - Strudel tutorial: an example had two loudness values that no note ever took, as its notes are uneven and the values were not. It is put right, and "Loudness and feel" shows in two pictures how a note takes the value that holds as it starts.
