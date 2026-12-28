@@ -198,8 +198,9 @@ export class Pattern {
   hold(v) { return this.set('hold', v); }
   gate(v) { return this.hold(v); }
   legato(v) { return this.hold(v); }
-  // How long a note is held in the song's ticks, whatever its step's length (in place of hold, a part of the step). Wax's own: Strudel has no ticks.
-  ticks(v) { return this.set('ticks', v); }
+  // How long a note is held in the song's ticks, whatever its step's length (in place of hold, a part of the step). Wax's own: Strudel has no ticks. (ticks: its first name.)
+  dur(v) { return this.set('dur', v); }
+  ticks(v) { return this.dur(v); }
   transpose(n) { return this.set('transpose', n); }
   note(v) { return this.set('note', mapPattern(asPattern(v), toNote)); }
   // A node parameter of the machine: "cutoff" (the first node that has one) or "filt1.cutoff".

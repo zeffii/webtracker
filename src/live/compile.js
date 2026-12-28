@@ -168,7 +168,7 @@ export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit =
       }
       const notes = Array.isArray(v.notes) ? v.notes : [v.note ?? 60];
       const vel = Math.max(0, Math.min(1, (v.velocity ?? 1) * (v.gain ?? 1)));
-      const length = Math.max(0.05, v.ticks !== undefined ? Number(v.ticks) || 0 : (end - at) * (v.hold ?? 1));
+      const length = Math.max(0.05, v.dur !== undefined ? Number(v.dur) || 0 : (end - at) * (v.hold ?? 1));
       Object.assign(step, { machine, notes: [], off: Math.min(ticks, at + length), vel, ...(v.chord ? { chord: v.chord } : {}) });
       for (const n0 of notes) {
         const note = Math.round(Number(n0) + Number(v.transpose ?? 0));

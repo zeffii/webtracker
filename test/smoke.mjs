@@ -13168,7 +13168,8 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
   }
   {   // .ticks holds a note for so many ticks, however long its step; .gate for a part of the step
     const held = text => compileClip(`const a = ${text};`, { ticks: 128, barTicks: 32, machines: new Set(['bass']), resolve }).steps.map(s => s.off - s.at);
-    assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").ticks("<8 24 16 32>")'), [8, 24, 16, 32]);
+    assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").dur("<8 24 16 32>")'), [8, 24, 16, 32]);
+    assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").ticks("<8 24 16 32>")'), [8, 24, 16, 32], 'ticks is dur by its first name');
     assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").gate("<0.25 0.75 0.5 1>")'), [8, 24, 16, 32]);
     for (const name of ['gate', 'legato']) assert.deepEqual(held(`note("<c2 d2 e2 f2>").sound("bass").${name}(0.5)`), held('note("<c2 d2 e2 f2>").sound("bass").hold(0.5)'), `${name} is hold by another name`);
     assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").hold("<0.25 0.75 0.5 1>")'), [8, 24, 16, 32]);

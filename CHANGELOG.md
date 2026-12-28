@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 940 · 2026-12-28
+
+- **Code lane: `.dur(4)`** holds a note for 4 ticks. It was called `.ticks`, which still works. The tutorial says dur everywhere.
+
 ## 939 · 2026-12-28
 
 - **Code lane: `.at("4 16 24")`** plays on the ticks you name, counted from 0 at the start of the bar: `chord("<C#3:m9!3 E3:maj7>").at("4 16 24")`. The first tick plays the first chord, the second the second, and round again. `.at("4 16 40", 64)` makes the loop 64 ticks long. The tutorial has a section about it, with pictures.
