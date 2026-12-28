@@ -24,6 +24,10 @@ export class Hap {
 // Limits, so a slip of the keyboard (kick*99999) is a message and not a program that hangs.
 const MOST_CYCLES = 60000, MOST_STEPS = 1024;
 
+// A cycle's length in the song's ticks, for what is written in ticks (.at). The clip being worked out sets it before its patterns are asked.
+let ticksPerCycle = 32;
+export function setTicksPerCycle(ticks) { ticksPerCycle = ticks; }
+
 // Splits a span at the cycle boundaries, so each piece lies in one cycle.
 function cycleSpans(b, e) {
   if (e - b > MOST_CYCLES) throw new Error('far too many steps: a * or .fast() is too high');
@@ -110,6 +114,51 @@ export class Pattern {
   }
   // For a parameter: it follows this pattern all the time a note sounds, not only where the note starts.
   held() { return new Pattern((b, e) => this.query(b + 1e-7, e + 1e-7), { signal: true }); }
+  // Played on the ticks named: "4 16 24", counted from 0 at the start of a loop of `loop` ticks (a bar, unless it is given). A loop plays one cycle
+  // of this pattern: its first tick the first event, its second the second, and round again when there are more ticks than events. Each lasts
+  // until the next one; the last until the next loop's first. The ticks are a pattern too, one cycle of it a loop: "<[4 16 24] [0 8]>".
+  at(places, loop, ...more) {
+    if (more.length) throw new Error('at takes its ticks in one string: .at("4 16 24")');
+    const list = asPattern(places), given = loop === undefined ? null : num(loop, 'at');
+    if (given !== null && given < 1) throw new Error('the loop of .at is at least 1 tick long');
+    // the ticks of loop number k: [{ at (in cycles), locs }], in the order of time
+    const placesOf = (k, length) => list.onsets(k, k + 1).map(h => {
+      const tick = Number(String(h.value));
+      if (!Number.isFinite(tick)) throw new Error(`.at needs ticks, not "${h.value}"`);
+      if (tick < 0) throw new Error(`.at: ticks count from 0, not ${tick}`);
+      if (tick >= length) throw new Error(`.at: tick ${tick} is past the end, the loop is ${length} ticks. Give a longer one: .at("...", ${(floor(tick / ticksPerCycle) + 1) * ticksPerCycle})`);
+      return { at: (k * length + tick) / ticksPerCycle, locs: h.locs };
+    }).sort((x, y) => x.at - y.at).filter((p, i, all) => !i || !same(p.at, all[i - 1].at));
+    // what this pattern plays in cycle c, in turn: each entry the events that start together
+    const turnsOf = c => {
+      const turns = [];
+      for (const h of this.query(c, c + 1).filter(x => x.whole).sort((x, y) => x.whole[0] - y.whole[0])) {
+        const last = turns[turns.length - 1];
+        if (last && same(last[0].whole[0], h.whole[0])) last.push(h); else turns.push([h]);
+      }
+      return turns;
+    };
+    return new Pattern((b, e) => {
+      if (this.signal) throw new Error('.at places notes and steps, not a wave');
+      const length = given ?? ticksPerCycle, cycles = length / ticksPerCycle;
+      if ((e - b) / cycles > MOST_CYCLES) throw new Error('far too many steps: the loop of .at is too short');
+      const out = [], places = new Map(), turns = new Map();
+      const kept = (map, k, make) => { if (!map.has(k)) map.set(k, make(k)); return map.get(k); };
+      const inLoop = k => (k < 0 ? [] : kept(places, k, n => placesOf(n, length)));
+      for (let k = floor(b / cycles) - 1; k * cycles < e - EPS; k++) {   // (from the loop before: its last one may still sound)
+        const here = inLoop(k);
+        here.forEach((place, i) => {
+          const end = here[i + 1]?.at ?? inLoop(k + 1)[0]?.at ?? (k + 1) * cycles;
+          const from = Math.max(b, place.at), to = Math.min(e, end);
+          if (to <= from + EPS) return;
+          const events = kept(turns, k, turnsOf);
+          if (!events.length) return;
+          for (const h of events[i % events.length]) out.push(new Hap([place.at, end], [from, to], h.value, [...h.locs, ...place.locs]));
+        });
+      }
+      return out;
+    });
+  }
   // The pattern sampled n times a cycle (for a signal: n even steps).
   segment(n) { n = num(n, 'segment'); return pure(true).fast(n).withStructureOf(this); }
 

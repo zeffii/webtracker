@@ -141,6 +141,31 @@ const arp = chord("<dark lift>").arp(16, "updown")
 ::show 1 | chord(notes("c3 g3 d4")).arp(8, "up") | Without a name.::
 ::show 1 | chord(notes("f2 C3:m9")) | A known chord with a bass note under it.::
 
+## On the ticks you name
+
+When you know the ticks, name them. They count from 0 at the start of the bar, as the rows of a pattern do.
+
+::show 1 | note("c2").at("4 16 24") | On ticks 4, 16 and 24.::
+::show 1 | note("c2").at("4 16 24").ticks(2) | The same, each held for 2 ticks.::
+
+The first tick plays the first note or chord, the second tick the second. When there are more ticks than notes, it goes round again.
+
+::show 1 | chord("C3:m9 G#2:maj7 A#2:7").at("4 16 24") | Three chords, three ticks.::
+::show 4 | chord("<C3:m9!3 G#2:maj7>").at("4 16 24").ticks(3) | One chord a bar: every tick of the bar plays it.::
+
+The ticks take turns with `< >`, like everything else:
+
+::show 2 | s("kick").at("<[0 12 20] [0 6 12 26]>").ticks(2) | Another rhythm in the second bar.::
+
+A loop is one bar long, unless you give its length in ticks:
+
+::show 2 | s("kick").at("0 12 28 40 58", 64).ticks(2) | Two bars, written as one.::
+::show 3 | note("c2 d#2 g2").at("0 8 16", 24) | A loop of 24 ticks moves against the bar.::
+
+A length written before `.at` stays with its own note:
+
+::show 1 | note("c2 c2 c2").ticks("1 3 8").at("4 16 24") | 1, 3 and 8 ticks, in that order.::
+
 ## How long a note is held
 
 ```4
@@ -330,6 +355,7 @@ This one fits the `groove` clip, which is eight bars long.
 ::show 1 | s("kick@3 kick") | A step three wide::
 ::show 1 | s("kick(3,8)") | 3 hits over 8 steps::
 ::show 1 | s("kick(3,8,5)") | The same, turned by 5 steps::
+::show 1 | s("kick").at("4 16 24").ticks(2) | On ticks 4, 16 and 24::
 ::show 1 | s("kick*8?") | Dropped half of the time::
 ::show 1 | s("kick*4, [~ hat]*4") | Both at once::
 ::show 2 | s(cat("kick*4", "kick ~")) | One phrase per bar::
@@ -355,6 +381,7 @@ These make no sound, so there is nothing to draw.
 | `a ] is missing` | A bracket was opened and not closed. |
 | `no node of "kick" has a parameter "cutoff"` | That machine has no such control. |
 | `.fast is not a function` | A bare string has no functions. Wrap it: `mini("c2 d#2").fast(2)`. |
+| `.at: tick 40 is past the end` | A bar has 32 ticks here. Give a longer loop: `.at("0 40", 64)`. |
 | `far too many steps` | A `*` or `.fast()` is much too high. |
 | No error and no sound | The line needs a `const name =` in front, or its name starts with `_`. |
 
@@ -371,5 +398,6 @@ One rhythm is spelled differently on strudel.cc. There, `(3,8)` gives this, whic
 | Sounds | The machines in your song | Samples such as `bd`, `sd`, `hh` |
 | Tempo | The song's BPM | `setcpm(127/4)` for 127 BPM |
 | Stop | F8 | Ctrl+. |
+| On named ticks | `.at("4 16 24")` | No such thing: `"~@4 c2@12 c2@8 c2@8"` |
 | Note length | `.ticks(8)` or `.hold(0.25)` | `.clip(0.25)` |
 | A chord by its notes | `const dark = notes("c3 d#3 g#3")` | `const dark = "[c3,d#3,g#3]"`, played with `note(dark)` |

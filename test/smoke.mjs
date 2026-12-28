@@ -13174,6 +13174,19 @@ const burst = new Float32Array(4800).map((_, i) => (Math.sin(i * 0.7) + Math.sin
     assert.deepEqual(held('note("<c2 d2 e2 f2>").sound("bass").hold("<0.25 0.75 0.5 1>")'), [8, 24, 16, 32]);
     assert.deepEqual(held('note("c2*4").slow(4).sound("bass").ticks(3).gate(0.5)'), [3, 3, 3, 3], 'ticks counts where a note has both');
   }
+  {   // .at plays on the ticks named: the first event of the loop on the first, and round again
+    const run = (text, ticks = 64) => compileClip(`const a = ${text}.sound("bass");`, { ticks, barTicks: 32, machines: new Set(['bass']), resolve });
+    const played = (text, ticks) => run(text, ticks).steps.map(s => `${s.at}:${s.notes[0]}/${s.off - s.at}`).join(' ');
+    assert.equal(played('note("<c2 d2>").at("4 16 24")'), '4:36/12 16:36/8 24:36/12 36:38/12 48:38/8 56:38/8', 'one a bar plays on every tick of its bar, held until the next');
+    assert.equal(played('note("c2 d2 e2").at("0 3 6").ticks(2)', 32), '0:36/2 3:38/2 6:40/2', 'the notes go to the ticks in turn, however close these are');
+    assert.equal(played('note("c2 c2 c2").ticks("1 3 5").at("0 3 6")', 32), '0:36/1 3:36/3 6:36/5', 'a length given before goes along');
+    assert.equal(played('note("c2").at("<[0 8] 4>").ticks(1)'), '0:36/1 8:36/1 36:36/1');
+    assert.equal(played('note("c2 d2").at("4 40", 64).ticks(1)', 128), '4:36/1 40:38/1 68:36/1 104:38/1', 'a loop of two bars');
+    assert.equal(played('note("c2 d2 e2").at("0 8 16", 24).ticks(1)', 48), '0:36/1 8:38/1 16:40/1 24:36/1 32:38/1 40:40/1', 'and one shorter than a bar');
+    assert.match(run('note("c2").at("0 40")').problems[0].message, /tick 40 is past the end.*64/);
+    assert.match(run('note("c2").at("x")').problems[0].message, /needs ticks/);
+    assert.match(run('note("c2").at(4, 16, 24)').error.message, /in one string/);
+  }
   {   // an arpeggio goes the way the code says (the word is a string of the code, an object that knows its place)
     const order = way => compileClip(`const a = chord("C3:m").arp(6, "${way}").sound("bass");`, { ticks: 32, barTicks: 32, machines: new Set(['bass']), resolve }).steps.map(s => s.notes[0] - 48).join(' ');
     assert.deepEqual(['up', 'down', 'updown'].map(order), ['0 3 7 0 3 7', '7 3 0 7 3 0', '0 3 7 3 0 3']);

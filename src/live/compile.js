@@ -142,6 +142,7 @@ export function evaluate(code) {
 export function clipEvents(tracks, { ticks, barTicks, machines, resolve, limit = 50000 }) {
   const events = [], steps = [], problems = [];
   const cycles = ticks / barTicks;
+  P.setTicksPerCycle(barTicks);
   tracks.forEach((track, t) => {
     if (track.muted) return;
     let haps;
