@@ -2,6 +2,10 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 937 · 2026-12-28
+
+- Strudel tutorial: an example had two loudness values that no note ever took, as its notes are uneven and the values were not. It is put right, and "Loudness and feel" shows in two pictures how a note takes the value that holds as it starts.
+
 ## 936 · 2026-12-28
 
 - **The Strudel tutorial starts with the one rule behind the language**: a string is one bar, and what is in it shares that bar out. In pictures, then one whole line taken apart, then how to start from a pattern of your own with As code.
