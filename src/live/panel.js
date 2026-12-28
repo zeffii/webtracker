@@ -97,7 +97,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   }
   function report() {
     if (!ctx?.clip) { state.textContent = ''; msg.textContent = ''; return; }
-    state.textContent = clean() ? '' : 'edited · Ctrl+Enter applies';
+    state.textContent = clean() ? '' : playTick() === null ? 'edited' : 'edited · Ctrl+Enter plays it now';
     state.classList.toggle('lv-dirty', !clean());
     if (!clean()) { msg.textContent = draftSays; msg.classList.remove('lv-bad'); return; }   // (dim: nothing is wrong with what plays)
     if (result?.error) msg.textContent = `${result.error.line ? `line ${result.error.line}: ` : ''}${result.error.message}${ctx.clip.lastGood !== undefined ? ' (the last code that worked keeps playing)' : ''}`;
@@ -112,6 +112,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     const next = context();
     if (!next) { hide(); return; }
     const same = ctx && next.lane === ctx.lane && next.puid === ctx.puid;
+    if (!same) keep();
     ctx = next;
     root.hidden = false;
     if (!ctx.clip) {
@@ -133,7 +134,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     paint();
     loop();
   }
-  function hide() { dropDraft(); ctx = null; root.hidden = true; cancelAnimationFrame(raf); raf = 0; }
+  function hide() { keep(); dropDraft(); ctx = null; root.hidden = true; cancelAnimationFrame(raf); raf = 0; }
 
   // While playing: the steps sounding now in the clip shown, lit.
   function loop() {
@@ -166,6 +167,11 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
     paint();
   }
 
+  // What was typed is never left out of the song: it is applied as well when the box is left (not when the whole page is), and by the caller
+  // when the song starts and when it is saved. With a mistake in it the last code that worked keeps playing, as after Ctrl+Enter.
+  function keep() { if (ctx?.clip && !ta.disabled && !clean()) take(); }
+  ta.addEventListener('blur', () => { if (document.hasFocus()) keep(); });
+
   ta.addEventListener('input', () => { readDraft(); report(); paint(); });
   // the step under the caret is marked in the timeline
   const showCaret = () => time.caret(document.activeElement === ta ? ta.selectionStart : null);
@@ -183,6 +189,7 @@ export function createLivePanel({ host, context, compile, apply, insert = () => 
   return {
     follow,
     hide,
+    keep,
     get shown() { return !root.hidden; },
     get editing() { return document.activeElement === ta; },
     // Enter in the grid on a code lane: edit the clip under the caret (one is put there first when there is none).

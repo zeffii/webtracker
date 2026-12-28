@@ -2,6 +2,11 @@
 
 Full history, newest first. The About page shows only the latest 10 builds.
 
+## 935 · 2026-12-28
+
+- **Code typed in a code lane is never left out.** It went into the song only on Ctrl+Enter, although the timeline drew it already: Play then played nothing, and Save left it out. Now it is applied as well when the song starts, when it is saved, and when the box is left. While the song plays, Ctrl+Enter is still how a change is heard at once. With a mistake in it the last code that worked keeps playing.
+- A song that opens with the cursor on a code lane shows its code at once, not only after the cursor has moved.
+
 ## 934 · 2026-12-27
 
 - **A demo song: Für Elise.** The whole piece (WoO 59) on the Piano 2, written in the code lane: a clip for each part, used again where it returns, with the phrases named (`turn`, `rise`, `lift`, `back`, `fall`). One cycle is one bar of 3/8. The piano's own lane works the pedal and the master lane eases the tempo. In File > Songs, or `?demo=elise`. The notes were checked against the public-domain Mutopia Project edition.

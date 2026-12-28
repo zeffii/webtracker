@@ -130,7 +130,7 @@ const setPlaying = (value, from = null) => {
   setPaused(null);
   playing = value;
   if (playing) { scratch?.stop?.(); stopAudition(); }
-  if (playing) engine.play(from); else engine.stop();
+  if (playing) { livePanel.keep(); engine.play(from); } else engine.stop();
   if (playing) engine.wake().then(ok => { if (!ok && playing) $('status').textContent = `The audio context is ${engine.ctx.state}, so nothing can sound: press Play again, and if it stays silent reload the page (the audio device may have changed).`; });
   $('play').innerHTML = playing ? STOP_ICON : PLAY_ICON;
   $('play').title = playing ? 'Stop (F8)' : pausedAt !== null ? 'Play: carry on from the pause' : 'Play (F5)';
@@ -1491,6 +1491,7 @@ $('length').addEventListener('change', () => {
     seqView.load({ lanes, song: data.song, editor });
     mixer.refresh();
     view.load({ lanes, song: data.song, editor });
+    livePanel.follow();   // (the caret may stand on a code lane already)
     const lane = Math.min(at.lane, lanes.length - 1);
     seqView.goto(lane, Math.min(at.tick, n - 1)); view.goto(lane, Math.min(at.vTick ?? 0, n - 1));
     $('length').value = n; songInfo();
@@ -1982,6 +1983,7 @@ function openProject({ song, instruments, samples }, { stay = false, instrument 
   view.load({ lanes, song, editor });
   const at = Math.max(lanes.length > 1 ? 1 : 0, lanes.findIndex(l => l.id === lane));   // not the master lane, to start with
   view.goto(at, 0); seqView.goto(at, 0);
+  livePanel.follow();   // (the caret may stand on a code lane already)
   scriptScreen.load(song.script);
   shaderStore.index = 0; pushShaders(); shaderView?.load();
   $('info').value = song.info ?? '';
@@ -2880,6 +2882,7 @@ $('pname').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key ===
 // Save as (File, Save and Ctrl+S): the browser's own save dialog, for a name and a folder, where it has one;
 // otherwise a plain download.
 async function saveProject() {
+  livePanel.keep();   // (code typed and not applied yet)
   const text = serializeProject(project), name = `${project.song.name ?? 'untitled'}${FILE_EXT}`;
   try {
     const saved = await saveFolder.save(name, chosen => {   // the file name the dialog gives becomes the project name
